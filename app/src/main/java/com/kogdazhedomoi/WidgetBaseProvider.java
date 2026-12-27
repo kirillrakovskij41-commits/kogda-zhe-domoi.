@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.SystemClock;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 
@@ -62,6 +61,24 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         super.onUpdate(context, manager, ids);
+        ensureUpdates(context);
+    }
+
+    @Override public void onEnabled(Context context) {
+        super.onEnabled(context);
+        ensureUpdates(context);
+    }
+
+    @Override public void onDisabled(Context context) {
+        super.onDisabled(context);
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        if (manager.getAppWidgetIds(new ComponentName(context, SmallWidgetProvider.class)).length == 0
+                && manager.getAppWidgetIds(new ComponentName(context, WideWidgetProvider.class)).length == 0) {
+            cancel(context);
+        }
+    }
+
+    static void ensureUpdates(Context context) {
         refreshAll(context);
         schedule(context);
     }
@@ -140,7 +157,10 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
                 } else {
                     String[] lesson = lessons[selected];
-                    themeSubject = lesson[2];
+                    boolean onBreak = !active && selected > 0
+                            && minute >= toMinutes(lessons[selected - 1][1])
+                            && minute < toMinutes(lesson[0]);
+                    themeSubject = onBreak ? "Перемена" : lesson[2];
                     pattern = patternFor(themeSubject);
                     int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
                     lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
@@ -162,15 +182,24 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                         bgColor = 0xFF0D1328;
                         accentColor = neonColor;
                     }
-                    views.setTextViewText(R.id.widget_subject, (previewTomorrow ? "Завтра: " : active ? "Сейчас: " : "Дальше: ") + lesson[2]);
-                    views.setTextViewText(R.id.widget_time, lesson[0] + "–" + lesson[1]);
-                    views.setTextViewText(R.id.widget_countdown, previewTomorrow ? "План на следующий день" : active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
-                    views.setTextViewText(R.id.widget_room, "Кабинет: " + lesson[3]);
+                    views.setTextViewText(R.id.widget_subject, previewTomorrow
+                            ? "Завтра: " + lesson[2]
+                            : onBreak ? "Перемена ☁️"
+                            : (active ? "Сейчас: " : "Дальше: ") + lesson[2]);
+                    views.setTextViewText(R.id.widget_time, onBreak
+                            ? lessons[selected - 1][1] + "–" + lesson[0]
+                            : lesson[0] + "–" + lesson[1]);
+                    views.setTextViewText(R.id.widget_countdown, previewTomorrow
+                            ? "План на следующий день"
+                            : onBreak ? "До конца перемены " + left + " мин"
+                            : active ? "До конца урока " + left + " мин"
+                            : "До начала " + left + " мин");
+                    views.setTextViewText(R.id.widget_room, onBreak ? "" : "Кабинет: " + lesson[3]);
 
                     int next = selected + 1;
                     if (next < lessons.length) {
                         String[] upcoming = lessons[next];
-                        views.setTextViewText(R.id.widget_next, (active ? "СЛЕДУЮЩИЙ: " : "ПОТОМ: ") + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
+                        views.setTextViewText(R.id.widget_next, (onBreak || active ? "СЛЕДУЮЩИЙ: " : "ПОТОМ: ") + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
                     } else {
                         views.setTextViewText(R.id.widget_next, "Это последний урок на сегодня");
                     }
@@ -234,6 +263,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
     }
 
     private static int[] colorsFor(String subject, boolean dark) {
+        if (subject.contains("Перемен")) return dark
+                ? new int[]{0xFF202A3D, 0xFF9CB8E8}
+                : new int[]{0xFFE4EEFF, 0xFF6486C5};
         if (dark) {
             if (subject.contains("Физ")) return new int[]{0xFF14283A,0xFF77B8F0};
             if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят")) return new int[]{0xFF261D38,0xFFC0A0FF};
@@ -263,18 +295,20 @@ public class WidgetBaseProvider extends AppWidgetProvider {
     }
 
     private static String patternFor(String subject) {
+        if (subject.contains("Перемен"))
+            return "☁     ✦       ☁     ✧\n   ☆       ☁       ☆";
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
             return "a²+b²=c²   (a+b)²=a²+2ab+b²\n√49=7   π≈3,14   ∑xᵢ   D=b²−4ac";
         if (subject.contains("Физ"))
             return "F=ma   v=s/t   E=mc²   P=A/t\nλν=c   a=Δv/Δt   ⚛  →  ∑F";
         if (subject.contains("Биол"))
-            return "DNA  🧬  клетка  •  ядро  •  митоз\nАТФ  →  энергия  •  хлорофилл";
+            return "❀  лист  •  клетка  •  ядро  •  ДНК 🧬\nхлоропласт  •  митоз  •  молекулы";
         if (subject.contains("Информ"))
             return "0101 1010 0011   { code(); }   </>\nif(x>0)  •  0xFF  •  алгоритм";
         if (subject.contains("Геог"))
             return "N ↑   экватор ─ меридиан   🌍\nширота  •  долгота  •  климат";
         if (subject.contains("Ист"))
-            return "⌛  эпохи  •  даты  •  личности\nлетопись  →  событие  →  история";
+            return "▥  колонны  •  свитки  •  даты  ⌛\nлетопись  →  событие  →  история";
         if (subject.contains("Литера") || subject.contains("Рус"))
             return "❝ слово • сюжет • глава • строфа ❞\nподлежащее  •  сказуемое  •  текст";
         if (subject.contains("Музы"))
@@ -312,7 +346,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 60000, 60000, pi);
+        if (am != null) am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + 60000, 60000, pi);
     }
 
     private static void cancel(Context context) {
