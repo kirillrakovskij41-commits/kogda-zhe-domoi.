@@ -355,7 +355,9 @@ public class MainActivity extends Activity {
     }
 
     private String normalizeSearch(String value){
+        if (value == null) return "";
         return value.toLowerCase(new Locale("ru")).replace('ё','е')
+            .replace('—','–').replace('−','-')
             .replaceAll("[^\\p{L}\\p{N}:]+"," ").trim().replaceAll("\\s+"," ");
     }
 
