@@ -163,12 +163,13 @@ public class MainActivity extends Activity {
             int now=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
             for(int i=0;i<lessons[index].length;i++){
                 String lesson=lessons[index][i];
-                String[] parts=lesson.split("\\|");
-                String time=parts[0].trim();
-                String subject=parts[1].trim();
+                String[] parts=lesson.split("\\|",-1);
+                String time=parts.length>0?parts[0].trim():"";
+                String subject=parts.length>1&&!parts[1].trim().isEmpty()?parts[1].trim():"Урок";
                 String room=parts.length>2?parts[2].trim():"";
-                int start=minutes(time.substring(0,5));
-                int end=minutes(time.substring(6,11));
+                String[] timeParts=time.replace('—','–').split("–");
+                int start=timeParts.length>0?safeMinutes(timeParts[0],8*60):8*60;
+                int end=timeParts.length>1?safeMinutes(timeParts[1],start+45):start+45;
                 boolean current=now>=start && now<end;
                 boolean next=!current && now<start;
                 LinearLayout card=new LinearLayout(this);
@@ -246,7 +247,7 @@ public class MainActivity extends Activity {
         int streak=getPreferences(0).getInt("banana_streak",0);
         long last=getPreferences(0).getLong("banana_last_day",0L);
         Calendar todayCal=Calendar.getInstance();
-        long today=todayCal.get(Calendar.YEAR)*366L+todayCal.get(Calendar.DAY_OF_YEAR);
+        long today=dayStamp(todayCal);
         if(last>0 && last<today-1){streak=0;getPreferences(0).edit().putInt("banana_streak",0).apply();}
         TextView stats=text("🍌 Кликов: "+taps+"     🔥 Серия: "+streak+" дн.",14,cardText,true);
         stats.setGravity(Gravity.CENTER);
@@ -260,7 +261,7 @@ public class MainActivity extends Activity {
             int count=getPreferences(0).getInt("banana_taps",0)+1;
             long previous=getPreferences(0).getLong("banana_last_day",0L);
             Calendar now=Calendar.getInstance();
-            long day=now.get(Calendar.YEAR)*366L+now.get(Calendar.DAY_OF_YEAR);
+            long day=dayStamp(now);
             int current=getPreferences(0).getInt("banana_streak",0);
             if(previous!=day){
                 if(previous==day-1)current++;
@@ -924,6 +925,17 @@ public class MainActivity extends Activity {
             dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*0.88f));
         }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFD8C8F4:0xFF665080);
+    }
+
+    private long dayStamp(Calendar source){
+        java.util.Calendar utc=new java.util.GregorianCalendar(java.util.TimeZone.getTimeZone("UTC"));
+        utc.clear();
+        utc.set(source.get(Calendar.YEAR),source.get(Calendar.MONTH),source.get(Calendar.DAY_OF_MONTH),0,0,0);
+        return utc.getTimeInMillis()/86400000L;
+    }
+
+    private int safeMinutes(String value,int fallback){
+        try{return minutes(value.trim());}catch(Exception ignored){return fallback;}
     }
 
     private int blendTheme(int base,int accent){
