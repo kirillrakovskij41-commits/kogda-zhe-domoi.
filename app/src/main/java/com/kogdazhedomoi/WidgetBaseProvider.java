@@ -10,7 +10,6 @@ import android.content.Intent;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
 import java.util.Calendar;
-import java.util.Locale;
 
 public class WidgetBaseProvider extends AppWidgetProvider {
     static final String ACTION_TICK = "com.kogdazhedomoi.WIDGET_TICK";
@@ -76,9 +75,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         super.onDeleted(context, ids);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         if (manager.getAppWidgetIds(new ComponentName(context, SmallWidgetProvider.class)).length == 0
-                && manager.getAppWidgetIds(new ComponentName(context, WideWidgetProvider.class)).length == 0) {
-            cancel(context);
-        }
+                && manager.getAppWidgetIds(new ComponentName(context, WideWidgetProvider.class)).length == 0) cancel(context);
     }
 
     static void refreshAll(Context context) {
@@ -93,67 +90,75 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             Calendar now = Calendar.getInstance();
             int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
             int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            String themeSubject = "";
             if (day < 0 || day > 4) {
                 views.setTextViewText(R.id.widget_subject, "УРААА! ВЫХОДНЫЕ!");
                 views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
                 views.setTextViewText(R.id.widget_countdown, "Свобода!");
                 views.setTextViewText(R.id.widget_room, "");
+                views.setTextViewText(R.id.widget_next, "");
             } else {
                 String[][] lessons = LESSONS[day];
                 int selected = -1;
                 boolean active = false;
-                for (int i=0;i<lessons.length;i++) {
+                for (int i = 0; i < lessons.length; i++) {
                     int start = toMinutes(lessons[i][0]), end = toMinutes(lessons[i][1]);
-                    if (minute >= start && minute < end) { selected=i; active=true; break; }
-                    if (minute < start) { selected=i; break; }
+                    if (minute >= start && minute < end) { selected = i; active = true; break; }
+                    if (minute < start) { selected = i; break; }
                 }
+
                 if (selected == -1) {
-                    int lastEnd = toMinutes(lessons[lessons.length-1][1]);
+                    int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     views.setTextViewText(R.id.widget_subject, minute >= lastEnd + 5 ? "УРААА, СВОБОДА!" : "Уроки закончились!");
                     views.setTextViewText(R.id.widget_time, "Домой! 🏠");
                     views.setTextViewText(R.id.widget_countdown, "До завтра");
                     views.setTextViewText(R.id.widget_room, "");
+                    views.setTextViewText(R.id.widget_next, "");
                 } else {
-                    String[] l = lessons[selected];
-                    int target = toMinutes(active ? l[1] : l[0]);
-                    int left = Math.max(0, target-minute);
-                    String prefix = active ? "Сейчас:" : "Дальше:";
-                    views.setTextViewText(R.id.widget_subject, prefix + " " + l[2]);
-                    views.setTextViewText(R.id.widget_time, l[0] + "–" + l[1]);
+                    String[] lesson = lessons[selected];
+                    themeSubject = lesson[2];
+                    int target = toMinutes(active ? lesson[1] : lesson[0]);
+                    int left = Math.max(0, target - minute);
+                    views.setTextViewText(R.id.widget_subject, (active ? "Сейчас: " : "Дальше: ") + lesson[2]);
+                    views.setTextViewText(R.id.widget_time, lesson[0] + "–" + lesson[1]);
                     views.setTextViewText(R.id.widget_countdown, active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
-                    views.setTextViewText(R.id.widget_room, "Кабинет: " + l[3]);
+                    views.setTextViewText(R.id.widget_room, "Кабинет: " + lesson[3]);
+
+                    int next = active ? selected + 1 : selected;
+                    if (next < lessons.length) {
+                        String[] upcoming = lessons[next];
+                        views.setTextViewText(R.id.widget_next, "Следующий: " + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
+                    } else {
+                        views.setTextViewText(R.id.widget_next, "Это последний урок на сегодня");
+                    }
                 }
             }
-            String subject = "";
-            // Subtle subject-colored backgrounds.
-            if (day >= 0 && day < 5 && minute < 900) {
-                for (String[] l : LESSONS[day]) if (minute >= toMinutes(l[0]) && minute < toMinutes(l[1])) { subject=l[2]; break; }
-            }
-            int bg = subject.contains("Физ") ? R.drawable.widget_bg_blue :
-                     subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят") ? R.drawable.widget_bg_purple :
-                     subject.contains("Биол") || subject.contains("Геог") ? R.drawable.widget_bg_green :
-                     subject.contains("Ист") || subject.contains("Литера") ? R.drawable.widget_bg_peach : R.drawable.widget_bg_default;
+
+            int bg = themeSubject.contains("Физ") ? R.drawable.widget_bg_blue :
+                     themeSubject.contains("Алг") || themeSubject.contains("Геом") || themeSubject.contains("Вероят") ? R.drawable.widget_bg_purple :
+                     themeSubject.contains("Биол") || themeSubject.contains("Геог") || themeSubject.contains("Информ") ? R.drawable.widget_bg_green :
+                     themeSubject.contains("Ист") || themeSubject.contains("Литера") || themeSubject.contains("Музы") ? R.drawable.widget_bg_peach : R.drawable.widget_bg_default;
             views.setInt(R.id.widget_root, "setBackgroundResource", bg);
             manager.updateAppWidget(id, views);
         }
     }
 
     private static int toMinutes(String time) {
-        String[] p=time.split(":");
-        return Integer.parseInt(p[0])*60+Integer.parseInt(p[1]);
+        String[] p = time.split(":");
+        return Integer.parseInt(p[0]) * 60 + Integer.parseInt(p[1]);
     }
 
     private static void schedule(Context context) {
-        AlarmManager am=(AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
-        Intent i=new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
-        PendingIntent pi=PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime()+60000, 60000, pi);
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
+        PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 60000, 60000, pi);
     }
 
     private static void cancel(Context context) {
-        Intent i=new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
-        PendingIntent pi=PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        AlarmManager am=(AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
+        Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
+        PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         am.cancel(pi);
     }
 }
