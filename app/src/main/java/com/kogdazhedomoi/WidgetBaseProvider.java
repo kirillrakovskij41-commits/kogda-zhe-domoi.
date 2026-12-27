@@ -283,8 +283,18 @@ public class WidgetBaseProvider extends AppWidgetProvider {
     }
 
     private static int toMinutes(String time) {
-        String[] p = time.split(":");
-        return Integer.parseInt(p[0]) * 60 + Integer.parseInt(p[1]);
+        if (time == null) return 0;
+        try {
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("(\\\\d{1,2}):(\\\\d{2})").matcher(time.trim());
+            if (!matcher.find()) return 0;
+            int hour = Integer.parseInt(matcher.group(1));
+            int minute = Integer.parseInt(matcher.group(2));
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return 0;
+            return hour * 60 + minute;
+        } catch (RuntimeException ignored) {
+            return 0;
+        }
     }
 
     private static void schedule(Context context) {
