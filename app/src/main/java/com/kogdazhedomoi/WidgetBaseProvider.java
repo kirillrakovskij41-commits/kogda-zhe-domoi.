@@ -135,6 +135,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
             views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? (previewTomorrow ? "ЗАВТРА · " : "") + dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
+                if (autoPatterns) pattern = "✦  СВОБОДА!  ✦\\n☁ домой  •  отдых  •  перезагрузка ☁";
                 views.setTextViewText(R.id.widget_subject, "УРААА! ВЫХОДНЫЕ!");
                 views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
                 views.setTextViewText(R.id.widget_countdown, "Свобода!");
@@ -154,6 +155,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 }
 
                 if (selected == -1) {
+                    if (autoPatterns) pattern = "✦  СВОБОДА!  ✦\\n★  уроки позади  •  пора домой  ★";
                     int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     views.setTextViewText(R.id.widget_subject, minute >= lastEnd + 5 ? "УРААА, СВОБОДА!" : "Уроки закончились!");
                     views.setTextViewText(R.id.widget_time, "Домой! 🏠");
