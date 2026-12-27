@@ -128,6 +128,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int accentColor = 0xFF7655A6;
             android.content.SharedPreferences widgetPrefs = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE);
             boolean darkWidgets = widgetPrefs.getBoolean("dark_widgets", false);
+            boolean autoPatterns = widgetPrefs.getBoolean("auto_patterns", true);
+            int patternIntensity = widgetPrefs.getInt("pattern_intensity", 1);
             int visualTheme = widgetPrefs.getInt("visual_theme", 0);
             int neonColor = widgetPrefs.getInt("neon_color", 0xFF00D9FF);
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
@@ -166,7 +168,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                             && minute >= toMinutes(lessons[selected - 1][1])
                             && minute < toMinutes(lesson[0]);
                     themeSubject = onBreak ? "Перемена" : lesson[2];
-                    pattern = patternFor(themeSubject);
+                    pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) : "";
                     int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
                     lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
                     int firstStart = toMinutes(lessons[0][0]);
@@ -231,6 +233,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
             views.setTextColor(R.id.widget_day_progress_label, secondaryText);
             views.setTextViewText(R.id.widget_pattern, pattern);
+            views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+            views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
@@ -308,40 +312,29 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         return new int[]{0xFFE9E3F5,0xFF7655A6};
     }
 
-    private static String patternFor(String subject) {
-        if (subject.contains("Перемен"))
-            return "☁     ✦       ☁     ✧\n   ☆       ☁       ☆";
-        if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
-            return "a²+b²=c²   (a+b)²=a²+2ab+b²\n√49=7   π≈3,14   ∑xᵢ   D=b²−4ac";
-        if (subject.contains("Физ"))
-            return "F=ma   v=s/t   E=mc²   P=A/t\nλν=c   a=Δv/Δt   ⚛  →  ∑F";
-        if (subject.contains("Биол"))
-            return "❀  лист  •  клетка  •  ядро  •  ДНК 🧬\nхлоропласт  •  митоз  •  молекулы";
-        if (subject.contains("Информ"))
-            return "0101 1010 0011   { code(); }   </>\nif(x>0)  •  0xFF  •  алгоритм";
-        if (subject.contains("Геог"))
-            return "N ↑   экватор ─ меридиан   🌍\nширота  •  долгота  •  климат";
-        if (subject.contains("Ист"))
-            return "▥  колонны  •  свитки  •  даты  ⌛\nлетопись  →  событие  →  история";
-        if (subject.contains("Литера") || subject.contains("Рус"))
-            return "❝ слово • сюжет • глава • строфа ❞\nподлежащее  •  сказуемое  •  текст";
-        if (subject.contains("Музы"))
-            return "♪  ♫  ♬   do · re · mi · fa\n𝄞  ритм  •  мелодия  •  гармония";
-        if (subject.contains("Англ"))
-            return "A B C   words   grammar   hello!\nPresent Simple  •  verb  •  noun";
-        if (subject.contains("ИЗО"))
-            return "△  ○  ◇   палитра  •  эскиз  •  цвет\nRGB  •  свет  •  композиция";
-        if (subject.contains("Труд"))
-            return "✂  проект  •  чертёж  •  мастерская\nлиния  •  размер  •  конструкция";
-        return "✦  учись красиво  •  мечтай смело  ✦";
+    private static String patternFor(String subject, int intensity) {
+        String[] lines;
+        if (subject.contains("Перемен")) lines = new String[]{"☁     ✦       ☁     ✧", "☆       ☁       ☆", "≈≈  лёгкий ветер  ≈≈"};
+        else if (subject.contains("Алг")) lines = new String[]{"y = x²  •  2x + 5 = 17  •  x = 6", "(a+b)²=a²+2ab+b²  •  π≈3,14", "△  ∠  √49=7  •  D=b²−4ac  •  ∑x"};
+        else if (subject.contains("Геом")) lines = new String[]{"y = x²  •  2x + 5 = 17  •  x = 6", "(a+b)²=a²+2ab+b²  •  π≈3,14", "△  ∠  √49=7  •  D=b²−4ac  •  ∑x"};
+        else if (subject.contains("Вероят")) lines = new String[]{"y = x²  •  2x + 5 = 17  •  x = 6", "(a+b)²=a²+2ab+b²  •  π≈3,14", "△  ∠  √49=7  •  D=b²−4ac  •  ∑x"};
+        else if (subject.contains("Физ")) lines = new String[]{"F=ma  •  E=mc²  •  v=s/t", "λν=c  •  a=Δv/Δt  •  ∑F=0", "⚡  I=U/R  •  P=A/t  •  ⚛"};
+        else if (subject.contains("Биол")) lines = new String[]{"🧬 ДНК  •  клетка  •  ядро  •  митоз", "❧ лист  •  хлоропласт  •  молекула", "A–T  /  G–C  •  жизнь в деталях"};
+        else if (subject.contains("Информ")) lines = new String[]{"0101 1010 0011  •  { code(); }", "if (x > 0)  •  алгоритм  •  0xFF", "⌘  input → process → output"};
+        else if (subject.contains("Геог")) lines = new String[]{"🌍 N ↑  •  экватор  •  меридиан", "широта φ  /  долгота λ", "23°26′  •  климат  •  материки"};
+        else if (subject.contains("Ист")) lines = new String[]{"⌛  862  •  988  •  1242  •  1380", "▥ летопись  •  свиток  •  эпоха", "I  II  III  IV  V  •  дата → событие"};
+        else if (subject.contains("Литера")) lines = new String[]{"❝ Читайте — и узнавайте мир ❞", "Пушкин  •  Толстой  •  Чехов", "слово ✒ сюжет  •  строфа  •  образ"};
+        else if (subject.contains("Рус")) lines = new String[]{"❝ Читайте — и узнавайте мир ❞", "Пушкин  •  Толстой  •  Чехов", "слово ✒ сюжет  •  строфа  •  образ"};
+        else if (subject.contains("Музы")) lines = new String[]{"♪  ♫  ♬   𝄞  •  do re mi fa", "ритм  /  мелодия  /  гармония", "♩  ♪  ♫  — музыка вокруг"};
+        else if (subject.contains("Англ")) lines = new String[]{"A B C  •  words  •  grammar", "Present Simple  •  verb  •  noun", "Hello!  •  learn a little every day"};
+        else if (subject.contains("ИЗО")) lines = new String[]{"△  ○  ◇  •  палитра  •  эскиз", "RGB  •  свет  •  композиция", "✦  цвет рождает настроение  ✦"};
+        else if (subject.contains("Труд")) lines = new String[]{"✂  проект  •  чертёж  •  мастерская", "линия  •  размер  •  материал", "⚙  придумай → создай → проверь"};
+        else if (subject.contains("Физк")) lines = new String[]{"🏃  движение  •  сила  •  скорость", "v = s/t  •  разминка  •  команда", "★  быстрее  /  выше  /  сильнее"};
+        else lines = new String[]{"✦  знания открывают двери  ✦", "шаг за шагом  •  урок за уроком"};
+        if (intensity <= 0) return lines[0];
+        if (intensity == 1) return lines.length > 1 ? lines[0] + "\n" + lines[1] : lines[0];
+        return android.text.TextUtils.join("\n", lines);
     }
-
-    private static boolean validTime(String time) {
-        if (time == null || !time.matches("\\d{1,2}:\\d{2}")) return false;
-        int value = toMinutes(time);
-        return value >= 0 && value < 24 * 60;
-    }
-
     private static int toMinutes(String time) {
         if (time == null) return -1;
         try {
