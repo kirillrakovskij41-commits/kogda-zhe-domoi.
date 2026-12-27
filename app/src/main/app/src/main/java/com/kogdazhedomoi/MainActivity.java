@@ -135,6 +135,8 @@ public class MainActivity extends Activity {
         addHomeButton(page,"⌕  Поиск уроков",()->searchLessons());
         addHomeButton(page,"✎  Моё расписание",()->showCustomScheduleOptions());
         addHomeButton(page,"📚  Шпаргалки по предметам",()->showCheatSheetClasses());
+        addBananaClicker(page);
+
 
 
 
@@ -212,6 +214,107 @@ public class MainActivity extends Activity {
 
 
 
+
+
+    private void addBananaClicker(LinearLayout parent){
+        LinearLayout card=new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16),dp(14),dp(16),dp(14));
+        card.setBackground(new LessonDrawable("Биология"));
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
+        cp.topMargin=dp(12);
+        parent.addView(card,cp);
+
+        TextView title=text("🍌 БАНАНЧИК БАНАНЫЧ",18,cardText,true);
+        card.addView(title);
+        TextView subtitle=text("Тапай по банану каждый день — береги серию!",12,mutedText,false);
+        subtitle.setPadding(0,dp(3),0,dp(8));
+        card.addView(subtitle);
+
+        BananaBuddy buddy=new BananaBuddy(this);
+        card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(190)));
+        int taps=getPreferences(0).getInt("banana_taps",0);
+        int streak=getPreferences(0).getInt("banana_streak",0);
+        long last=getPreferences(0).getLong("banana_last_day",0L);
+        long today=Calendar.getInstance().get(Calendar.YEAR)*1000L+Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        if(last>0 && last<today-1){streak=0;getPreferences(0).edit().putInt("banana_streak",0).apply();}
+        TextView stats=text("🍌 Клики: "+taps+"     🔥 Серия: "+streak+" дней",14,cardText,true);
+        stats.setGravity(Gravity.CENTER);
+        stats.setPadding(0,dp(8),0,dp(5));
+        card.addView(stats);
+        TextView message=text(streak>=5?"СЕРИЙЧИК АКТИВЕН! Ты легенда! 🔥":"Серия начнётся с 5 дней подряд. Не бросай Бананыча!",12,mutedText,true);
+        message.setGravity(Gravity.CENTER);
+        card.addView(message);
+
+        buddy.setOnClickListener(v->{
+            int count=getPreferences(0).getInt("banana_taps",0)+1;
+            long previous=getPreferences(0).getLong("banana_last_day",0L);
+            Calendar now=Calendar.getInstance();
+            long day=now.get(Calendar.YEAR)*1000L+now.get(Calendar.DAY_OF_YEAR);
+            int current=getPreferences(0).getInt("banana_streak",0);
+            if(previous!=day){
+                if(previous==day-1)current++;
+                else current=1;
+            }
+            getPreferences(0).edit().putInt("banana_taps",count).putInt("banana_streak",current).putLong("banana_last_day",day).apply();
+            stats.setText("🍌 Клики: "+count+"     🔥 Серия: "+current+" дней");
+            message.setText(current>=5?"СЕРИЙЧИК АКТИВЕН! Ты легенда! 🔥":current==4?"ЕЩЁ ОДИН ДЕНЬ — И СЕРИЯ!":"Серия начнётся с 5 дней подряд. Не бросай Бананыча!");
+            buddy.poke();
+        });
+    }
+
+    private class BananaBuddy extends View{
+        private final Paint p=new Paint(3);
+        private float bounce=0f;
+        private boolean jumping=false;
+        private long lastFrame=0;
+        BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        void poke(){jumping=true;bounce=-dp(24);invalidate();}
+        @Override protected void onDraw(Canvas canvas){
+            super.onDraw(canvas);
+            float w=getWidth(),h=getHeight();
+            float cx=w/2f, cy=h*.56f+bounce;
+            canvas.save();
+            canvas.translate(cx,cy);
+            canvas.rotate((float)Math.sin(System.currentTimeMillis()/260.0)*3f);
+            p.setColor(0xFFFFD52A);p.setStyle(Paint.Style.FILL);
+            Path banana=new Path();
+            banana.moveTo(-dp(39),-dp(53));banana.cubicTo(-dp(54),-dp(8),-dp(27),dp(43),dp(14),dp(48));
+            banana.cubicTo(dp(48),dp(49),dp(59),dp(28),dp(49),dp(22));
+            banana.cubicTo(dp(40),dp(48),-dp(8),dp(24),-dp(18),-dp(37));banana.close();
+            canvas.drawPath(banana,p);
+            p.setColor(0xFFB87918);p.setStrokeWidth(dp(5));p.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawLine(-dp(39),-dp(53),-dp(45),-dp(61),p);
+            canvas.drawLine(dp(49),dp(22),dp(57),dp(16),p);
+            p.setColor(0xFF24202B);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));
+            canvas.drawLine(-dp(35),dp(5),-dp(54),dp(18),p);
+            canvas.drawLine(dp(34),dp(7),dp(54),dp(20),p);
+            canvas.drawLine(-dp(22),dp(39),-dp(28),dp(57),p);
+            canvas.drawLine(dp(22),dp(40),dp(29),dp(57),p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xFF25202A);
+            canvas.drawCircle(-dp(17),-dp(14),dp(4),p);canvas.drawCircle(dp(17),-dp(14),dp(4),p);
+            p.setColor(0xFFFFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(4));
+            canvas.drawRoundRect(-dp(32),-dp(28),-dp(2),-dp(2),dp(7),dp(7),p);
+            canvas.drawRoundRect(dp(2),-dp(28),dp(32),-dp(2),dp(7),dp(7),p);
+            canvas.drawLine(-dp(2),-dp(15),dp(2),-dp(15),p);
+            p.setColor(0xFF9C3544);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));
+            canvas.drawArc(-dp(9),-dp(3),dp(10),dp(14),15,150,false,p);
+            p.setColor(0xFFFF9E9E);p.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(-dp(27),dp(1),dp(5),p);canvas.drawCircle(dp(27),dp(1),dp(5),p);
+            canvas.restore();
+            p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));
+            p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(13));p.setColor(cardText);
+            canvas.drawText("ТЫКНИ МЕНЯ! 😎",cx,h-dp(8),p);
+            if(jumping){
+                bounce+=dp(4);
+                if(bounce>=0){bounce=0;jumping=false;}
+                postInvalidateDelayed(25);
+            }else if(System.currentTimeMillis()-lastFrame>500){
+                lastFrame=System.currentTimeMillis();
+                postInvalidateDelayed(450);
+            }
+        }
+    }
 
     private void addHomeButton(LinearLayout parent,String label,Runnable action){
         TextView button=text(label,14,cardText,true);
