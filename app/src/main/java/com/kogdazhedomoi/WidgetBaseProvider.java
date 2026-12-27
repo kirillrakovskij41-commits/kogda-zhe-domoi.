@@ -317,16 +317,17 @@ public class WidgetBaseProvider extends AppWidgetProvider {
     private static String patternFor(String subject, int intensity) {
         String[] lines;
         if (subject.contains("Перемен")) lines = new String[]{"☁     ✦       ☁     ✧", "☆       ☁       ☆", "≈≈  лёгкий ветер  ≈≈"};
-        else if (subject.contains("Алг")) lines = new String[]{"y = x²  •  2x + 5 = 17  •  x = 6", "(a+b)²=a²+2ab+b²  •  π≈3,14", "△  ∠  √49=7  •  D=b²−4ac  •  ∑x"};
-        else if (subject.contains("Геом")) lines = new String[]{"y = x²  •  2x + 5 = 17  •  x = 6", "(a+b)²=a²+2ab+b²  •  π≈3,14", "△  ∠  √49=7  •  D=b²−4ac  •  ∑x"};
-        else if (subject.contains("Вероят")) lines = new String[]{"y = x²  •  2x + 5 = 17  •  x = 6", "(a+b)²=a²+2ab+b²  •  π≈3,14", "△  ∠  √49=7  •  D=b²−4ac  •  ∑x"};
+        else if (subject.contains("Алг")) lines = new String[]{"y = 2x + 3  •  x² − 9 = 0", "(a+b)²=a²+2ab+b²  •  D=b²−4ac", "√81=9  •  ∑xᵢ  •  3x=15 → x=5"};
+        else if (subject.contains("Геом")) lines = new String[]{"△ ABC  •  ∠A+∠B+∠C=180°", "a²+b²=c²  •  π≈3,14  •  S=πr²", "⊥  ∥  ◇  •  медиана  •  биссектриса"};
+        else if (subject.contains("Вероят")) lines = new String[]{"P(A)=m/n  •  шанс  •  событие", "0≤P≤1  •  дерево вариантов", "монета: ½  •  кубик: ⅙"};
+
         else if (subject.contains("Физ")) lines = new String[]{"F=ma  •  E=mc²  •  v=s/t", "λν=c  •  a=Δv/Δt  •  ∑F=0", "⚡  I=U/R  •  P=A/t  •  ⚛"};
         else if (subject.contains("Биол")) lines = new String[]{"🧬 ДНК  •  клетка  •  ядро  •  митоз", "❧ лист  •  хлоропласт  •  молекула", "A–T  /  G–C  •  жизнь в деталях"};
         else if (subject.contains("Информ")) lines = new String[]{"0101 1010 0011  •  { code(); }", "if (x > 0)  •  алгоритм  •  0xFF", "⌘  input → process → output"};
         else if (subject.contains("Геог")) lines = new String[]{"🌍 N ↑  •  экватор  •  меридиан", "широта φ  /  долгота λ", "23°26′  •  климат  •  материки"};
         else if (subject.contains("Ист")) lines = new String[]{"⌛  862  •  988  •  1242  •  1380", "▥ летопись  •  свиток  •  эпоха", "I  II  III  IV  V  •  дата → событие"};
         else if (subject.contains("Литера")) lines = new String[]{"❝ Читайте — и узнавайте мир ❞", "Пушкин  •  Толстой  •  Чехов", "слово ✒ сюжет  •  строфа  •  образ"};
-        else if (subject.contains("Рус")) lines = new String[]{"❝ Читайте — и узнавайте мир ❞", "Пушкин  •  Толстой  •  Чехов", "слово ✒ сюжет  •  строфа  •  образ"};
+        else if (subject.contains("Рус")) lines = new String[]{"Сущ.  •  глагол  •  прилагательное", "подлежащее + сказуемое = основа", "❝ Слово — дело великое ❞  •  орфография"};
         else if (subject.contains("Музы")) lines = new String[]{"♪  ♫  ♬   𝄞  •  do re mi fa", "ритм  /  мелодия  /  гармония", "♩  ♪  ♫  — музыка вокруг"};
         else if (subject.contains("Англ")) lines = new String[]{"A B C  •  words  •  grammar", "Present Simple  •  verb  •  noun", "Hello!  •  learn a little every day"};
         else if (subject.contains("ИЗО")) lines = new String[]{"△  ○  ◇  •  палитра  •  эскиз", "RGB  •  свет  •  композиция", "✦  цвет рождает настроение  ✦"};
