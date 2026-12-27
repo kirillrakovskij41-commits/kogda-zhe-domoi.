@@ -476,7 +476,7 @@ public class MainActivity extends Activity {
             String[] dayNames={"понедельник","вторник","среда","четверг","пятница"};
             String[] dayShort={"пн","вт","ср","чт","пт"};
             for(int d=0;d<5;d++){
-                if(lower.matches("^"+dayNames[d]+"\\s*[:;,-]?\\s*.*") || lower.startsWith(dayShort[d]+" ") || lower.equals(dayShort[d]) || lower.startsWith(dayShort[d]+":")){
+                if(lower.matches("^"+dayNames[d]+"\\s*[:;,-]?\\s*.*") || lower.startsWith(dayShort[d]+" ") || lower.equals(dayShort[d]) || lower.startsWith(dayShort[d]+":") || lower.startsWith(dayShort[d]+".")){
                     explicitDay=d;
                     String prefix=lower.startsWith(dayNames[d])?dayNames[d]:dayShort[d];
                     line=line.substring(Math.min(prefix.length(),line.length())).trim().replaceFirst("^[\\s:;,|]+","");
@@ -497,11 +497,11 @@ public class MainActivity extends Activity {
             String[] fields=tail.split("[;|,\\t]",3);
             if(fields.length>0) subject=fields[0].trim();
             if(fields.length>1) room=fields[1].trim();
-            if(subject.isEmpty()){
+            if(fields.length==1){
                 java.util.regex.Matcher roomMatcher=java.util.regex.Pattern.compile("(?i)\\s+(?:каб(?:инет)?\\.?|ауд\\.?)\\s*№?\\s*([\\w-]+)$").matcher(tail);
                 if(roomMatcher.find()){room=roomMatcher.group(1);subject=tail.substring(0,roomMatcher.start()).trim();}
-                else subject=tail.trim();
             }
+            if(subject.isEmpty()) subject=tail.trim();
             if(subject.isEmpty()) continue;
             room=room.replaceFirst("(?i)^(?:каб(?:инет)?\\.?|ауд\\.?)\\s*№?\\s*","");
             result.get(day).add(begin+"–"+finish+" | "+subject+" | "+room);
