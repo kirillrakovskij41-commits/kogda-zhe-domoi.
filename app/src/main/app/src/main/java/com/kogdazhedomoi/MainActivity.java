@@ -14,7 +14,8 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private boolean dark;\n    private int pageColor, cardText, mutedText, dateText;
+    private boolean dark;
+    private int pageColor, cardText, mutedText, dateText;
     private final String[][] lessons = {
         {"08:00–08:30 | Разговоры о важном | каб. 36","08:40–09:25 | Информатика | каб. 20","09:35–10:20 | Английский | каб. 2","10:45–11:30 | Биология | каб. 3","11:45–12:30 | Литература | каб. 22","12:50–13:35 | История | каб. 7","13:45–14:30 | Музыка | каб. 36"},
         {"08:00–08:45 | Английский | каб. 12","08:55–09:40 | Русский язык | каб. 22","10:00–10:45 | Алгебра | каб. 35","11:00–11:45 | Алгебра | каб. 35","12:00–12:45 | Труд | каб. 9","13:05–13:50 | Физика | каб. 19"},
