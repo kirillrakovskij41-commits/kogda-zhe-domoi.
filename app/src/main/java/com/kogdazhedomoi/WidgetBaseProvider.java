@@ -141,7 +141,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_countdown, "Свобода!");
                 views.setTextViewText(R.id.widget_room, "");
                 views.setTextViewText(R.id.widget_next, "");
-                lessonProgress = 100; dayProgress = 100;
+                lessonProgress = 100; remainingProgress = 0; remainingMinutes = 0; dayProgress = 100;
                 bgColor = darkWidgets ? 0xFF172B24 : 0xFFDDF3E5; accentColor = darkWidgets ? 0xFF8ED8AD : 0xFF27845B;
             } else {
                 String[][] lessons = lessonsForDay(context, day);
@@ -172,7 +172,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     themeSubject = onBreak ? "Перемена" : lesson[2];
                     pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) : "";
                     int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
-                    lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
+                    lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;\n                    remainingMinutes = active ? Math.max(0, end - minute) : 0;\n                    remainingProgress = active ? Math.max(0, Math.min(100, (end - minute) * 100 / Math.max(1, end - start))) : 0;
                     int firstStart = toMinutes(lessons[0][0]);
                     int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     dayProgress = Math.max(0, Math.min(100,
@@ -237,13 +237,13 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
-            views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
+            views.setProgressBar(R.id.widget_lesson_progress, 100, remainingProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_battery_label, dayProgress + "%");
             views.setTextColor(R.id.widget_battery_label, accentColor);
-            views.setTextViewText(R.id.widget_lesson_progress_label, "Урок: " + lessonProgress + "%");
+            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + remainingMinutes + " мин" : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
     }
