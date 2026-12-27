@@ -467,7 +467,7 @@ public class MainActivity extends Activity {
         if(raw==null) return null;
         String[] lines=raw.split("\\r?\\n");
         int currentDay=-1, accepted=0;
-        java.util.regex.Pattern timePattern=java.util.regex.Pattern.compile("(\\\\d{1,2}:\\\\d{2})\\\\s*[-–—]\\\\s*(\\\\d{1,2}:\\\\d{2})");
+        java.util.regex.Pattern timePattern=java.util.regex.Pattern.compile("(\\d{1,2}:\\d{2})\\s*[-–—]\\s*(\\d{1,2}:\\d{2})");
         for(String original:lines){
             String line=original.trim().replace('–','-').replace('—','-');
             if(line.isEmpty()) continue;
@@ -476,10 +476,10 @@ public class MainActivity extends Activity {
             String[] dayNames={"понедельник","вторник","среда","четверг","пятница"};
             String[] dayShort={"пн","вт","ср","чт","пт"};
             for(int d=0;d<5;d++){
-                if(lower.matches("^"+dayNames[d]+"\\\\s*[:;,-]?\\\\s*.*") || lower.startsWith(dayShort[d]+" ") || lower.equals(dayShort[d]) || lower.startsWith(dayShort[d]+":")){
+                if(lower.matches("^"+dayNames[d]+"\\s*[:;,-]?\\s*.*") || lower.startsWith(dayShort[d]+" ") || lower.equals(dayShort[d]) || lower.startsWith(dayShort[d]+":")){
                     explicitDay=d;
                     String prefix=lower.startsWith(dayNames[d])?dayNames[d]:dayShort[d];
-                    line=line.substring(Math.min(prefix.length(),line.length())).trim().replaceFirst("^[\\\\s:;,|]+","");
+                    line=line.substring(Math.min(prefix.length(),line.length())).trim().replaceFirst("^[\\s:;,|]+","");
                     currentDay=d;
                     break;
                 }
@@ -492,25 +492,25 @@ public class MainActivity extends Activity {
             String begin=tm.group(1).trim(), finish=tm.group(2).trim();
             int beginMin=safeMinutes(begin,-1), finishMin=safeMinutes(finish,-1);
             if(beginMin<0||finishMin<=beginMin||beginMin>=1440||finishMin>1440) continue;
-            String tail=line.substring(tm.end()).trim().replaceFirst("^[\\\\s;|,\\\\t]+","");
+            String tail=line.substring(tm.end()).trim().replaceFirst("^[\\s;|,\\t]+","");
             String subject="",room="";
-            String[] fields=tail.split("[;|,\\\\t]",3);
+            String[] fields=tail.split("[;|,\\t]",3);
             if(fields.length>0) subject=fields[0].trim();
             if(fields.length>1) room=fields[1].trim();
             if(subject.isEmpty()){
-                java.util.regex.Matcher roomMatcher=java.util.regex.Pattern.compile("(?i)\\\\s+(?:каб(?:инет)?\\\\.?|ауд\\\\.?)\\\\s*№?\\\\s*([\\\\w-]+)$").matcher(tail);
+                java.util.regex.Matcher roomMatcher=java.util.regex.Pattern.compile("(?i)\\s+(?:каб(?:инет)?\\.?|ауд\\.?)\\s*№?\\s*([\\w-]+)$").matcher(tail);
                 if(roomMatcher.find()){room=roomMatcher.group(1);subject=tail.substring(0,roomMatcher.start()).trim();}
                 else subject=tail.trim();
             }
             if(subject.isEmpty()) continue;
-            room=room.replaceFirst("(?i)^(?:каб(?:инет)?\\\\.?|ауд\\\\.?)\\\\s*№?\\\\s*","");
+            room=room.replaceFirst("(?i)^(?:каб(?:инет)?\\.?|ауд\\.?)\\s*№?\\s*","");
             result.get(day).add(begin+"–"+finish+" | "+subject+" | "+room);
             accepted++;
         }
         if(accepted==0) return null;
         String[][] out=new String[5][];
         for(int d=0;d<5;d++){
-            java.util.Collections.sort(result.get(d),(a,b)->safeMinutes(a.split("\\\\|")[0].split("–")[0],0)-safeMinutes(b.split("\\\\|")[0].split("–")[0],0));
+            java.util.Collections.sort(result.get(d),(a,b)->safeMinutes(a.split("\\|")[0].split("–")[0],0)-safeMinutes(b.split("\\|")[0].split("–")[0],0));
             out[d]=result.get(d).toArray(new String[0]);
         }
         return out;
