@@ -375,7 +375,9 @@ public class MainActivity extends Activity {
         resultScroll.addView(results);
         panel.removeView(results);
         panel.addView(resultScroll,new LinearLayout.LayoutParams(-1,dp(300)));
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Поиск уроков").setView(panel)
+        TextView dialogTitle=text("Поиск уроков",20,cardText,true);
+        dialogTitle.setPadding(dp(20),dp(16),dp(20),dp(4));
+        AlertDialog dialog=new AlertDialog.Builder(this).setCustomTitle(dialogTitle).setView(panel)
             .setNegativeButton("Закрыть",null).create();
         Runnable update=()->{
             String raw=query.getText().toString();
