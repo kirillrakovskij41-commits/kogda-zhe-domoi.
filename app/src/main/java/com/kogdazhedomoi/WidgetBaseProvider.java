@@ -213,27 +213,27 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
     private static String patternFor(String subject) {
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
-            return "a²+b²=c²   (a+b)²=a²+2ab+b²\\n√49=7   π≈3,14   ∑xᵢ   D=b²−4ac";
+            return "a²+b²=c²   (a+b)²=a²+2ab+b²\n√49=7   π≈3,14   ∑xᵢ   D=b²−4ac";
         if (subject.contains("Физ"))
-            return "F=ma   v=s/t   E=mc²   P=A/t\\nλν=c   a=Δv/Δt   ⚛  →  ∑F";
+            return "F=ma   v=s/t   E=mc²   P=A/t\nλν=c   a=Δv/Δt   ⚛  →  ∑F";
         if (subject.contains("Биол"))
-            return "DNA  🧬  клетка  •  ядро  •  митоз\\nАТФ  →  энергия  •  хлорофилл";
+            return "DNA  🧬  клетка  •  ядро  •  митоз\nАТФ  →  энергия  •  хлорофилл";
         if (subject.contains("Информ"))
-            return "0101 1010 0011   { code(); }   </>\\nif(x>0)  •  0xFF  •  алгоритм";
+            return "0101 1010 0011   { code(); }   </>\nif(x>0)  •  0xFF  •  алгоритм";
         if (subject.contains("Геог"))
-            return "N ↑   экватор ─ меридиан   🌍\\nширота  •  долгота  •  климат";
+            return "N ↑   экватор ─ меридиан   🌍\nширота  •  долгота  •  климат";
         if (subject.contains("Ист"))
-            return "⌛  эпохи  •  даты  •  личности\\nлетопись  →  событие  →  история";
+            return "⌛  эпохи  •  даты  •  личности\nлетопись  →  событие  →  история";
         if (subject.contains("Литера") || subject.contains("Рус"))
-            return "❝ слово • сюжет • глава • строфа ❞\\nподлежащее  •  сказуемое  •  текст";
+            return "❝ слово • сюжет • глава • строфа ❞\nподлежащее  •  сказуемое  •  текст";
         if (subject.contains("Музы"))
-            return "♪  ♫  ♬   do · re · mi · fa\\n𝄞  ритм  •  мелодия  •  гармония";
+            return "♪  ♫  ♬   do · re · mi · fa\n𝄞  ритм  •  мелодия  •  гармония";
         if (subject.contains("Англ"))
-            return "A B C   words   grammar   hello!\\nPresent Simple  •  verb  •  noun";
+            return "A B C   words   grammar   hello!\nPresent Simple  •  verb  •  noun";
         if (subject.contains("ИЗО"))
-            return "△  ○  ◇   палитра  •  эскиз  •  цвет\\nRGB  •  свет  •  композиция";
+            return "△  ○  ◇   палитра  •  эскиз  •  цвет\nRGB  •  свет  •  композиция";
         if (subject.contains("Труд"))
-            return "✂  проект  •  чертёж  •  мастерская\\nлиния  •  размер  •  конструкция";
+            return "✂  проект  •  чертёж  •  мастерская\nлиния  •  размер  •  конструкция";
         return "✦  учись красиво  •  мечтай смело  ✦";
     }
 
