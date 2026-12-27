@@ -1,0 +1,159 @@
+package com.kogdazhedomoi;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.SystemClock;
+import android.widget.RemoteViews;
+import java.util.Calendar;
+import java.util.Locale;
+
+public class WidgetBaseProvider extends AppWidgetProvider {
+    static final String ACTION_TICK = "com.kogdazhedomoi.WIDGET_TICK";
+
+    static final String[][][] LESSONS = {
+        {
+            {"08:00","08:30","Разговоры о важном","36"},
+            {"08:40","09:25","Информатика","20"},
+            {"09:35","10:20","Английский","2"},
+            {"10:45","11:30","Биология","3"},
+            {"11:45","12:30","Литература","22"},
+            {"12:50","13:35","История","7"},
+            {"13:45","14:30","Музыка","36"}
+        },
+        {
+            {"08:00","08:45","Английский","12"},
+            {"08:55","09:40","Русский язык","22"},
+            {"10:00","10:45","Алгебра","35"},
+            {"11:00","11:45","Алгебра","35"},
+            {"12:00","12:45","Труд","9"},
+            {"13:05","13:50","Физика","19"}
+        },
+        {
+            {"08:00","08:45","Русский язык","22"},
+            {"08:55","09:40","Физкультура","Спортзал"},
+            {"10:00","10:45","География","23"},
+            {"11:00","11:45","Русский язык","22"},
+            {"12:00","12:45","Вероятность","35"},
+            {"13:05","13:50","История","7"},
+            {"14:00","14:45","Труд","9"}
+        },
+        {
+            {"08:00","08:45","Английский","22"},
+            {"08:55","09:40","История","7"},
+            {"10:00","10:45","Алгебра","35"},
+            {"11:00","11:45","Русский язык","22"},
+            {"12:00","12:45","Физкультура","Спортзал"},
+            {"13:05","13:50","Литература","22"}
+        },
+        {
+            {"08:00","08:45","Геометрия","35"},
+            {"08:55","09:40","Русский пр.","22"},
+            {"10:00","10:45","Физика","19"},
+            {"11:00","11:45","В мире литературы","22"},
+            {"12:00","12:45","География","23"},
+            {"13:05","13:50","ИЗО","36"},
+            {"14:00","14:45","Геометрия","35"}
+        }
+    };
+
+    @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+        super.onUpdate(context, manager, ids);
+        refreshAll(context);
+        schedule(context);
+    }
+
+    @Override public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (ACTION_TICK.equals(intent.getAction())) refreshAll(context);
+    }
+
+    @Override public void onDeleted(Context context, int[] ids) {
+        super.onDeleted(context, ids);
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        if (manager.getAppWidgetIds(new ComponentName(context, SmallWidgetProvider.class)).length == 0
+                && manager.getAppWidgetIds(new ComponentName(context, WideWidgetProvider.class)).length == 0) {
+            cancel(context);
+        }
+    }
+
+    static void refreshAll(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        update(context, manager, manager.getAppWidgetIds(new ComponentName(context, SmallWidgetProvider.class)), false);
+        update(context, manager, manager.getAppWidgetIds(new ComponentName(context, WideWidgetProvider.class)), true);
+    }
+
+    private static void update(Context context, AppWidgetManager manager, int[] ids, boolean wide) {
+        for (int id : ids) {
+            RemoteViews views = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_wide : R.layout.widget_small);
+            Calendar now = Calendar.getInstance();
+            int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
+            int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            if (day < 0 || day > 4) {
+                views.setTextViewText(R.id.widget_subject, "УРААА! ВЫХОДНЫЕ!");
+                views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
+                views.setTextViewText(R.id.widget_countdown, "Свобода!");
+                views.setTextViewText(R.id.widget_room, "");
+            } else {
+                String[][] lessons = LESSONS[day];
+                int selected = -1;
+                boolean active = false;
+                for (int i=0;i<lessons.length;i++) {
+                    int start = toMinutes(lessons[i][0]), end = toMinutes(lessons[i][1]);
+                    if (minute >= start && minute < end) { selected=i; active=true; break; }
+                    if (minute < start) { selected=i; break; }
+                }
+                if (selected == -1) {
+                    int lastEnd = toMinutes(lessons[lessons.length-1][1]);
+                    views.setTextViewText(R.id.widget_subject, minute >= lastEnd + 5 ? "УРААА, СВОБОДА!" : "Уроки закончились!");
+                    views.setTextViewText(R.id.widget_time, "Домой! 🏠");
+                    views.setTextViewText(R.id.widget_countdown, "До завтра");
+                    views.setTextViewText(R.id.widget_room, "");
+                } else {
+                    String[] l = lessons[selected];
+                    int target = toMinutes(active ? l[1] : l[0]);
+                    int left = Math.max(0, target-minute);
+                    String prefix = active ? "Сейчас:" : "Дальше:";
+                    views.setTextViewText(R.id.widget_subject, prefix + " " + l[2]);
+                    views.setTextViewText(R.id.widget_time, l[0] + "–" + l[1]);
+                    views.setTextViewText(R.id.widget_countdown, active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
+                    views.setTextViewText(R.id.widget_room, "Кабинет: " + l[3]);
+                }
+            }
+            String subject = "";
+            // Subtle subject-colored backgrounds.
+            if (day >= 0 && day < 5 && minute < 900) {
+                for (String[] l : LESSONS[day]) if (minute >= toMinutes(l[0]) && minute < toMinutes(l[1])) { subject=l[2]; break; }
+            }
+            int bg = subject.contains("Физ") ? R.drawable.widget_bg_blue :
+                     subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят") ? R.drawable.widget_bg_purple :
+                     subject.contains("Биол") || subject.contains("Геог") ? R.drawable.widget_bg_green :
+                     subject.contains("Ист") || subject.contains("Литера") ? R.drawable.widget_bg_peach : R.drawable.widget_bg_default;
+            views.setInt(R.id.widget_root, "setBackgroundResource", bg);
+            manager.updateAppWidget(id, views);
+        }
+    }
+
+    private static int toMinutes(String time) {
+        String[] p=time.split(":");
+        return Integer.parseInt(p[0])*60+Integer.parseInt(p[1]);
+    }
+
+    private static void schedule(Context context) {
+        AlarmManager am=(AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
+        Intent i=new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
+        PendingIntent pi=PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime()+60000, 60000, pi);
+    }
+
+    private static void cancel(Context context) {
+        Intent i=new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
+        PendingIntent pi=PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager am=(AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
+        am.cancel(pi);
+    }
+}
