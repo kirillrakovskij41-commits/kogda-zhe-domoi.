@@ -39,6 +39,9 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private boolean dark;
     private int pageColor, cardText, mutedText, dateText;
+    private int visualTheme = 0;
+    private int neonColor = 0xFF00D9FF;
+    private int themeAccent = 0xFF00D9FF;
     private String nickname = "";
     private boolean darkWidgets = false;
     private String[][] lessons = {
@@ -53,6 +56,9 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         dark=getPreferences(0).getBoolean("dark_theme",false);
+        visualTheme=getPreferences(0).getInt("visual_theme",0);
+        neonColor=getPreferences(0).getInt("neon_color",0xFF00D9FF);
+        themeAccent=visualTheme==2?neonColor:(visualTheme==1?0xFFFFB52E:0xFF8AA4B8);
         nickname=getPreferences(0).getString("nickname","");
         if(nickname.length()>12){nickname=nickname.substring(0,12);getPreferences(0).edit().putString("nickname",nickname).apply();}
         darkWidgets=getSharedPreferences("widget_settings",MODE_PRIVATE).getBoolean("dark_widgets",false);
@@ -687,6 +693,43 @@ public class MainActivity extends Activity {
         dividerParams.topMargin=dp(12);dividerParams.bottomMargin=dp(10);
         box.addView(divider,dividerParams);
 
+        TextView styleLabel=text("ТЕМА ПРИЛОЖЕНИЯ И ВИДЖЕТОВ",11,mutedText,true);
+        styleLabel.setPadding(0,dp(8),0,dp(5));
+        box.addView(styleLabel);
+        String[] themeNames={"Минимализм","Школьный хаос","Неон"};
+        android.widget.Spinner themePicker=new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> themeAdapter=new android.widget.ArrayAdapter<>(this,android.R.layout.simple_spinner_item,themeNames);
+        themeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        themePicker.setAdapter(themeAdapter);
+        themePicker.setSelection(Math.max(0,Math.min(2,visualTheme)));
+        box.addView(themePicker);
+        themePicker.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(android.widget.AdapterView<?> parent){}
+            public void onItemSelected(android.widget.AdapterView<?> parent,View view,int position,long id){
+                if(visualTheme==position)return;
+                visualTheme=position;
+                themeAccent=visualTheme==2?neonColor:(visualTheme==1?0xFFFFB52E:0xFF8AA4B8);
+                getPreferences(0).edit().putInt("visual_theme",visualTheme).apply();
+                getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("visual_theme",visualTheme).putInt("neon_color",neonColor).apply();
+                WidgetBaseProvider.refreshAll(MainActivity.this);
+                recreate();
+            }
+        });
+        TextView neonColorButton=text("🎨  Цвет неона: " + String.format(Locale.US,"#%06X",(0xFFFFFF & neonColor)),14,cardText,true);
+        neonColorButton.setPadding(0,dp(10),0,dp(10));
+        box.addView(neonColorButton);
+        neonColorButton.setOnClickListener(v->{
+            String[] colorNames={"Голубой","Фиолетовый","Розовый","Красный","Зелёный","Оранжевый","Жёлтый","Ледяной"};
+            int[] colors={0xFF00D9FF,0xFFA855F7,0xFFFF45B5,0xFFFF4545,0xFF39E879,0xFFFF9D32,0xFFFFE34A,0xFFD8F4FF};
+            new AlertDialog.Builder(this).setTitle("Выбери цвет неона").setSingleChoiceItems(colorNames,-1,(d,which)->{
+                neonColor=colors[which];themeAccent=neonColor;
+                getPreferences(0).edit().putInt("neon_color",neonColor).apply();
+                getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("neon_color",neonColor).apply();
+                neonColorButton.setText("🎨  Цвет неона: "+colorNames[which]);
+                WidgetBaseProvider.refreshAll(this);d.dismiss();recreate();
+            }).setNegativeButton("Отмена",null).show();
+        });
+
         TextView reminders=text("НАПОМИНАНИЯ",11,mutedText,true);
         reminders.setPadding(0,dp(4),0,dp(5));
         box.addView(reminders);
@@ -892,9 +935,12 @@ public class MainActivity extends Activity {
         Paint p=new Paint(3);
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
-            p.setShader(new LinearGradient(0,b.top,b.right,b.bottom,dark?new int[]{0xFF171522,0xFF302744,0xFF49385F}:new int[]{0xFFF0EAF8,0xFFE3D9F0,0xFFD5C8E8},null,Shader.TileMode.CLAMP));
+            int c1=visualTheme==2?0xFF090D20:visualTheme==1?0xFF17131D:(dark?0xFF171522:0xFFF0EAF8);
+            int c2=visualTheme==2?blendTheme(0xFF10152D,themeAccent):visualTheme==1?0xFF30251D:(dark?0xFF302744:0xFFE3D9F0);
+            int c3=visualTheme==2?0xFF10182A:visualTheme==1?0xFF49351F:(dark?0xFF49385F:0xFFD5C8E8);
+            p.setShader(new LinearGradient(0,b.top,b.right,b.bottom,new int[]{c1,c2,c3},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(r,dp(24),dp(24),p);p.setShader(null);
-            p.setColor(dark?0x22FFFFFF:0x33FFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));
+            p.setColor(visualTheme==2?themeAccent:(visualTheme==1?0xFFFFC45E:(dark?0x22FFFFFF:0x33FFFFFF)));p.setAlpha(visualTheme==2?110:65);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(visualTheme==2?1.6f:1));
             c.drawCircle(b.right-dp(24),b.top+dp(22),dp(38),p);c.drawCircle(b.right-dp(24),b.top+dp(22),dp(52),p);
             p.setStyle(Paint.Style.FILL);
         }
@@ -906,11 +952,11 @@ public class MainActivity extends Activity {
         LessonDrawable(String s){subject=s;}
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
-            int base=dark?(subject.contains("Физ")?0xFF1C3045:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFF302544:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFF203729:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFF3B2B2A:0xFF2B2638):(subject.contains("Физ")?0xFFE8F3FF:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFF0E9FF:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFE9F5EC:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFFFFF0E6:0xFFF0ECF8);
-            int line=dark?0xFF756493:(subject.contains("Физ")?0xFFB7D7F4:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFCDBAF0:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFB8DDBE:0xFFEBC9B0);
+            int base=visualTheme==2?0xFF10162A:visualTheme==1?0xFF24201D:dark?(subject.contains("Физ")?0xFF1C3045:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFF302544:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFF203729:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFF3B2B2A:0xFF2B2638):(subject.contains("Физ")?0xFFE8F3FF:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFF0E9FF:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFE9F5EC:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFFFFF0E6:0xFFF0ECF8);
+            int line=visualTheme==2?themeAccent:visualTheme==1?0xFFFFC45E:dark?0xFF756493:(subject.contains("Физ")?0xFFB7D7F4:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFCDBAF0:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFB8DDBE:0xFFEBC9B0);
             p.setColor(base);c.drawRoundRect(r,dp(19),dp(19),p);
             c.save();Path clip=new Path();clip.addRoundRect(r,dp(19),dp(19),Path.Direction.CW);c.clipPath(clip);
-            p.setColor(line);p.setAlpha(125);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.6f));
+            p.setColor(line);p.setAlpha(visualTheme==2?170:visualTheme==1?145:125);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.6f));
             float x=b.right-dp(42),y=b.centerY();
             if(subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")){
                 for(int k=0;k<4;k++){c.drawLine(x-dp(35)+k*dp(15),b.top+dp(5),x-dp(35)+k*dp(15),b.bottom-dp(5),p);c.drawLine(x-dp(45),b.top+dp(8)+k*dp(15),b.right,b.top+dp(8)+k*dp(15),p);}
