@@ -174,7 +174,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             return "✂  проект  •  чертёж  •  мастерская";
         return "✦  учись красиво  •  мечтай смело  ✦";
     }
-\n    private static int toMinutes(String time) {
+
+    private static int toMinutes(String time) {
         String[] p = time.split(":");
         return Integer.parseInt(p[0]) * 60 + Integer.parseInt(p[1]);
     }
