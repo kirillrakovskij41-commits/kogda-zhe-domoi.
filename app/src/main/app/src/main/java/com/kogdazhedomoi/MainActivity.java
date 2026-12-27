@@ -689,7 +689,7 @@ public class MainActivity extends Activity {
         widgetSwitch.setOnCheckedChangeListener((button,checked)->{
             darkWidgets=checked;
             getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putBoolean("dark_widgets",checked).apply();
-            com.kogdazhedomoi.WidgetBaseProvider.refreshAll(this);
+            com.kogdazhedomoi.WidgetBaseProvider.ensureUpdates(this);
         });
 
         View divider=new View(this);
@@ -717,6 +717,7 @@ public class MainActivity extends Activity {
                 dark=true;
                 getPreferences(0).edit().putInt("visual_theme",visualTheme).putBoolean("dark_theme",true).apply();
                 getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("visual_theme",visualTheme).putInt("neon_color",neonColor).putBoolean("dark_widgets",true).apply();
+                darkWidgets=true;
                 WidgetBaseProvider.refreshAll(MainActivity.this);
                 recreate();
             }
