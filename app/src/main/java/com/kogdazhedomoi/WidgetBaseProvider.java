@@ -194,11 +194,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
     private static String patternFor(String subject) {
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
-            return "a² + b² = c²     x = (−b ± √D) / 2a
-∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
+            return "a² + b² = c²     x = (−b ± √D) / 2a\\n∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
         if (subject.contains("Физ"))
-            return "F = ma     v = s / t     E = mc²
-⚛  λν = c     P = A / t";
+            return "F = ma     v = s / t     E = mc²\\n⚛  λν = c     P = A / t";
         if (subject.contains("Биол"))
             return "DNA  •  клетка  •  митоз  •  ДНК";
         if (subject.contains("Информ"))
