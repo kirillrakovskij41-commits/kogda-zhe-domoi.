@@ -140,14 +140,10 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     pattern = patternFor(themeSubject);
                     int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
                     lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
-                    int totalDuration = 0, elapsedDuration = 0;
-                    for (String[] item : lessons) {
-                        int a = toMinutes(item[0]), b = toMinutes(item[1]);
-                        totalDuration += b - a;
-                        if (minute >= b) elapsedDuration += b - a;
-                        else if (minute > a) elapsedDuration += minute - a;
-                    }
-                    dayProgress = Math.max(0, Math.min(100, elapsedDuration * 100 / Math.max(1, totalDuration)));
+                    int firstStart = toMinutes(lessons[0][0]);
+                    int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
+                    dayProgress = Math.max(0, Math.min(100,
+                            (minute - firstStart) * 100 / Math.max(1, lastEnd - firstStart)));
                     int target = active ? end : start;
                     int left = Math.max(0, target - minute);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
@@ -182,7 +178,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setTextViewText(R.id.widget_day_progress_label, "День: " + dayProgress + "%");
+            views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
+            views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_lesson_progress_label, "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
