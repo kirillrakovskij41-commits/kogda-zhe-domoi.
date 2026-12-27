@@ -1,6 +1,15 @@
 package com.kogdazhedomoi;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.Intent;
+import android.net.Uri;
+import android.view.DragEvent;
+import android.view.MotionEvent;
+import android.widget.Toast;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import android.app.AlertDialog;
 import android.text.InputType;
 import android.text.InputFilter;
@@ -28,7 +37,7 @@ public class MainActivity extends Activity {
     private int pageColor, cardText, mutedText, dateText;
     private String nickname = "";
     private boolean darkWidgets = false;
-    private final String[][] lessons = {
+    private String[][] lessons = {
         {"08:00–08:30 | Разговоры о важном | каб. 36","08:40–09:25 | Информатика | каб. 20","09:35–10:20 | Английский | каб. 2","10:45–11:30 | Биология | каб. 3","11:45–12:30 | Литература | каб. 22","12:50–13:35 | История | каб. 7","13:45–14:30 | Музыка | каб. 36"},
         {"08:00–08:45 | Английский | каб. 12","08:55–09:40 | Русский язык | каб. 22","10:00–10:45 | Алгебра | каб. 35","11:00–11:45 | Алгебра | каб. 35","12:00–12:45 | Труд | каб. 9","13:05–13:50 | Физика | каб. 19"},
         {"08:00–08:45 | Русский язык | каб. 22","08:55–09:40 | Физкультура | Спортзал","10:00–10:45 | География | каб. 23","11:00–11:45 | Русский язык | каб. 22","12:00–12:45 | Вероятность | каб. 35","13:05–13:50 | История | каб. 7","14:00–14:45 | Труд | каб. 9"},
@@ -43,6 +52,7 @@ public class MainActivity extends Activity {
         nickname=getPreferences(0).getString("nickname","");
         if(nickname.length()>12){nickname=nickname.substring(0,12);getPreferences(0).edit().putString("nickname",nickname).apply();}
         darkWidgets=getSharedPreferences("widget_settings",MODE_PRIVATE).getBoolean("dark_widgets",false);
+        lessons=ScheduleStore.load(this,lessons);
         pageColor=dark?0xFF171522:0xFFF5F2FC;
         cardText=dark?0xFFF1ECFA:0xFF29233A;
         mutedText=dark?0xFFC2B7D5:0xFF645675;
@@ -119,6 +129,11 @@ public class MainActivity extends Activity {
         page.addView(weekButton,weekParams);
         weekButton.setOnClickListener(v->showWeekSchedule());
 
+        addHomeButton(page,"⌕  Поиск уроков",()->searchLessons());
+        addHomeButton(page,"✎  Моё расписание",()->showCustomScheduleOptions());
+        addHomeButton(page,"📚  Шпаргалки по предметам",()->showCheatSheetClasses());
+
+
 
         Calendar cal=Calendar.getInstance();
         TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("ru")).format(cal.getTime()),16,dateText,true);
@@ -193,6 +208,143 @@ public class MainActivity extends Activity {
 
 
 
+
+
+    private void addHomeButton(LinearLayout parent,String label,Runnable action){
+        TextView button=text(label,14,cardText,true);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(14),dp(13),dp(14),dp(13));
+        button.setBackground(new LessonDrawable(label.contains("Шпаргалки")?"Алгебра":"Информатика"));
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+        params.topMargin=dp(8);
+        parent.addView(button,params);
+        button.setOnClickListener(v->action.run());
+    }
+
+    private void searchLessons(){
+        EditText query=new EditText(this);
+        query.setSingleLine(true);
+        query.setHint("Например: физкультура");
+        new AlertDialog.Builder(this).setTitle("Поиск уроков").setView(query)
+            .setPositiveButton("Найти",(d,w)->showSearchResults(query.getText().toString().trim()))
+            .setNegativeButton("Отмена",null).show();
+    }
+
+    private void showSearchResults(String query){
+        String q=query.toLowerCase(new Locale("ru"));
+        StringBuilder result=new StringBuilder();
+        for(int d=0;d<days.length;d++){
+            boolean header=false;
+            for(String entry:lessons[d]){
+                String[] p=entry.split("\\|");
+                String subject=p.length>1?p[1].trim():"";
+                if(subject.toLowerCase(new Locale("ru")).contains(q)){
+                    if(!header){if(result.length()>0)result.append("\\n\\n");result.append("✦ ").append(days[d]).append("\\n");header=true;}
+                    result.append("• ").append(subject).append(" — ").append(p[0].trim());
+                    if(p.length>2)result.append(" · ").append(p[2].trim());
+                    result.append("\\n");
+                }
+            }
+        }
+        if(q.isEmpty()) result.append("Введи название предмета для поиска.");
+        else if(result.length()==0) result.append("Ничего не найдено. Попробуй другое название.");
+        TextView view=text(result.toString(),14,cardText,false);
+        view.setPadding(dp(18),dp(12),dp(18),dp(12));
+        new AlertDialog.Builder(this).setTitle("Результаты поиска").setView(view).setPositiveButton("Закрыть",null).show();
+    }
+
+    private void showCustomScheduleOptions(){
+        new AlertDialog.Builder(this).setTitle("Моё расписание")
+            .setMessage("Добавь расписание текстом или выбери фотографию. После распознавания можно будет поправить текст перед сохранением.")
+            .setPositiveButton("Ввести текст",(d,w)->editScheduleText(""))
+            .setNeutralButton("Выбрать фото",(d,w)->{
+                Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.setType("image/*");pick.addCategory(Intent.CATEGORY_OPENABLE);
+                startActivityForResult(pick,7301);
+            })
+            .setNegativeButton("Отмена",null).show();
+    }
+
+    private void editScheduleText(String initial){
+        EditText input=new EditText(this);
+        input.setGravity(Gravity.TOP|Gravity.START);
+        input.setMinLines(8);
+        input.setText(initial);
+        input.setHint("Одна строка на урок:\\nПонедельник; 08:00-08:45; Алгебра; 35");
+        new AlertDialog.Builder(this).setTitle("Расписание текстом").setMessage("Формат: День; время; предмет; кабинет. Можно вставить распознанный текст и поправить его.")
+            .setView(input).setPositiveButton("Сохранить",(d,w)->{
+                String[][] parsed=parseScheduleText(input.getText().toString());
+                if(parsed==null){new AlertDialog.Builder(this).setMessage("Не удалось распознать строки. Используй формат: День; 08:00-08:45; Предмет; кабинет").setPositiveButton("Понятно",null).show();return;}
+                lessons=parsed;ScheduleStore.save(this,lessons);WidgetBaseProvider.refreshAll(this);recreate();
+                Toast.makeText(this,"Расписание сохранено!",Toast.LENGTH_LONG).show();
+            }).setNegativeButton("Отмена",null).show();
+    }
+
+    private String[][] parseScheduleText(String raw){
+        java.util.ArrayList<java.util.ArrayList<String>> result=new java.util.ArrayList<>();
+        for(int i=0;i<5;i++)result.add(new java.util.ArrayList<>());
+        String[] lines=raw.split("\\r?\\n");
+        int accepted=0;
+        for(String line:lines){
+            String[] p=line.split("[;|,]",4);
+            if(p.length<3)continue;
+            int day=-1;String name=p[0].trim().toLowerCase(new Locale("ru"));
+            for(int i=0;i<5;i++)if(name.startsWith(days[i].substring(0,3).toLowerCase(new Locale("ru"))) || name.startsWith(new String[]{"пон","вто","сре","чет","пят"}[i]))day=i;
+            if(day<0)continue;
+            String time=p[1].trim().replace('–','-').replace('—','-');
+            if(!time.matches("\\d{1,2}:\\d{2}\\s*-\\s*\\d{1,2}:\\d{2}"))continue;
+            String[] tp=time.split("-");
+            String subject=p[2].trim();String room=p.length>3?p[3].trim():"";
+            if(subject.isEmpty())continue;
+            result.get(day).add(tp[0].trim()+"–"+tp[1].trim()+" | "+subject+" | "+room);
+            accepted++;
+        }
+        if(accepted==0)return null;
+        String[][] out=new String[5][];
+        for(int i=0;i<5;i++)out[i]=result.get(i).toArray(new String[0]);
+        return out;
+    }
+
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==7301 && resultCode==RESULT_OK && data!=null && data.getData()!=null){
+            Uri uri=data.getData();
+            try{
+                InputImage image=InputImage.fromFilePath(this,uri);
+                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
+                    .addOnSuccessListener(result->editScheduleText(result.getText()))
+                    .addOnFailureListener(error->Toast.makeText(this,"Не удалось прочитать фото. Попробуй другое изображение.",Toast.LENGTH_LONG).show());
+            }catch(Exception e){Toast.makeText(this,"Не удалось открыть фотографию.",Toast.LENGTH_LONG).show();}
+        }
+    }
+
+    private void showCheatSheetClasses(){
+        String[] classes={"5 класс","6 класс","7 класс","8 класс","9 класс","10 класс","11 класс"};
+        new AlertDialog.Builder(this).setTitle("Выбери класс").setItems(classes,(d,which)->showCheatSheetSubjects(which+5)).show();
+    }
+
+    private void showCheatSheetSubjects(int grade){
+        String[] subjects={"Математика","Русский язык","Литература","Английский язык","История","География","Биология","Физика","Химия","Информатика"};
+        new AlertDialog.Builder(this).setTitle(grade+" класс · предметы").setItems(subjects,(d,which)->showCheatSheet(grade,subjects[which])).show();
+    }
+
+    private void showCheatSheet(int grade,String subject){
+        String body;
+        if(subject.equals("Математика")) body=grade<=6?"Дроби: a/b. Чтобы сложить дроби с разными знаменателями, приведи их к общему знаменателю.\\nПроценты: p% = p/100.\\nПериметр прямоугольника: P=2(a+b). Площадь: S=ab.":grade<=8?"Линейное уравнение: ax+b=0 ⇒ x=−b/a.\\nФормулы: (a+b)²=a²+2ab+b²; (a−b)²=a²−2ab+b².\\nПифагор: a²+b²=c².":"Квадратное уравнение: ax²+bx+c=0; D=b²−4ac; x=(-b±√D)/(2a).\\nФункция: y=kx+b.\\nТригонометрия: sin²x+cos²x=1.";
+        else if(subject.equals("Физика")) body="Скорость: v=s/t. Путь: s=vt.\\nПлотность: ρ=m/V. Сила: F=ma.\\nРабота: A=Fs. Мощность: P=A/t.\\nДавление: p=F/S.";
+        else if(subject.equals("Химия")) body="Вещество состоит из атомов и молекул.\\nМассовая доля: ω=m(вещества)/m(смеси)·100%.\\nСохраняются число атомов каждого элемента и общий заряд.";
+        else if(subject.equals("Биология")) body="Клетка — структурная единица живого организма.\\nЯдро хранит наследственную информацию (ДНК).\\nФотосинтез: углекислый газ + вода → глюкоза + кислород (на свету).";
+        else if(subject.equals("География")) body="Экватор — 0° широты. Нулевой меридиан — 0° долготы.\\nШирота бывает северная и южная; долгота — восточная и западная.\\nМасштаб показывает отношение расстояния на карте к реальному.";
+        else if(subject.equals("История")) body="Разбирай событие по схеме: дата → место → участники → причины → ход → последствия.\\nДля ответа сравнивай источники и различай факт и оценку.";
+        else if(subject.equals("Русский язык")) body="Грамматическая основа: подлежащее + сказуемое.\\nПричастие обозначает признак по действию; деепричастие — добавочное действие.\\nПроверяй безударные гласные подбором проверочного слова.";
+        else if(subject.equals("Литература")) body="Для анализа произведения: автор → эпоха → тема → идея → конфликт → герои → композиция → художественные средства.\\nТема — о чём текст; идея — что автор хотел сказать.";
+        else if(subject.equals("Английский язык")) body="Present Simple: I/you/we/they + V; he/she/it + V-s.\\nPast Simple: V-ed или 2-я форма неправильного глагола.\\nFuture Simple: will + V.";
+        else if(subject.equals("Информатика")) body="Алгоритм — точная последовательность действий.\\n1 байт = 8 бит. Двоичные цифры: 0 и 1.\\nУсловие: if; повторение: for/while; вывод: print.";
+        else body="Повторяй определения, ключевые правила и примеры из своего учебника.";
+        TextView content=text("КРАТКАЯ ПАМЯТКА · "+grade+" КЛАСС\\n\\n"+body,14,cardText,false);
+        content.setPadding(dp(18),dp(12),dp(18),dp(12));
+        new AlertDialog.Builder(this).setTitle("📚 "+subject).setView(content).setPositiveButton("Готово",null).show();
+    }
 
     private void showFakeAccess(){
         LinearLayout panel=new LinearLayout(this);
