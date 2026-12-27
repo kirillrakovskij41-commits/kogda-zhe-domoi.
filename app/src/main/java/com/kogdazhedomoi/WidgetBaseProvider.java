@@ -91,7 +91,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
             int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
-            String pattern = "";\n            int lessonProgress = 0;\n            int dayProgress = 0;\n            int bgColor = 0xFFE9E3F5;\n            int accentColor = 0xFF7655A6;
+            String pattern = "";
+            int lessonProgress = 0;
+            int dayProgress = 0;
+            int bgColor = 0xFFE9E3F5;
+            int accentColor = 0xFF7655A6;
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
             views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
@@ -99,7 +103,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
                 views.setTextViewText(R.id.widget_countdown, "Свобода!");
                 views.setTextViewText(R.id.widget_room, "");
-                views.setTextViewText(R.id.widget_next, "");\n                lessonProgress = 100; dayProgress = 100;\n                bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
+                views.setTextViewText(R.id.widget_next, "");
+                lessonProgress = 100; dayProgress = 100;
+                bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
             } else {
                 String[][] lessons = LESSONS[day];
                 int selected = -1;
@@ -116,7 +122,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     views.setTextViewText(R.id.widget_time, "Домой! 🏠");
                     views.setTextViewText(R.id.widget_countdown, "До завтра");
                     views.setTextViewText(R.id.widget_room, "");
-                    views.setTextViewText(R.id.widget_next, "");\n                    lessonProgress = 100; dayProgress = 100;\n                    bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
+                    views.setTextViewText(R.id.widget_next, "");
+                    lessonProgress = 100; dayProgress = 100;
+                    bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
                 } else {
                     String[] lesson = lessons[selected];
                     themeSubject = lesson[2];
@@ -183,11 +191,14 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         if (subject.contains("Труд")) return new int[]{0xFFE7E8EC,0xFF626C7A};
         return new int[]{0xFFE9E3F5,0xFF7655A6};
     }
-\n    private static String patternFor(String subject) {
+
+    private static String patternFor(String subject) {
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
-            return "a² + b² = c²     x = (−b ± √D) / 2a\n∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
+            return "a² + b² = c²     x = (−b ± √D) / 2a
+∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
         if (subject.contains("Физ"))
-            return "F = ma     v = s / t     E = mc²\n⚛  λν = c     P = A / t";
+            return "F = ma     v = s / t     E = mc²
+⚛  λν = c     P = A / t";
         if (subject.contains("Биол"))
             return "DNA  •  клетка  •  митоз  •  ДНК";
         if (subject.contains("Информ"))
