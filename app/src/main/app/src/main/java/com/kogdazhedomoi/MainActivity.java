@@ -62,13 +62,13 @@ public class MainActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(22),dp(22),dp(22),dp(22));
         hero.setBackground(new HeroDrawable());
-        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,0xFFE9E0FF,true);
+        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF17131D,true);
         eyebrow.setLetterSpacing(.13f);
         hero.addView(eyebrow);
-        TextView title = text("Когда же домой?",29,Color.WHITE,true);
+        TextView title = text("Когда же домой?",29,dark?Color.WHITE:Color.BLACK,true);
         title.setPadding(0,dp(7),0,dp(4));
         hero.addView(title);
-        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,0xFFE9E4F4,false);
+        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF17131D,false);
         hero.addView(subtitle);
         page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
         TextView settingsButton=text("⚙  Настройки",14,dark?0xFFE7DDF8:0xFF665483,true);
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         profileParams.topMargin=dp(12);
         page.addView(profile,profileParams);
 
-        TextView weekButton=text("Расписание недели  ›",15,Color.WHITE,true);
+        TextView weekButton=text("Расписание недели  ›",15,dark?Color.WHITE:Color.BLACK,true);
         weekButton.setSingleLine(true);
         weekButton.setGravity(Gravity.CENTER);
         weekButton.setPadding(dp(12),dp(14),dp(12),dp(14));
@@ -333,13 +333,13 @@ public class MainActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(18),dp(18),dp(18),dp(18));
         hero.setBackground(new HeroDrawable());
-        TextView over = text("ТВОЯ НЕДЕЛЯ",10,0xFFE9E0FF,true);
+        TextView over = text("ТВОЯ НЕДЕЛЯ",10,dark?0xFFE9E0FF:0xFF17131D,true);
         over.setLetterSpacing(.16f);
         hero.addView(over);
-        TextView heading = text("Расписание уроков",22,Color.WHITE,true);
+        TextView heading = text("Расписание уроков",22,dark?Color.WHITE:Color.BLACK,true);
         heading.setPadding(0,dp(5),0,dp(3));
         hero.addView(heading);
-        TextView sub = text("5 учебных дней  •  все кабинеты под рукой",12,0xFFE9E4F4,false);
+        TextView sub = text("5 учебных дней  •  все кабинеты под рукой",12,dark?0xFFE9E4F4:0xFF17131D,false);
         hero.addView(sub);
         content.addView(hero,new LinearLayout.LayoutParams(-1,-2));
 
@@ -433,7 +433,7 @@ public class MainActivity extends Activity {
         Paint p=new Paint(3);
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
-            p.setShader(new LinearGradient(0,b.top,b.right,b.bottom,dark?new int[]{0xFF171522,0xFF302744,0xFF49385F}:new int[]{0xFF30264F,0xFF62518D,0xFF927BB4},null,Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0,b.top,b.right,b.bottom,dark?new int[]{0xFF171522,0xFF302744,0xFF49385F}:new int[]{0xFFF0EAF8,0xFFE3D9F0,0xFFD5C8E8},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(r,dp(24),dp(24),p);p.setShader(null);
             p.setColor(dark?0x22FFFFFF:0x33FFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));
             c.drawCircle(b.right-dp(24),b.top+dp(22),dp(38),p);c.drawCircle(b.right-dp(24),b.top+dp(22),dp(52),p);
