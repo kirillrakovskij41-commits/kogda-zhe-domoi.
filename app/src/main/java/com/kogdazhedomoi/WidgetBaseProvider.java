@@ -338,6 +338,10 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         if (intensity == 1) return lines.length > 1 ? lines[0] + "\n" + lines[1] : lines[0];
         return android.text.TextUtils.join("\n", lines);
     }
+    private static boolean validTime(String time) {
+        return time != null && toMinutes(time) >= 0;
+    }
+
     private static int toMinutes(String time) {
         if (time == null) return -1;
         try {
