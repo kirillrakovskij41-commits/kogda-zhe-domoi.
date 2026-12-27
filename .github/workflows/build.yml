@@ -46,6 +46,13 @@ jobs:
           path: ~/.android/debug.keystore
           key: school-schedule-debug-signing-key-v1
 
+      - name: Ensure persistent debug signing key exists
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Build APK
         run: ./gradle-8.7/bin/gradle assembleDebug
 
