@@ -716,19 +716,30 @@ public class MainActivity extends Activity {
                 recreate();
             }
         });
-        TextView neonColorButton=text("🎨  Цвет неона: " + String.format(Locale.US,"#%06X",(0xFFFFFF & neonColor)),14,cardText,true);
+        String[] colorNames={"Голубой","Фиолетовый","Розовый","Красный","Зелёный","Оранжевый","Жёлтый","Ледяной"};
+        int[] colors={0xFF00D9FF,0xFFA855F7,0xFFFF45B5,0xFFFF4545,0xFF39E879,0xFFFF9D32,0xFFFFE34A,0xFFD8F4FF};
+        String selectedNeonName="Голубой";
+        for(int i=0;i<colors.length;i++)if(colors[i]==neonColor)selectedNeonName=colorNames[i];
+        TextView neonColorButton=text("🎨  Цвет неона: "+selectedNeonName,14,cardText,true);
         neonColorButton.setPadding(0,dp(10),0,dp(10));
+        neonColorButton.setEnabled(visualTheme==2);
+        neonColorButton.setAlpha(visualTheme==2?1f:.42f);
         box.addView(neonColorButton);
         neonColorButton.setOnClickListener(v->{
-            String[] colorNames={"Голубой","Фиолетовый","Розовый","Красный","Зелёный","Оранжевый","Жёлтый","Ледяной"};
-            int[] colors={0xFF00D9FF,0xFFA855F7,0xFFFF45B5,0xFFFF4545,0xFF39E879,0xFFFF9D32,0xFFFFE34A,0xFFD8F4FF};
-            new AlertDialog.Builder(this).setTitle("Выбери цвет неона").setSingleChoiceItems(colorNames,-1,(d,which)->{
-                neonColor=colors[which];themeAccent=neonColor;
-                getPreferences(0).edit().putInt("neon_color",neonColor).apply();
-                getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("neon_color",neonColor).apply();
-                neonColorButton.setText("🎨  Цвет неона: "+colorNames[which]);
-                WidgetBaseProvider.refreshAll(this);d.dismiss();recreate();
-            }).setNegativeButton("Отмена",null).show();
+            if(visualTheme!=2){
+                Toast.makeText(this,"Сначала выбери тему «Неон»",Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int selected=-1;
+            for(int i=0;i<colors.length;i++)if(colors[i]==neonColor)selected=i;
+            new AlertDialog.Builder(this).setTitle("Цвет неоновой подсветки")
+                .setSingleChoiceItems(colorNames,selected,(d,which)->{
+                    neonColor=colors[which];themeAccent=neonColor;
+                    getPreferences(0).edit().putInt("neon_color",neonColor).apply();
+                    getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("neon_color",neonColor).apply();
+                    WidgetBaseProvider.refreshAll(this);
+                    d.dismiss();recreate();
+                }).setNegativeButton("Отмена",null).show();
         });
 
         TextView reminders=text("НАПОМИНАНИЯ",11,mutedText,true);
@@ -972,10 +983,10 @@ public class MainActivity extends Activity {
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
             int base=visualTheme==2?0xFF10162A:visualTheme==1?0xFF24201D:dark?(subject.contains("Физ")?0xFF1C3045:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFF302544:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFF203729:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFF3B2B2A:0xFF2B2638):(subject.contains("Физ")?0xFFE8F3FF:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFF0E9FF:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFE9F5EC:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFFFFF0E6:0xFFF0ECF8);
-            int line=visualTheme==2?themeAccent:visualTheme==1?0xFFFFC45E:dark?0xFF756493:(subject.contains("Физ")?0xFFB7D7F4:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFCDBAF0:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFB8DDBE:0xFFEBC9B0);
+            int line=visualTheme==2?themeAccent:visualTheme==1?(subject.contains("Физ")?0xFF62C6D8:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFFFC45E:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFF9BCB83:0xFFFF9C76):dark?0xFF756493:(subject.contains("Физ")?0xFFB7D7F4:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFCDBAF0:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFB8DDBE:0xFFEBC9B0);
             p.setColor(base);c.drawRoundRect(r,dp(19),dp(19),p);
             c.save();Path clip=new Path();clip.addRoundRect(r,dp(19),dp(19),Path.Direction.CW);c.clipPath(clip);
-            p.setColor(line);p.setAlpha(visualTheme==2?170:visualTheme==1?145:125);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.6f));
+            p.setColor(line);p.setAlpha(visualTheme==2?205:visualTheme==1?175:125);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(visualTheme==2?2.2f:visualTheme==1?1.9f:1.6f));
             float x=b.right-dp(42),y=b.centerY();
             if(subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")){
                 for(int k=0;k<4;k++){c.drawLine(x-dp(35)+k*dp(15),b.top+dp(5),x-dp(35)+k*dp(15),b.bottom-dp(5),p);c.drawLine(x-dp(45),b.top+dp(8)+k*dp(15),b.right,b.top+dp(8)+k*dp(15),p);}
