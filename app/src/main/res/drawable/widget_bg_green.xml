@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="200dp" android:height="120dp"
-    android:viewportWidth="200" android:viewportHeight="120">
-    <path android:fillColor="#E6F5E8" android:pathData="M0,0 H200 V120 H0 Z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#B9E2C0" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M135,45 C135,15 165,5 185,10 C185,40 165,60 135,45 Z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#B9E2C0" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M135,45 C150,30 165,20 185,10 M145,35 C150,37 158,40 165,40"/>
+ android:width="200dp" android:height="120dp" android:viewportWidth="200" android:viewportHeight="120">
+ <path android:fillColor="#ECF7ED" android:pathData="M0,0 H200 V120 H0 Z"/>
+ <path android:fillColor="#00000000" android:strokeColor="#B7DDBD" android:strokeWidth="2" android:strokeAlpha="0.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18,30 C18,8 42,5 48,10 C48,32 34,42 18,30 Z M18,30 L44,12 M155,30 C155,8 179,5 185,10 C185,32 171,42 155,30 Z M155,30 L181,12 M18,90 C18,68 42,65 48,70 C48,92 34,102 18,90 Z M18,90 L44,72 M155,90 C155,68 179,65 185,70 C185,92 171,102 155,90 Z M155,90 L181,72"/>
 </vector>
