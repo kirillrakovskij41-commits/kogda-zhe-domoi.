@@ -123,6 +123,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             String themeSubject = "";
             String pattern = "";
             int lessonProgress = 0;
+            int remainingProgress = 0;
+            int remainingMinutes = 0;
+            boolean active = false;
             int dayProgress = 0;
             int bgColor = 0xFFE9E3F5;
             int accentColor = 0xFF7655A6;
@@ -147,7 +150,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 String[][] lessons = lessonsForDay(context, day);
                 if (lessons.length == 0) lessons = new String[][]{{"08:00", "08:01", "В этот день нет уроков", ""}};
                 int selected = -1;
-                boolean active = false;
+                active = false;
                 for (int i = 0; i < lessons.length; i++) {
                     int start = toMinutes(lessons[i][0]), end = toMinutes(lessons[i][1]);
                     if (minute >= start && minute < end) { selected = i; active = true; break; }
