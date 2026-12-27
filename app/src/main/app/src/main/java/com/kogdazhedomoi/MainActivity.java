@@ -205,21 +205,104 @@ public class MainActivity extends Activity {
     }
 
     private void showWeekSchedule(){
-        StringBuilder b=new StringBuilder();
+        ScrollView sc = new ScrollView(this);
+        sc.setFillViewport(true);
+        sc.setBackgroundColor(pageColor);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18),dp(18),dp(18),dp(24));
+        content.setBackgroundColor(pageColor);
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(18),dp(18),dp(18),dp(18));
+        hero.setBackground(new HeroDrawable());
+        TextView over = text("ТВОЯ НЕДЕЛЯ",10,0xFFE9E0FF,true);
+        over.setLetterSpacing(.16f);
+        hero.addView(over);
+        TextView heading = text("Расписание уроков",22,Color.WHITE,true);
+        heading.setPadding(0,dp(5),0,dp(3));
+        hero.addView(heading);
+        TextView sub = text("5 учебных дней  •  все кабинеты под рукой",12,0xFFE9E4F4,false);
+        hero.addView(sub);
+        content.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+
+        String[] icons = {"☀","⚡","✦","◈","★"};
         for(int d=0;d<days.length;d++){
-            b.append(days[d]).append("\n");
-            for(String lesson:lessons[d]){
-                String[] parts=lesson.split("\\|");
-                b.append(parts[0].trim()).append("   ").append(parts[1].trim()).append("   ").append(parts[2].trim()).append("\n");
+            LinearLayout dayCard = new LinearLayout(this);
+            dayCard.setOrientation(LinearLayout.VERTICAL);
+            dayCard.setPadding(dp(13),dp(13),dp(13),dp(8));
+            dayCard.setBackground(new LessonDrawable(d==0?"Литература":d==1?"Алгебра":d==2?"Биология":d==3?"История":"Физика"));
+            LinearLayout.LayoutParams dayParams = new LinearLayout.LayoutParams(-1,-2);
+            dayParams.topMargin=dp(13);
+            content.addView(dayCard,dayParams);
+
+            LinearLayout dayHeader = new LinearLayout(this);
+            dayHeader.setGravity(Gravity.CENTER_VERTICAL);
+            TextView dayName = text(icons[d]+"  "+days[d],14,dark?0xFFF0E9FF:0xFF49365F,true);
+            dayName.setLetterSpacing(.06f);
+            dayHeader.addView(dayName,new LinearLayout.LayoutParams(0,-2,1));
+            TextView count = text(lessons[d].length+" уроков",11,dark?0xFFBEB2D2:0xFF78678E,true);
+            dayHeader.addView(count);
+            dayCard.addView(dayHeader);
+            View divider = new View(this);
+            divider.setBackgroundColor(dark?0x557F6C9C:0x557A668F);
+            LinearLayout.LayoutParams divParams=new LinearLayout.LayoutParams(-1,dp(1));
+            divParams.topMargin=dp(9);divParams.bottomMargin=dp(7);
+            dayCard.addView(divider,divParams);
+
+            for(int i=0;i<lessons[d].length;i++){
+                String[] parts=lessons[d][i].split("\\|");
+                String time=parts[0].trim();
+                String subject=parts[1].trim();
+                String room=parts.length>2?parts[2].trim():"";
+                LinearLayout lessonRow = new LinearLayout(this);
+                lessonRow.setGravity(Gravity.CENTER_VERTICAL);
+                lessonRow.setPadding(dp(7),dp(9),dp(7),dp(9));
+                if(i%2==0) lessonRow.setBackgroundColor(dark?0x222FFFFFF:0x22FFFFFF);
+
+                TextView number=text(String.format(Locale.getDefault(),"%02d",i+1),10,dark?0xFFB7A5D5:0xFF88759F,true);
+                number.setGravity(Gravity.CENTER);
+                lessonRow.addView(number,new LinearLayout.LayoutParams(dp(25),-2));
+
+                LinearLayout details=new LinearLayout(this);
+                details.setOrientation(LinearLayout.VERTICAL);
+                details.setPadding(dp(8),0,dp(5),0);
+                TextView subjectView=text(subject,14,cardText,true);
+                details.addView(subjectView);
+                TextView roomView=text("⌖ "+room,10,mutedText,false);
+                roomView.setPadding(0,dp(3),0,0);
+                details.addView(roomView);
+                lessonRow.addView(details,new LinearLayout.LayoutParams(0,-2,1));
+
+                TextView clock=text(time,10,mutedText,true);
+                clock.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);
+                lessonRow.addView(clock);
+                dayCard.addView(lessonRow);
+                if(i<lessons[d].length-1){
+                    View line=new View(this);
+                    line.setBackgroundColor(dark?0x337F6C9C:0x337A668F);
+                    dayCard.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
+                }
             }
-            b.append("\n");
         }
-        TextView content=text(b.toString(),14,cardText,false);
-        content.setPadding(dp(18),dp(12),dp(18),dp(12));
-        ScrollView sc=new ScrollView(this);
+
+        TextView note=text("✦  Пять дней ближе к свободе. Ты справишься!  ✦",11,mutedText,true);
+        note.setGravity(Gravity.CENTER);
+        note.setPadding(0,dp(17),0,dp(6));
+        content.addView(note);
         sc.addView(content);
-        new AlertDialog.Builder(this).setTitle("Расписание недели").setView(sc)
-            .setPositiveButton("Закрыть",null).show();
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setView(sc)
+            .setPositiveButton("Готово",null)
+            .create();
+        dialog.show();
+        if(dialog.getWindow()!=null){
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*0.88f));
+        }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFD8C8F4:0xFF665080);
     }
 
     private TextView text(String value,int size,int color,boolean bold){
