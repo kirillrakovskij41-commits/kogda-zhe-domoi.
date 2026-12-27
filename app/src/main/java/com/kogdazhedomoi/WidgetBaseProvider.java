@@ -68,7 +68,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (ACTION_TICK.equals(intent.getAction())) refreshAll(context);
+        if (intent != null && ACTION_TICK.equals(intent.getAction())) refreshAll(context);
     }
 
     @Override public void onDeleted(Context context, int[] ids) {
@@ -218,10 +218,16 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             String entry = saved[day][i] == null ? "" : saved[day][i];
             String[] parts = entry.split("\\|", -1);
             String time = parts.length > 0 ? parts[0].trim().replace('—','–') : "";
-            String[] times = time.split("–");
-            result[i][0] = times.length > 0 && !times[0].trim().isEmpty() ? times[0].trim() : "08:00";
-            result[i][1] = times.length > 1 && !times[1].trim().isEmpty() ? times[1].trim() : "08:45";
-            result[i][2] = parts.length > 1 ? parts[1].trim() : "Урок";
+            String[] times = time.split("–", -1);
+            String start = times.length > 0 ? times[0].trim() : "";
+            String end = times.length > 1 ? times[1].trim() : "";
+            if (!validTime(start) || !validTime(end) || toMinutes(end) <= toMinutes(start)) {
+                start = "08:00";
+                end = "08:45";
+            }
+            result[i][0] = start;
+            result[i][1] = end;
+            result[i][2] = parts.length > 1 && !parts[1].trim().isEmpty() ? parts[1].trim() : "Урок";
             result[i][3] = parts.length > 2 ? parts[2].trim().replace("каб.","").trim() : "";
         }
         return result;
@@ -282,17 +288,23 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         return "✦  учись красиво  •  мечтай смело  ✦";
     }
 
+    private static boolean validTime(String time) {
+        if (time == null || !time.matches("\\d{1,2}:\\d{2}")) return false;
+        int value = toMinutes(time);
+        return value >= 0 && value < 24 * 60;
+    }
+
     private static int toMinutes(String time) {
-        if (time == null) return 0;
+        if (time == null) return -1;
         try {
             String[] parts = time.trim().split(":");
-            if (parts.length != 2) return 0;
+            if (parts.length != 2) return -1;
             int hour = Integer.parseInt(parts[0].trim());
             int minute = Integer.parseInt(parts[1].trim());
-            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return 0;
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return -1;
             return hour * 60 + minute;
         } catch (RuntimeException ignored) {
-            return 0;
+            return -1;
         }
     }
 
