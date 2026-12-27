@@ -202,19 +202,24 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
 
     private static String[][] lessonsForDay(Context context, int day) {
-        String[][] fallback = new String[LESSONS[day].length][];
-        for (int i = 0; i < LESSONS[day].length; i++) {
-            String[] item = LESSONS[day][i];
-            fallback[i] = new String[]{item[0] + "–" + item[1] + " | " + item[2] + " | " + item[3]};
+        String[][] fallback = new String[LESSONS.length][];
+        for (int d = 0; d < LESSONS.length; d++) {
+            fallback[d] = new String[LESSONS[d].length];
+            for (int i = 0; i < LESSONS[d].length; i++) {
+                String[] item = LESSONS[d][i];
+                fallback[d][i] = item[0] + "–" + item[1] + " | " + item[2] + " | " + item[3];
+            }
         }
         String[][] saved = ScheduleStore.load(context, fallback);
+        if (day < 0 || day >= saved.length || saved[day] == null) return new String[0][4];
         String[][] result = new String[saved[day].length][4];
         for (int i = 0; i < saved[day].length; i++) {
-            String[] parts = saved[day][i].split("\\|");
+            String entry = saved[day][i] == null ? "" : saved[day][i];
+            String[] parts = entry.split("\\|", -1);
             String time = parts.length > 0 ? parts[0].trim().replace('—','–') : "";
             String[] times = time.split("–");
-            result[i][0] = times.length > 0 ? times[0].trim() : "08:00";
-            result[i][1] = times.length > 1 ? times[1].trim() : "08:45";
+            result[i][0] = times.length > 0 && !times[0].trim().isEmpty() ? times[0].trim() : "08:00";
+            result[i][1] = times.length > 1 && !times[1].trim().isEmpty() ? times[1].trim() : "08:45";
             result[i][2] = parts.length > 1 ? parts[1].trim() : "Урок";
             result[i][3] = parts.length > 2 ? parts[2].trim().replace("каб.","").trim() : "";
         }
