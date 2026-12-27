@@ -124,7 +124,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     views.setTextViewText(R.id.widget_countdown, active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
                     views.setTextViewText(R.id.widget_room, "Кабинет: " + lesson[3]);
 
-                    int next = active ? selected + 1 : selected;
+                    int next = selected + 1;
                     if (next < lessons.length) {
                         String[] upcoming = lessons[next];
                         views.setTextViewText(R.id.widget_next, "Следующий: " + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
