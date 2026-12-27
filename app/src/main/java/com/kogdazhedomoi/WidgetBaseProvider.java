@@ -69,6 +69,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         ensureUpdates(context);
     }
 
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId, android.os.Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions);
+        refreshAll(context);
+    }
+
     @Override public void onDisabled(Context context) {
         super.onDisabled(context);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
