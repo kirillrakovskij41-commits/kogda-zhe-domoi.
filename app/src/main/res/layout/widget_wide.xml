@@ -3,7 +3,7 @@
  android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
  android:background="@drawable/widget_bg_default">
  <LinearLayout android:id="@+id/widget_content" android:layout_width="match_parent" android:layout_height="match_parent"
-  android:orientation="vertical" android:gravity="center_vertical" android:padding="15dp" android:paddingEnd="48dp">
+  android:orientation="vertical" android:gravity="center_vertical" android:padding="15dp" android:paddingEnd="56dp">
   <TextView android:id="@+id/widget_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПОНЕДЕЛЬНИК" android:textColor="#755D91" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.12"/>
   <TextView android:id="@+id/widget_subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Сейчас: Алгебра" android:textColor="#29213D" android:textStyle="bold" android:textSize="21sp" android:maxLines="2" android:paddingTop="3dp"/>
   <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="08:00–08:45" android:textColor="#57456F" android:textSize="13sp" android:textStyle="bold" android:paddingTop="2dp"/>
@@ -16,10 +16,10 @@
   <ProgressBar android:id="@+id/widget_day_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0" android:progressTint="#39E879" android:progressBackgroundTint="#668877A6"/>
   <TextView android:id="@+id/widget_pattern" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="a² + b² = c²" android:textColor="#8875A6" android:textSize="11sp" android:fontFamily="monospace" android:paddingTop="7dp" android:maxLines="2"/>
  </LinearLayout>
- <LinearLayout android:layout_width="40dp" android:layout_height="match_parent" android:layout_gravity="end|center_vertical"
+ <LinearLayout android:layout_width="52dp" android:layout_height="match_parent" android:layout_gravity="end|center_vertical"
   android:orientation="vertical" android:gravity="center" android:paddingEnd="4dp">
-  <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleVertical"
-   android:layout_width="10dp" android:layout_height="52dp" android:max="100" android:progress="0"
+  <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal"
+   android:layout_width="52dp" android:layout_height="8dp" android:rotation="270" android:max="100" android:progress="0"
    android:progressTint="#39E879" android:progressBackgroundTint="#5539E879"/>
   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
    android:text="Прогресс&#10;Дня" android:textColor="#E8F4EA" android:textStyle="bold"
