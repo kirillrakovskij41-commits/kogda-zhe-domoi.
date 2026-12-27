@@ -120,6 +120,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 bgColor = darkWidgets ? 0xFF172B24 : 0xFFDDF3E5; accentColor = darkWidgets ? 0xFF8ED8AD : 0xFF27845B;
             } else {
                 String[][] lessons = lessonsForDay(context, day);
+                if (lessons.length == 0) lessons = new String[][]{{"08:00", "08:01", "В этот день нет уроков", ""}};
                 int selected = -1;
                 boolean active = false;
                 for (int i = 0; i < lessons.length; i++) {
