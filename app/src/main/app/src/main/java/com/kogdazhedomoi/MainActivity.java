@@ -1,6 +1,9 @@
 package com.kogdazhedomoi;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.text.InputType;
+import android.widget.EditText;
 import android.os.Bundle;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
@@ -16,6 +19,8 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private boolean dark;
     private int pageColor, cardText, mutedText, dateText;
+    private String nickname = "";
+    private boolean darkWidgets = false;
     private final String[][] lessons = {
         {"08:00–08:30 | Разговоры о важном | каб. 36","08:40–09:25 | Информатика | каб. 20","09:35–10:20 | Английский | каб. 2","10:45–11:30 | Биология | каб. 3","11:45–12:30 | Литература | каб. 22","12:50–13:35 | История | каб. 7","13:45–14:30 | Музыка | каб. 36"},
         {"08:00–08:45 | Английский | каб. 12","08:55–09:40 | Русский язык | каб. 22","10:00–10:45 | Алгебра | каб. 35","11:00–11:45 | Алгебра | каб. 35","12:00–12:45 | Труд | каб. 9","13:05–13:50 | Физика | каб. 19"},
@@ -28,6 +33,8 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         dark=getPreferences(0).getBoolean("dark_theme",false);
+        nickname=getPreferences(0).getString("nickname","");
+        darkWidgets=getSharedPreferences("widget_settings",MODE_PRIVATE).getBoolean("dark_widgets",false);
         pageColor=dark?0xFF171522:0xFFF5F2FC;
         cardText=dark?0xFFF1ECFA:0xFF29233A;
         mutedText=dark?0xFFC2B7D5:0xFF645675;
@@ -64,6 +71,51 @@ public class MainActivity extends Activity {
         themeParams.topMargin=dp(12);
         page.addView(theme,themeParams);
         theme.setOnClickListener(v->{getPreferences(0).edit().putBoolean("dark_theme",!dark).apply();recreate();});
+        LinearLayout profile = new LinearLayout(this);
+        profile.setOrientation(LinearLayout.VERTICAL);
+        profile.setPadding(dp(16),dp(13),dp(16),dp(13));
+        profile.setBackground(new LessonDrawable("Литература"));
+        TextView greeting=text(nickname.isEmpty()?"Добавить имя или прозвище":"Привет, "+nickname+"! Изменить имя",15,cardText,true);
+        profile.addView(greeting);
+        greeting.setOnClickListener(v->editNickname());
+        TextView homework=text((nickname.isEmpty()?"А ты сделал домашку?":nickname+", а ты сделал домашку?"),16,cardText,true);
+        homework.setPadding(0,dp(9),0,0);
+        profile.addView(homework);
+        homework.setOnClickListener(v->new AlertDialog.Builder(this)
+            .setTitle(nickname.isEmpty()?"А ты сделал домашку?":nickname+", а ты сделал домашку?")
+            .setMessage("Проверим? Все задания уже выполнены?")
+            .setPositiveButton("Да, всё готово! 🎉",(d,w)->{})
+            .setNegativeButton("Пока нет, напомни мне",(d,w)->{})
+            .show());
+        LinearLayout.LayoutParams profileParams=new LinearLayout.LayoutParams(-1,-2);
+        profileParams.topMargin=dp(12);
+        page.addView(profile,profileParams);
+
+        TextView widgetNight=text(darkWidgets?"☀  Обычные цвета виджетов":"🌙  Тёмный режим виджетов",13,cardText,true);
+        widgetNight.setSingleLine(true);
+        widgetNight.setGravity(Gravity.CENTER);
+        widgetNight.setPadding(dp(10),dp(13),dp(10),dp(13));
+        widgetNight.setBackground(new LessonDrawable("Алгебра"));
+        LinearLayout.LayoutParams nightParams=new LinearLayout.LayoutParams(-1,-2);
+        nightParams.topMargin=dp(9);
+        page.addView(widgetNight,nightParams);
+        widgetNight.setOnClickListener(v->{
+            darkWidgets=!darkWidgets;
+            getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putBoolean("dark_widgets",darkWidgets).apply();
+            com.kogdazhedomoi.WidgetBaseProvider.refreshAll(this);
+            recreate();
+        });
+
+        TextView weekButton=text("Расписание недели  ›",15,Color.WHITE,true);
+        weekButton.setSingleLine(true);
+        weekButton.setGravity(Gravity.CENTER);
+        weekButton.setPadding(dp(12),dp(14),dp(12),dp(14));
+        weekButton.setBackground(new HeroDrawable());
+        LinearLayout.LayoutParams weekParams=new LinearLayout.LayoutParams(-1,-2);
+        weekParams.topMargin=dp(9);
+        page.addView(weekButton,weekParams);
+        weekButton.setOnClickListener(v->showWeekSchedule());
+
 
         Calendar cal=Calendar.getInstance();
         TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("ru")).format(cal.getTime()),16,dateText,true);
@@ -134,6 +186,40 @@ public class MainActivity extends Activity {
         page.addView(footer);
         scroll.addView(page);
         setContentView(scroll);
+    }
+
+
+    private void editNickname(){
+        EditText field=new EditText(this);
+        field.setSingleLine(true);
+        field.setHint("Например: Кир, Капитан алгебра...");
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        field.setText(nickname);
+        new AlertDialog.Builder(this).setTitle("Как к тебе обращаться?")
+            .setView(field)
+            .setPositiveButton("Сохранить",(d,w)->{
+                nickname=field.getText().toString().trim();
+                getPreferences(0).edit().putString("nickname",nickname).apply();
+                recreate();
+            }).setNegativeButton("Отмена",null).show();
+    }
+
+    private void showWeekSchedule(){
+        StringBuilder b=new StringBuilder();
+        for(int d=0;d<days.length;d++){
+            b.append(days[d]).append("\\n");
+            for(String lesson:lessons[d]){
+                String[] parts=lesson.split("\\|");
+                b.append(parts[0].trim()).append("   ").append(parts[1].trim()).append("   ").append(parts[2].trim()).append("\\n");
+            }
+            b.append("\\n");
+        }
+        TextView content=text(b.toString(),14,cardText,false);
+        content.setPadding(dp(18),dp(12),dp(18),dp(12));
+        ScrollView sc=new ScrollView(this);
+        sc.addView(content);
+        new AlertDialog.Builder(this).setTitle("Расписание недели").setView(sc)
+            .setPositiveButton("Закрыть",null).show();
     }
 
     private TextView text(String value,int size,int color,boolean bold){
