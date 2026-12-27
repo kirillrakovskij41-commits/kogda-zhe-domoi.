@@ -67,6 +67,8 @@ public class MainActivity extends Activity {
         cardText=dark?0xFFF1ECFA:0xFF29233A;
         mutedText=dark?0xFFC2B7D5:0xFF645675;
         dateText=dark?0xFFE4D9F7:0xFF55476C;
+        if(visualTheme==1){pageColor=0xFF171A1F;cardText=0xFFFFF7E8;mutedText=0xFFE0B96D;dateText=0xFFFFC45E;}
+        if(visualTheme==2){pageColor=0xFF090D20;cardText=0xFFF2F7FF;mutedText=neonColor;dateText=neonColor;}
         getWindow().setStatusBarColor(pageColor);
         getWindow().setNavigationBarColor(pageColor);
         getWindow().getDecorView().setSystemUiVisibility(dark?0:(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
@@ -709,8 +711,9 @@ public class MainActivity extends Activity {
                 if(visualTheme==position)return;
                 visualTheme=position;
                 themeAccent=visualTheme==2?neonColor:(visualTheme==1?0xFFFFB52E:0xFF8AA4B8);
-                getPreferences(0).edit().putInt("visual_theme",visualTheme).apply();
-                getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("visual_theme",visualTheme).putInt("neon_color",neonColor).apply();
+                dark=true;
+                getPreferences(0).edit().putInt("visual_theme",visualTheme).putBoolean("dark_theme",true).apply();
+                getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putInt("visual_theme",visualTheme).putInt("neon_color",neonColor).putBoolean("dark_widgets",true).apply();
                 WidgetBaseProvider.refreshAll(MainActivity.this);
                 recreate();
             }
