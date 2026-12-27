@@ -18,6 +18,7 @@ public class HomeworkReminderReceiver extends BroadcastReceiver {
 
     @Override public void onReceive(Context context, Intent intent) {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+            WidgetBaseProvider.ensureUpdates(context);
             if (context.getSharedPreferences("MainActivity", Context.MODE_PRIVATE)
                     .getBoolean("homework_reminder", false)) schedule(context);
             return;
