@@ -7,9 +7,12 @@ import android.net.Uri;
 import android.view.DragEvent;
 import android.view.MotionEvent;
 import android.widget.Toast;
-import com.google.mlkit.vision.common.InputImage;
-import com.google.mlkit.vision.text.TextRecognition;
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import com.googlecode.tesseract.android.TessBaseAPI;
 import android.app.AlertDialog;
 import android.text.InputType;
 import android.text.InputFilter;
@@ -310,10 +313,36 @@ public class MainActivity extends Activity {
         if(requestCode==7301 && resultCode==RESULT_OK && data!=null && data.getData()!=null){
             Uri uri=data.getData();
             try{
-                InputImage image=InputImage.fromFilePath(this,uri);
-                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
-                    .addOnSuccessListener(result->editScheduleText(result.getText()))
-                    .addOnFailureListener(error->Toast.makeText(this,"Не удалось прочитать фото. Попробуй другое изображение.",Toast.LENGTH_LONG).show());
+                Bitmap bitmap;
+                try(InputStream stream=getContentResolver().openInputStream(uri)){
+                    bitmap=BitmapFactory.decodeStream(stream);
+                }
+                if(bitmap==null)throw new Exception("Image decode failed");
+                Toast.makeText(this,"Читаю расписание на фото…",Toast.LENGTH_SHORT).show();
+                new Thread(()->{
+                    TessBaseAPI tess=new TessBaseAPI();
+                    try{
+                        File base=new File(getFilesDir(),"tesseract");
+                        File dataDir=new File(base,"tessdata");
+                        if(!dataDir.exists() && !dataDir.mkdirs())throw new Exception("Cannot create OCR folder");
+                        File trained=new File(dataDir,"rus.traineddata");
+                        if(!trained.exists()){
+                            try(InputStream in=getAssets().open("tessdata/rus.traineddata");
+                                FileOutputStream out=new FileOutputStream(trained)){
+                                byte[] buffer=new byte[8192];int count;
+                                while((count=in.read(buffer))!=-1)out.write(buffer,0,count);
+                            }
+                        }
+                        if(!tess.init(base.getAbsolutePath(),"rus"))throw new Exception("Russian OCR model unavailable");
+                        tess.setImage(bitmap);
+                        String recognized=tess.getUTF8Text();
+                        tess.recycle();
+                        runOnUiThread(()->editScheduleText(recognized));
+                    }catch(Exception error){
+                        try{tess.recycle();}catch(Exception ignored){}
+                        runOnUiThread(()->Toast.makeText(this,"Не удалось распознать фото. Попробуй более чёткий снимок или введи расписание вручную.",Toast.LENGTH_LONG).show());
+                    }finally{bitmap.recycle();}
+                }).start();
             }catch(Exception e){Toast.makeText(this,"Не удалось открыть фотографию.",Toast.LENGTH_LONG).show();}
         }
     }
