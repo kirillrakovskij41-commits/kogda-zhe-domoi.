@@ -195,7 +195,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         String[][] fallback = new String[LESSONS[day].length][];
         for (int i = 0; i < LESSONS[day].length; i++) {
             String[] item = LESSONS[day][i];
-            fallback[i] = new String[]{item[0] + "–" + item[1], item[2], item[3]};
+            fallback[i] = new String[]{item[0] + "–" + item[1] + " | " + item[2] + " | " + item[3]};
         }
         String[][] saved = ScheduleStore.load(context, fallback);
         String[][] result = new String[saved[day].length][4];
