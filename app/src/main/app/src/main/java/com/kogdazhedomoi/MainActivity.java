@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
                 LinearLayout lessonRow = new LinearLayout(this);
                 lessonRow.setGravity(Gravity.CENTER_VERTICAL);
                 lessonRow.setPadding(dp(7),dp(9),dp(7),dp(9));
-                if(i%2==0) lessonRow.setBackgroundColor(dark?0x222FFFFFF:0x22FFFFFF);
+                if(i%2==0) lessonRow.setBackgroundColor(dark?0x22FFFFFF:0x22FFFFFF);
 
                 TextView number=text(String.format(Locale.getDefault(),"%02d",i+1),10,dark?0xFFB7A5D5:0xFF88759F,true);
                 number.setGravity(Gravity.CENTER);
