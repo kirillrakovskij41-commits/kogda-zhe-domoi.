@@ -1,16 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="15dp"
-    android:background="@drawable/widget_bg_default">
-    <TextView android:id="@+id/widget_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПОНЕДЕЛЬНИК" android:textColor="#755D91" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.14"/>
-    <TextView android:id="@+id/widget_subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Сейчас: Алгебра" android:textColor="#29213D" android:textStyle="bold" android:textSize="21sp" android:maxLines="1" android:paddingTop="3dp"/>
-    <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="08:00–08:45" android:textColor="#57456F" android:textSize="13sp" android:textStyle="bold" android:paddingTop="3dp"/>
-    <TextView android:id="@+id/widget_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="До конца 25 мин" android:textColor="#287F78" android:textSize="15sp" android:textStyle="bold" android:paddingTop="4dp"/>
-    <TextView android:id="@+id/widget_room" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⌖ Кабинет: 35" android:textColor="#57456F" android:textSize="12sp" android:paddingTop="2dp"/>
-    <TextView android:id="@+id/widget_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="СЛЕДУЮЩИЙ: Информатика · 09:25 · каб. 20" android:textColor="#57456F" android:textSize="12sp" android:paddingTop="7dp" android:maxLines="2"/>
+ android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+ android:orientation="vertical" android:gravity="center_vertical" android:padding="15dp" android:background="@drawable/widget_bg_default">
+ <TextView android:id="@+id/widget_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПОНЕДЕЛЬНИК" android:textColor="#755D91" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.14"/>
+ <TextView android:id="@+id/widget_subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Сейчас: Алгебра" android:textColor="#29213D" android:textStyle="bold" android:textSize="21sp" android:maxLines="1" android:paddingTop="3dp"/>
+ <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="08:00–08:45" android:textColor="#57456F" android:textSize="13sp" android:textStyle="bold" android:paddingTop="3dp"/>
+ <TextView android:id="@+id/widget_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="До конца 25 мин" android:textColor="#287F78" android:textSize="15sp" android:textStyle="bold" android:paddingTop="4dp"/>
+ <TextView android:id="@+id/widget_room" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⌖ Кабинет: 35" android:textColor="#57456F" android:textSize="12sp" android:paddingTop="2dp"/>
+ <TextView android:id="@+id/widget_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="СЛЕДУЮЩИЙ: Информатика · 09:25 · каб. 20" android:textColor="#57456F" android:textSize="12sp" android:paddingTop="7dp" android:maxLines="2"/>
+ <TextView android:id="@+id/widget_pattern" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="a² + b² = c²     √49 = 7" android:textColor="#8875A6" android:textSize="11sp" android:fontFamily="monospace" android:paddingTop="7dp" android:maxLines="2"/>
 </LinearLayout>
