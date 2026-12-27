@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -18,15 +17,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build APK
+      - name: Install Gradle
         run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            echo "Gradle project not found"
-            exit 1
-          fi
+          curl -L https://services.gradle.org/distributions/gradle-8.7-bin.zip -o gradle.zip
+          unzip gradle.zip
+          
+      - name: Build APK
+        run: ./gradle-8.7/bin/gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
