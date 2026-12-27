@@ -408,16 +408,16 @@ public class MainActivity extends Activity {
                     if(match){
                         if(found>0)out.append("\n");
                         out.append("✦ ").append(days[d]).append("  ·  УРОК ").append(i+1).append("\n");
-                        out.append(subject).append("\\n");
+                        out.append(subject).append("\n");
                         out.append("◷ ").append(time);
                         if(!room.isEmpty())out.append("   ·   ⌖ ").append(room);
-                        out.append("\\n");
+                        out.append("\n");
                         found++;
                     }
                 }
             }
             if(found==0)out.append("Ничего не найдено. Попробуй часть названия, номер кабинета или день недели.");
-            else out.insert(0,"Найдено уроков: "+found+"\\n\\n");
+            else out.insert(0,"Найдено уроков: "+found+"\n\n");
             results.setText(out.toString());
         };
         query.addTextChangedListener(new android.text.TextWatcher(){
@@ -463,58 +463,56 @@ public class MainActivity extends Activity {
 
     private String[][] parseScheduleText(String raw){
         java.util.ArrayList<java.util.ArrayList<String>> result=new java.util.ArrayList<>();
-        for(int i=0;i<5;i++)result.add(new java.util.ArrayList<>());
+        for(int i=0;i<5;i++) result.add(new java.util.ArrayList<>());
+        if(raw==null) return null;
         String[] lines=raw.split("\\r?\\n");
         int currentDay=-1, accepted=0;
+        java.util.regex.Pattern timePattern=java.util.regex.Pattern.compile("(\\\\d{1,2}:\\\\d{2})\\\\s*[-–—]\\\\s*(\\\\d{1,2}:\\\\d{2})");
         for(String original:lines){
             String line=original.trim().replace('–','-').replace('—','-');
-            if(line.isEmpty())continue;
-            String lower=line.toLowerCase(new Locale("ru"));
-            for(int i=0;i<5;i++){
-                String prefix=new String[]{"пон","вто","сре","чет","пят"}[i];
-                if(lower.startsWith(prefix)){currentDay=i;break;}
-            }
-
-            String[] p=line.split("[;|,\\t]",4);
-            int day=-1;String time="";String subject="";String room="";
-            if(p.length>=3){
-                String dayName=p[0].trim().toLowerCase(new Locale("ru"));
-                for(int i=0;i<5;i++)if(dayName.startsWith(new String[]{"пон","вто","сре","чет","пят"}[i]))day=i;
-                if(day>=0){time=p[1].trim();subject=p[2].trim();room=p.length>3?p[3].trim():"";}
-            }
-
-            if(subject.isEmpty() && currentDay>=0){
-                String remainder=line;
-                for(String dayWord:new String[]{"понедельник","вторник","среда","четверг","пятница","пон","вто","сре","чет","пят"}){
-                    if(remainder.toLowerCase(new Locale("ru")).startsWith(dayWord)){
-                        remainder=remainder.substring(dayWord.length()).trim();break;
-                    }
-                }
-                java.util.regex.Matcher matcher=java.util.regex.Pattern
-                    .compile("^(\\d{1,2}:\\d{2})\\s*-\\s*(\\d{1,2}:\\d{2})\\s+(.+)$")
-                    .matcher(remainder);
-                if(matcher.find()){
-                    time=matcher.group(1)+"-"+matcher.group(2);
-                    subject=matcher.group(3).trim();
-                    java.util.regex.Matcher roomMatcher=java.util.regex.Pattern
-                        .compile("(?i)\\s+(?:каб(?:инет)?\\.?|ауд\\.?)\\s*№?\\s*([\\w-]+)$")
-                        .matcher(subject);
-                    if(roomMatcher.find()){room=roomMatcher.group(1);subject=subject.substring(0,roomMatcher.start()).trim();}
-                    day=currentDay;
+            if(line.isEmpty()) continue;
+            String lower=line.toLowerCase(new Locale("ru")).replace('ё','е');
+            int explicitDay=-1;
+            String[] dayNames={"понедельник","вторник","среда","четверг","пятница"};
+            String[] dayShort={"пн","вт","ср","чт","пт"};
+            for(int d=0;d<5;d++){
+                if(lower.matches("^"+dayNames[d]+"\\\\s*[:;,-]?\\\\s*.*") || lower.startsWith(dayShort[d]+" ") || lower.equals(dayShort[d]) || lower.startsWith(dayShort[d]+":")){
+                    explicitDay=d;
+                    String prefix=lower.startsWith(dayNames[d])?dayNames[d]:dayShort[d];
+                    line=line.substring(Math.min(prefix.length(),line.length())).trim().replaceFirst("^[\\\\s:;,|]+","");
+                    currentDay=d;
+                    break;
                 }
             }
-
-            if(day<0)day=currentDay;
-            if(day<0 || subject.isEmpty())continue;
-            time=time.replace('–','-').replace('—','-');
-            if(!time.matches("\\d{1,2}:\\d{2}\\s*-\\s*\\d{1,2}:\\d{2}"))continue;
-            String[] tp=time.split("-");
-            result.get(day).add(tp[0].trim()+"–"+tp[1].trim()+" | "+subject+" | "+room);
+            if(explicitDay>=0 && line.trim().isEmpty()) continue;
+            int day=explicitDay>=0?explicitDay:currentDay;
+            if(day<0) continue;
+            java.util.regex.Matcher tm=timePattern.matcher(line);
+            if(!tm.find()) continue;
+            String begin=tm.group(1).trim(), finish=tm.group(2).trim();
+            int beginMin=safeMinutes(begin,-1), finishMin=safeMinutes(finish,-1);
+            if(beginMin<0||finishMin<=beginMin||beginMin>=1440||finishMin>1440) continue;
+            String tail=line.substring(tm.end()).trim().replaceFirst("^[\\\\s;|,\\\\t]+","");
+            String subject="",room="";
+            String[] fields=tail.split("[;|,\\\\t]",3);
+            if(fields.length>0) subject=fields[0].trim();
+            if(fields.length>1) room=fields[1].trim();
+            if(subject.isEmpty()){
+                java.util.regex.Matcher roomMatcher=java.util.regex.Pattern.compile("(?i)\\\\s+(?:каб(?:инет)?\\\\.?|ауд\\\\.?)\\\\s*№?\\\\s*([\\\\w-]+)$").matcher(tail);
+                if(roomMatcher.find()){room=roomMatcher.group(1);subject=tail.substring(0,roomMatcher.start()).trim();}
+                else subject=tail.trim();
+            }
+            if(subject.isEmpty()) continue;
+            room=room.replaceFirst("(?i)^(?:каб(?:инет)?\\\\.?|ауд\\\\.?)\\\\s*№?\\\\s*","");
+            result.get(day).add(begin+"–"+finish+" | "+subject+" | "+room);
             accepted++;
         }
-        if(accepted==0)return null;
+        if(accepted==0) return null;
         String[][] out=new String[5][];
-        for(int i=0;i<5;i++)out[i]=result.get(i).toArray(new String[0]);
+        for(int d=0;d<5;d++){
+            java.util.Collections.sort(result.get(d),(a,b)->safeMinutes(a.split("\\\\|")[0].split("–")[0],0)-safeMinutes(b.split("\\\\|")[0].split("–")[0],0));
+            out[d]=result.get(d).toArray(new String[0]);
+        }
         return out;
     }
 
