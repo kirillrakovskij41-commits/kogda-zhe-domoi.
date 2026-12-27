@@ -547,6 +547,35 @@ public class MainActivity extends Activity {
                 clock.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);
                 lessonRow.addView(clock);
                 dayCard.addView(lessonRow);
+                final int dragDay=d, dragIndex=i;
+                lessonRow.setOnLongClickListener(v->{
+                    ClipData data=ClipData.newPlainText("lesson",dragDay+":"+dragIndex);
+                    v.startDrag(data,new View.DragShadowBuilder(v),null,0);
+                    Toast.makeText(this,"Перетащи урок на другой урок, чтобы поменять их местами",Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+                lessonRow.setOnDragListener((target,event)->{
+                    if(event.getAction()==DragEvent.ACTION_DRAG_STARTED)return event.getClipDescription().hasMimeType("text/plain");
+                    if(event.getAction()==DragEvent.ACTION_DRAG_ENTERED){target.setAlpha(.55f);return true;}
+                    if(event.getAction()==DragEvent.ACTION_DRAG_EXITED){target.setAlpha(1f);return true;}
+                    if(event.getAction()==DragEvent.ACTION_DROP){
+                        target.setAlpha(1f);
+                        try{
+                            String[] from=event.getClipData().getItemAt(0).getText().toString().split(":");
+                            int fromDay=Integer.parseInt(from[0]),fromIndex=Integer.parseInt(from[1]);
+                            String temp=lessons[fromDay][fromIndex];
+                            lessons[fromDay][fromIndex]=lessons[dragDay][dragIndex];
+                            lessons[dragDay][dragIndex]=temp;
+                            ScheduleStore.save(this,lessons);
+                            WidgetBaseProvider.refreshAll(this);
+                            Toast.makeText(this,"Порядок уроков сохранён!",Toast.LENGTH_SHORT).show();
+                            recreate();
+                            return true;
+                        }catch(Exception ignored){return false;}
+                    }
+                    if(event.getAction()==DragEvent.ACTION_DRAG_ENDED)target.setAlpha(1f);
+                    return true;
+                });
                 if(i<lessons[d].length-1){
                     View line=new View(this);
                     line.setBackgroundColor(dark?0x337F6C9C:0x337A668F);
