@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         if(nickname.length()>12){nickname=nickname.substring(0,12);getPreferences(0).edit().putString("nickname",nickname).apply();}
         darkWidgets=getSharedPreferences("widget_settings",MODE_PRIVATE).getBoolean("dark_widgets",false);
         lessons=ScheduleStore.load(this,lessons);
+        WidgetBaseProvider.ensureUpdates(this);
         pageColor=dark?0xFF171522:0xFFF5F2FC;
         cardText=dark?0xFFF1ECFA:0xFF29233A;
         mutedText=dark?0xFFC2B7D5:0xFF645675;
