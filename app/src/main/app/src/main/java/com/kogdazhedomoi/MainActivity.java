@@ -1,6 +1,7 @@
 package com.kogdazhedomoi;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
