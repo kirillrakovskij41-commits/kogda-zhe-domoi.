@@ -34,6 +34,14 @@ jobs:
           mkdir -p app/src/main/assets/tessdata
           curl -L --fail https://github.com/tesseract-ocr/tessdata_fast/raw/refs/heads/main/rus.traineddata -o app/src/main/assets/tessdata/rus.traineddata
 
+      # Reuse the same debug signing key between GitHub-hosted runners.
+      # This allows Android to install future APKs as updates without uninstalling.
+      - name: Restore persistent debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: school-schedule-debug-signing-key-v1
+
       - name: Build APK
         run: ./gradle-8.7/bin/gradle assembleDebug
 
