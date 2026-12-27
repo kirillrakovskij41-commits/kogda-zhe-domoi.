@@ -287,18 +287,50 @@ public class MainActivity extends Activity {
         java.util.ArrayList<java.util.ArrayList<String>> result=new java.util.ArrayList<>();
         for(int i=0;i<5;i++)result.add(new java.util.ArrayList<>());
         String[] lines=raw.split("\\r?\\n");
-        int accepted=0;
-        for(String line:lines){
-            String[] p=line.split("[;|,]",4);
-            if(p.length<3)continue;
-            int day=-1;String name=p[0].trim().toLowerCase(new Locale("ru"));
-            for(int i=0;i<5;i++)if(name.startsWith(days[i].substring(0,3).toLowerCase(new Locale("ru"))) || name.startsWith(new String[]{"пон","вто","сре","чет","пят"}[i]))day=i;
-            if(day<0)continue;
-            String time=p[1].trim().replace('–','-').replace('—','-');
+        int currentDay=-1, accepted=0;
+        for(String original:lines){
+            String line=original.trim().replace('–','-').replace('—','-');
+            if(line.isEmpty())continue;
+            String lower=line.toLowerCase(new Locale("ru"));
+            for(int i=0;i<5;i++){
+                String prefix=new String[]{"пон","вто","сре","чет","пят"}[i];
+                if(lower.startsWith(prefix)){currentDay=i;break;}
+            }
+
+            String[] p=line.split("[;|,\\t]",4);
+            int day=-1;String time="";String subject="";String room="";
+            if(p.length>=3){
+                String dayName=p[0].trim().toLowerCase(new Locale("ru"));
+                for(int i=0;i<5;i++)if(dayName.startsWith(new String[]{"пон","вто","сре","чет","пят"}[i]))day=i;
+                if(day>=0){time=p[1].trim();subject=p[2].trim();room=p.length>3?p[3].trim():"";}
+            }
+
+            if(subject.isEmpty() && currentDay>=0){
+                String remainder=line;
+                for(String dayWord:new String[]{"понедельник","вторник","среда","четверг","пятница","пон","вто","сре","чет","пят"}){
+                    if(remainder.toLowerCase(new Locale("ru")).startsWith(dayWord)){
+                        remainder=remainder.substring(dayWord.length()).trim();break;
+                    }
+                }
+                java.util.regex.Matcher matcher=java.util.regex.Pattern
+                    .compile("^(\\d{1,2}:\\d{2})\\s*-\\s*(\\d{1,2}:\\d{2})\\s+(.+)$")
+                    .matcher(remainder);
+                if(matcher.find()){
+                    time=matcher.group(1)+"-"+matcher.group(2);
+                    subject=matcher.group(3).trim();
+                    java.util.regex.Matcher roomMatcher=java.util.regex.Pattern
+                        .compile("(?i)\\s+(?:каб(?:инет)?\\.?|ауд\\.?)\\s*№?\\s*([\\w-]+)$")
+                        .matcher(subject);
+                    if(roomMatcher.find()){room=roomMatcher.group(1);subject=subject.substring(0,roomMatcher.start()).trim();}
+                    day=currentDay;
+                }
+            }
+
+            if(day<0)day=currentDay;
+            if(day<0 || subject.isEmpty())continue;
+            time=time.replace('–','-').replace('—','-');
             if(!time.matches("\\d{1,2}:\\d{2}\\s*-\\s*\\d{1,2}:\\d{2}"))continue;
             String[] tp=time.split("-");
-            String subject=p[2].trim();String room=p.length>3?p[3].trim():"";
-            if(subject.isEmpty())continue;
             result.get(day).add(tp[0].trim()+"–"+tp[1].trim()+" | "+subject+" | "+room);
             accepted++;
         }
