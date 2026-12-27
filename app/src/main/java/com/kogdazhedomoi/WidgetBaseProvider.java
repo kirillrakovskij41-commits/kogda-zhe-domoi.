@@ -88,8 +88,16 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews views = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_wide : R.layout.widget_small);
             Calendar now = Calendar.getInstance();
-            int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
-            int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            int calendarDay = now.get(Calendar.DAY_OF_WEEK);
+            int day = calendarDay - Calendar.MONDAY;
+            int hour = now.get(Calendar.HOUR_OF_DAY);
+            boolean previewTomorrow = calendarDay == Calendar.SUNDAY || hour >= 22 || hour < 6;
+            if (previewTomorrow) {
+                if (calendarDay == Calendar.SUNDAY || calendarDay == Calendar.SATURDAY) day = 0;
+                else if (hour >= 22) day = (day + 1) % 5;
+                else day = Math.max(0, day);
+            }
+            int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
             String pattern = "";
             int lessonProgress = 0;
@@ -98,7 +106,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int accentColor = 0xFF7655A6;
             boolean darkWidgets = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE).getBoolean("dark_widgets", false);
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
-            views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
+            views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? (previewTomorrow ? "ЗАВТРА · " : "") + dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
                 views.setTextViewText(R.id.widget_subject, "УРААА! ВЫХОДНЫЕ!");
                 views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
@@ -108,7 +116,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 lessonProgress = 100; dayProgress = 100;
                 bgColor = darkWidgets ? 0xFF172B24 : 0xFFDDF3E5; accentColor = darkWidgets ? 0xFF8ED8AD : 0xFF27845B;
             } else {
-                String[][] lessons = LESSONS[day];
+                String[][] lessons = lessonsForDay(context, day);
                 int selected = -1;
                 boolean active = false;
                 for (int i = 0; i < lessons.length; i++) {
@@ -144,9 +152,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int left = Math.max(0, target - minute);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
                     bgColor = colors[0]; accentColor = colors[1];
-                    views.setTextViewText(R.id.widget_subject, (active ? "Сейчас: " : "Дальше: ") + lesson[2]);
+                    views.setTextViewText(R.id.widget_subject, (previewTomorrow ? "Завтра: " : active ? "Сейчас: " : "Дальше: ") + lesson[2]);
                     views.setTextViewText(R.id.widget_time, lesson[0] + "–" + lesson[1]);
-                    views.setTextViewText(R.id.widget_countdown, active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
+                    views.setTextViewText(R.id.widget_countdown, previewTomorrow ? "План на следующий день" : active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
                     views.setTextViewText(R.id.widget_room, "Кабинет: " + lesson[3]);
 
                     int next = selected + 1;
@@ -181,6 +189,27 @@ public class WidgetBaseProvider extends AppWidgetProvider {
     }
 
 
+
+
+    private static String[][] lessonsForDay(Context context, int day) {
+        String[][] fallback = new String[LESSONS[day].length][];
+        for (int i = 0; i < LESSONS[day].length; i++) {
+            String[] item = LESSONS[day][i];
+            fallback[i] = new String[]{item[0] + "–" + item[1], item[2], item[3]};
+        }
+        String[][] saved = ScheduleStore.load(context, fallback);
+        String[][] result = new String[saved[day].length][4];
+        for (int i = 0; i < saved[day].length; i++) {
+            String[] parts = saved[day][i].split("\\|");
+            String time = parts.length > 0 ? parts[0].trim().replace('—','–') : "";
+            String[] times = time.split("–");
+            result[i][0] = times.length > 0 ? times[0].trim() : "08:00";
+            result[i][1] = times.length > 1 ? times[1].trim() : "08:45";
+            result[i][2] = parts.length > 1 ? parts[1].trim() : "Урок";
+            result[i][3] = parts.length > 2 ? parts[2].trim().replace("каб.","").trim() : "";
+        }
+        return result;
+    }
 
     private static int[] colorsFor(String subject, boolean dark) {
         if (dark) {
