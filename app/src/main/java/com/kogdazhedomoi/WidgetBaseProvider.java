@@ -285,11 +285,10 @@ public class WidgetBaseProvider extends AppWidgetProvider {
     private static int toMinutes(String time) {
         if (time == null) return 0;
         try {
-            java.util.regex.Matcher matcher = java.util.regex.Pattern
-                    .compile("(\\\\d{1,2}):(\\\\d{2})").matcher(time.trim());
-            if (!matcher.find()) return 0;
-            int hour = Integer.parseInt(matcher.group(1));
-            int minute = Integer.parseInt(matcher.group(2));
+            String[] parts = time.trim().split(":");
+            if (parts.length != 2) return 0;
+            int hour = Integer.parseInt(parts[0].trim());
+            int minute = Integer.parseInt(parts[1].trim());
             if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return 0;
             return hour * 60 + minute;
         } catch (RuntimeException ignored) {
