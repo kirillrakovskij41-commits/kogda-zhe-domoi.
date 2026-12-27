@@ -91,7 +91,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
             int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
-            String pattern = "";
+            String pattern = "";\n            int lessonProgress = 0;\n            int dayProgress = 0;\n            int bgColor = 0xFFE9E3F5;\n            int accentColor = 0xFF7655A6;
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
             views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
@@ -99,7 +99,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
                 views.setTextViewText(R.id.widget_countdown, "Свобода!");
                 views.setTextViewText(R.id.widget_room, "");
-                views.setTextViewText(R.id.widget_next, "");
+                views.setTextViewText(R.id.widget_next, "");\n                lessonProgress = 100; dayProgress = 100;\n                bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
             } else {
                 String[][] lessons = LESSONS[day];
                 int selected = -1;
@@ -116,13 +116,25 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     views.setTextViewText(R.id.widget_time, "Домой! 🏠");
                     views.setTextViewText(R.id.widget_countdown, "До завтра");
                     views.setTextViewText(R.id.widget_room, "");
-                    views.setTextViewText(R.id.widget_next, "");
+                    views.setTextViewText(R.id.widget_next, "");\n                    lessonProgress = 100; dayProgress = 100;\n                    bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
                 } else {
                     String[] lesson = lessons[selected];
                     themeSubject = lesson[2];
                     pattern = patternFor(themeSubject);
-                    int target = toMinutes(active ? lesson[1] : lesson[0]);
+                    int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
+                    lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
+                    int totalDuration = 0, elapsedDuration = 0;
+                    for (String[] item : lessons) {
+                        int a = toMinutes(item[0]), b = toMinutes(item[1]);
+                        totalDuration += b - a;
+                        if (minute >= b) elapsedDuration += b - a;
+                        else if (minute > a) elapsedDuration += minute - a;
+                    }
+                    dayProgress = Math.max(0, Math.min(100, elapsedDuration * 100 / Math.max(1, totalDuration)));
+                    int target = active ? end : start;
                     int left = Math.max(0, target - minute);
+                    int[] colors = colorsFor(themeSubject);
+                    bgColor = colors[0]; accentColor = colors[1];
                     views.setTextViewText(R.id.widget_subject, (active ? "Сейчас: " : "Дальше: ") + lesson[2]);
                     views.setTextViewText(R.id.widget_time, lesson[0] + "–" + lesson[1]);
                     views.setTextViewText(R.id.widget_countdown, active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
@@ -138,18 +150,40 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 }
             }
 
-            int bg = themeSubject.contains("Физ") ? R.drawable.widget_bg_blue :
-                     themeSubject.contains("Алг") || themeSubject.contains("Геом") || themeSubject.contains("Вероят") ? R.drawable.widget_bg_purple :
-                     themeSubject.contains("Биол") || themeSubject.contains("Геог") || themeSubject.contains("Информ") ? R.drawable.widget_bg_green :
-                     themeSubject.contains("Ист") || themeSubject.contains("Литера") || themeSubject.contains("Музы") ? R.drawable.widget_bg_peach : R.drawable.widget_bg_default;
-            views.setInt(R.id.widget_root, "setBackgroundResource", bg);
+            views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
+            views.setTextColor(R.id.widget_day, accentColor);
+            views.setTextColor(R.id.widget_subject, 0xFF252039);
+            views.setTextColor(R.id.widget_time, 0xFF4D4262);
+            views.setTextColor(R.id.widget_countdown, accentColor);
+            views.setTextColor(R.id.widget_room, 0xFF4D4262);
+            views.setTextColor(R.id.widget_next, 0xFF4D4262);
+            views.setTextColor(R.id.widget_pattern, accentColor);
             views.setTextViewText(R.id.widget_pattern, pattern);
+            views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
+            views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
+            views.setTextViewText(R.id.widget_day_progress_label, "День: " + dayProgress + "%");
+            views.setTextViewText(R.id.widget_lesson_progress_label, "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
     }
 
 
-    private static String patternFor(String subject) {
+
+    private static int[] colorsFor(String subject) {
+        if (subject.contains("Физ")) return new int[]{0xFFDCEEFF,0xFF347CB8};
+        if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят")) return new int[]{0xFFE9DEFF,0xFF7650B5};
+        if (subject.contains("Биол")) return new int[]{0xFFDDF3E2,0xFF398653};
+        if (subject.contains("Геог")) return new int[]{0xFFD9F0E9,0xFF268777};
+        if (subject.contains("Информ")) return new int[]{0xFFDCEFEF,0xFF267E83};
+        if (subject.contains("Ист")) return new int[]{0xFFFFE8D5,0xFFB56A35};
+        if (subject.contains("Литера") || subject.contains("Рус")) return new int[]{0xFFFFE3E9,0xFFB34F70};
+        if (subject.contains("Музы")) return new int[]{0xFFFFE6F4,0xFFAD4E91};
+        if (subject.contains("Англ")) return new int[]{0xFFE0E8FF,0xFF4D68B5};
+        if (subject.contains("ИЗО")) return new int[]{0xFFFFE8D9,0xFFB86D45};
+        if (subject.contains("Труд")) return new int[]{0xFFE7E8EC,0xFF626C7A};
+        return new int[]{0xFFE9E3F5,0xFF7655A6};
+    }
+\n    private static String patternFor(String subject) {
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
             return "a² + b² = c²     x = (−b ± √D) / 2a\n∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
         if (subject.contains("Физ"))
