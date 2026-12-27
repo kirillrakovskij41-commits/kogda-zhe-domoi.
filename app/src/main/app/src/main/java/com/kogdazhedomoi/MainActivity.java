@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
                 String[] parts=lesson.split("\\|");
                 String time=parts[0].trim();
                 String subject=parts[1].trim();
-                String room=parts[2].trim();
+                String room=parts.length>2?parts[2].trim():"";
                 int start=minutes(time.substring(0,5));
                 int end=minutes(time.substring(6,11));
                 boolean current=now>=start && now<end;
@@ -403,8 +403,8 @@ public class MainActivity extends Activity {
                     boolean match=true;
                     for(String term:terms)if(!hay.contains(term)){match=false;break;}
                     if(match){
-                        if(found>0)out.append("\\n");
-                        out.append("✦ ").append(days[d]).append("  ·  УРОК ").append(i+1).append("\\n");
+                        if(found>0)out.append("\n");
+                        out.append("✦ ").append(days[d]).append("  ·  УРОК ").append(i+1).append("\n");
                         out.append(subject).append("\\n");
                         out.append("◷ ").append(time);
                         if(!room.isEmpty())out.append("   ·   ⌖ ").append(room);
@@ -921,6 +921,13 @@ public class MainActivity extends Activity {
             dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*0.88f));
         }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFD8C8F4:0xFF665080);
+    }
+
+    private int blendTheme(int base,int accent){
+        int r=(Color.red(base)*65+Color.red(accent)*35)/100;
+        int g=(Color.green(base)*65+Color.green(accent)*35)/100;
+        int b=(Color.blue(base)*65+Color.blue(accent)*35)/100;
+        return Color.rgb(r,g,b);
     }
 
     private TextView text(String value,int size,int color,boolean bold){
