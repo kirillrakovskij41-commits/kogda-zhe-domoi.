@@ -104,7 +104,10 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int dayProgress = 0;
             int bgColor = 0xFFE9E3F5;
             int accentColor = 0xFF7655A6;
-            boolean darkWidgets = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE).getBoolean("dark_widgets", false);
+            android.content.SharedPreferences widgetPrefs = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE);
+            boolean darkWidgets = widgetPrefs.getBoolean("dark_widgets", false);
+            int visualTheme = widgetPrefs.getInt("visual_theme", 0);
+            int neonColor = widgetPrefs.getInt("neon_color", 0xFF00D9FF);
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
             views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? (previewTomorrow ? "ЗАВТРА · " : "") + dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
@@ -148,6 +151,16 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int left = Math.max(0, target - minute);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
                     bgColor = colors[0]; accentColor = colors[1];
+                    if (visualTheme == 0) {
+                        bgColor = darkWidgets ? 0xFF202833 : 0xFFE8EDF2;
+                        accentColor = darkWidgets ? 0xFF9AAFC1 : 0xFF63798C;
+                    } else if (visualTheme == 1) {
+                        bgColor = darkWidgets ? 0xFF2D241A : 0xFFFFF0D4;
+                        accentColor = darkWidgets ? 0xFFFFC45E : 0xFFBD7A1D;
+                    } else if (visualTheme == 2) {
+                        bgColor = 0xFF0D1328;
+                        accentColor = neonColor;
+                    }
                     views.setTextViewText(R.id.widget_subject, (previewTomorrow ? "Завтра: " : active ? "Сейчас: " : "Дальше: ") + lesson[2]);
                     views.setTextViewText(R.id.widget_time, lesson[0] + "–" + lesson[1]);
                     views.setTextViewText(R.id.widget_countdown, previewTomorrow ? "План на следующий день" : active ? "До конца " + left + " мин" : "Начало через " + left + " мин");
