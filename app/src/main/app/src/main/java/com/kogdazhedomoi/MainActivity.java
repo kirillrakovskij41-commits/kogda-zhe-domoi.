@@ -408,9 +408,51 @@ public class MainActivity extends Activity {
         else if(subject.equals("Английский язык")) body="Present Simple: I/you/we/they + V; he/she/it + V-s.\nPast Simple: V-ed или 2-я форма неправильного глагола.\nFuture Simple: will + V.";
         else if(subject.equals("Информатика")) body="Алгоритм — точная последовательность действий.\n1 байт = 8 бит. Двоичные цифры: 0 и 1.\nУсловие: if; повторение: for/while; вывод: print.";
         else body="Повторяй определения, ключевые правила и примеры из своего учебника.";
-        TextView content=text("КРАТКАЯ ПАМЯТКА · "+grade+" КЛАСС\n\n"+body,14,cardText,false);
-        content.setPadding(dp(18),dp(12),dp(18),dp(12));
-        new AlertDialog.Builder(this).setTitle("📚 "+subject).setView(content).setPositiveButton("Готово",null).show();
+        int sheetBg=dark?0xFF211D2B:0xFFFFFCFF;
+        int sheetText=dark?0xFFF7F2FF:0xFF211B2B;
+        int sheetMuted=dark?0xFFC9BBDD:0xFF665A78;
+        int sheetAccent=dark?0xFFD8BFFF:0xFF6845A0;
+
+        LinearLayout sheet=new LinearLayout(this);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setPadding(dp(20),dp(18),dp(20),dp(18));
+        sheet.setBackgroundColor(sheetBg);
+
+        TextView eyebrow=text("ШПАРГАЛКА · "+grade+" КЛАСС",11,sheetAccent,true);
+        eyebrow.setLetterSpacing(.10f);
+        sheet.addView(eyebrow);
+
+        TextView heading=text(subject,22,sheetText,true);
+        heading.setPadding(0,dp(7),0,dp(12));
+        sheet.addView(heading);
+
+        View divider=new View(this);
+        divider.setBackgroundColor(dark?0xFF51445F:0xFFE6DDED);
+        sheet.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
+
+        TextView content=text(body,15,sheetText,false);
+        content.setLineSpacing(dp(5),1.05f);
+        content.setPadding(0,dp(16),0,dp(12));
+        sheet.addView(content);
+
+        TextView note=text("Подсказка: используй памятку для повторения и обязательно сверяйся с учебником.",12,sheetMuted,false);
+        note.setPadding(0,dp(8),0,dp(4));
+        sheet.addView(note);
+
+        AlertDialog dialog=new AlertDialog.Builder(this).setView(sheet).create();
+        dialog.setOnShowListener(ignored->{
+            if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        });
+        dialog.show();
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        android.widget.Button close=new android.widget.Button(this);
+        close.setText("ПОНЯТНО");
+        close.setTextColor(sheetAccent);
+        close.setBackgroundTintList(android.content.res.ColorStateList.valueOf(sheetBg));
+        close.setOnClickListener(v->dialog.dismiss());
+        LinearLayout.LayoutParams closeParams=new LinearLayout.LayoutParams(-1,-2);
+        closeParams.topMargin=dp(4);
+        sheet.addView(close,closeParams);
     }
 
     private void showFakeAccess(){
