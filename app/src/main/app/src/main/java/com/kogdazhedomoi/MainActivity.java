@@ -13,7 +13,8 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class MainActivity extends Activity {\n    private boolean dark;\n    private int pageColor, cardText, mutedText, dateText;
+public class MainActivity extends Activity {
+    private boolean dark;\n    private int pageColor, cardText, mutedText, dateText;
     private final String[][] lessons = {
         {"08:00–08:30 | Разговоры о важном | каб. 36","08:40–09:25 | Информатика | каб. 20","09:35–10:20 | Английский | каб. 2","10:45–11:30 | Биология | каб. 3","11:45–12:30 | Литература | каб. 22","12:50–13:35 | История | каб. 7","13:45–14:30 | Музыка | каб. 36"},
         {"08:00–08:45 | Английский | каб. 12","08:55–09:40 | Русский язык | каб. 22","10:00–10:45 | Алгебра | каб. 35","11:00–11:45 | Алгебра | каб. 35","12:00–12:45 | Труд | каб. 9","13:05–13:50 | Физика | каб. 19"},
@@ -25,9 +26,14 @@ public class MainActivity extends Activity {\n    private boolean dark;\n    pri
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(245,242,252));
-        getWindow().setNavigationBarColor(Color.rgb(245,242,252));
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        dark=getPreferences(0).getBoolean("dark_theme",false);
+        pageColor=dark?0xFF171522:0xFFF5F2FC;
+        cardText=dark?0xFFF1ECFA:0xFF29233A;
+        mutedText=dark?0xFFC2B7D5:0xFF645675;
+        dateText=dark?0xFFE4D9F7:0xFF55476C;
+        getWindow().setStatusBarColor(pageColor);
+        getWindow().setNavigationBarColor(pageColor);
+        getWindow().getDecorView().setSystemUiVisibility(dark?0:(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
