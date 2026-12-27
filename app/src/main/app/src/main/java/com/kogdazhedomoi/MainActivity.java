@@ -3,6 +3,12 @@ package com.kogdazhedomoi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.text.InputType;
+import android.text.InputFilter;
+import android.os.Build;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.widget.Switch;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.os.Bundle;
 import android.graphics.*;
@@ -34,6 +40,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         dark=getPreferences(0).getBoolean("dark_theme",false);
         nickname=getPreferences(0).getString("nickname","");
+        if(nickname.length()>12){nickname=nickname.substring(0,12);getPreferences(0).edit().putString("nickname",nickname).apply();}
         darkWidgets=getSharedPreferences("widget_settings",MODE_PRIVATE).getBoolean("dark_widgets",false);
         pageColor=dark?0xFF171522:0xFFF5F2FC;
         cardText=dark?0xFFF1ECFA:0xFF29233A;
@@ -63,14 +70,14 @@ public class MainActivity extends Activity {
         TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,0xFFE9E4F4,false);
         hero.addView(subtitle);
         page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
-        TextView theme=text(dark?"☀  Светлая тема":"☾  Тёмная тема",13,dark?0xFFE7DDF8:0xFF665483,true);
-        theme.setGravity(Gravity.CENTER);
-        theme.setPadding(dp(14),dp(12),dp(14),dp(12));
-        theme.setBackground(new LessonDrawable("Алгебра"));
-        LinearLayout.LayoutParams themeParams=new LinearLayout.LayoutParams(-1,-2);
-        themeParams.topMargin=dp(12);
-        page.addView(theme,themeParams);
-        theme.setOnClickListener(v->{getPreferences(0).edit().putBoolean("dark_theme",!dark).apply();recreate();});
+        TextView settingsButton=text("⚙  Настройки",14,dark?0xFFE7DDF8:0xFF665483,true);
+        settingsButton.setGravity(Gravity.CENTER);
+        settingsButton.setPadding(dp(14),dp(13),dp(14),dp(13));
+        settingsButton.setBackground(new LessonDrawable("Алгебра"));
+        LinearLayout.LayoutParams settingsParams=new LinearLayout.LayoutParams(-1,-2);
+        settingsParams.topMargin=dp(12);
+        page.addView(settingsButton,settingsParams);
+        settingsButton.setOnClickListener(v->showSettings());
         LinearLayout profile = new LinearLayout(this);
         profile.setOrientation(LinearLayout.VERTICAL);
         profile.setPadding(dp(16),dp(13),dp(16),dp(13));
@@ -90,21 +97,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams profileParams=new LinearLayout.LayoutParams(-1,-2);
         profileParams.topMargin=dp(12);
         page.addView(profile,profileParams);
-
-        TextView widgetNight=text(darkWidgets?"☀  Обычные цвета виджетов":"🌙  Тёмный режим виджетов",13,cardText,true);
-        widgetNight.setSingleLine(true);
-        widgetNight.setGravity(Gravity.CENTER);
-        widgetNight.setPadding(dp(10),dp(13),dp(10),dp(13));
-        widgetNight.setBackground(new LessonDrawable("Алгебра"));
-        LinearLayout.LayoutParams nightParams=new LinearLayout.LayoutParams(-1,-2);
-        nightParams.topMargin=dp(9);
-        page.addView(widgetNight,nightParams);
-        widgetNight.setOnClickListener(v->{
-            darkWidgets=!darkWidgets;
-            getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putBoolean("dark_widgets",darkWidgets).apply();
-            com.kogdazhedomoi.WidgetBaseProvider.refreshAll(this);
-            recreate();
-        });
 
         TextView weekButton=text("Расписание недели  ›",15,Color.WHITE,true);
         weekButton.setSingleLine(true);
@@ -189,10 +181,97 @@ public class MainActivity extends Activity {
     }
 
 
+
+    private void showSettings(){
+        LinearLayout box=new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20),dp(8),dp(20),dp(8));
+        box.setBackgroundColor(pageColor);
+
+        TextView appearance=text("ВНЕШНИЙ ВИД",11,mutedText,true);
+        appearance.setPadding(0,dp(8),0,dp(5));
+        box.addView(appearance);
+
+        Switch themeSwitch=new Switch(this);
+        themeSwitch.setText("Тёмная тема приложения");
+        themeSwitch.setTextColor(cardText);
+        themeSwitch.setChecked(dark);
+        box.addView(themeSwitch);
+        themeSwitch.setOnCheckedChangeListener((button,checked)->{
+            getPreferences(0).edit().putBoolean("dark_theme",checked).apply();
+            dark=checked;
+            recreate();
+        });
+
+        Switch widgetSwitch=new Switch(this);
+        widgetSwitch.setText("Тёмные виджеты");
+        widgetSwitch.setTextColor(cardText);
+        widgetSwitch.setChecked(darkWidgets);
+        box.addView(widgetSwitch);
+        widgetSwitch.setOnCheckedChangeListener((button,checked)->{
+            darkWidgets=checked;
+            getSharedPreferences("widget_settings",MODE_PRIVATE).edit().putBoolean("dark_widgets",checked).apply();
+            com.kogdazhedomoi.WidgetBaseProvider.refreshAll(this);
+        });
+
+        View divider=new View(this);
+        divider.setBackgroundColor(dark?0x557F6C9C:0x557A668F);
+        LinearLayout.LayoutParams dividerParams=new LinearLayout.LayoutParams(-1,dp(1));
+        dividerParams.topMargin=dp(12);dividerParams.bottomMargin=dp(10);
+        box.addView(divider,dividerParams);
+
+        TextView reminders=text("НАПОМИНАНИЯ",11,mutedText,true);
+        reminders.setPadding(0,dp(4),0,dp(5));
+        box.addView(reminders);
+        Switch homeworkSwitch=new Switch(this);
+        homeworkSwitch.setText("Напоминать о домашке");
+        homeworkSwitch.setTextColor(cardText);
+        boolean enabled=getPreferences(0).getBoolean("homework_reminder",false);
+        homeworkSwitch.setChecked(enabled);
+        box.addView(homeworkSwitch);
+        TextView timeHint=text("Каждый день в 18:00",12,mutedText,false);
+        timeHint.setPadding(0,dp(3),0,dp(5));
+        box.addView(timeHint);
+        homeworkSwitch.setOnCheckedChangeListener((button,checked)->{
+            if(checked){
+                if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+                    getPreferences(0).edit().putBoolean("pending_homework_reminder",true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},7102);
+                }else{
+                    getPreferences(0).edit().putBoolean("homework_reminder",true).apply();
+                    HomeworkReminderReceiver.schedule(this);
+                }
+            }else{
+                getPreferences(0).edit().putBoolean("homework_reminder",false).putBoolean("pending_homework_reminder",false).apply();
+                HomeworkReminderReceiver.cancel(this);
+            }
+        });
+
+        TextView nameButton=text("✎  Изменить имя или прозвище",14,cardText,true);
+        nameButton.setPadding(0,dp(16),0,dp(8));
+        box.addView(nameButton);
+        nameButton.setOnClickListener(v->{editNickname();});
+
+        new AlertDialog.Builder(this).setTitle("Настройки").setView(box)
+            .setPositiveButton("Готово",null).show();
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+        if(requestCode==7102){
+            boolean granted=grantResults.length>0 && grantResults[0]==PackageManager.PERMISSION_GRANTED;
+            getPreferences(0).edit().putBoolean("pending_homework_reminder",false).putBoolean("homework_reminder",granted).apply();
+            if(granted) HomeworkReminderReceiver.schedule(this);
+            else new AlertDialog.Builder(this).setMessage("Разреши уведомления для приложения в настройках телефона, чтобы получать напоминания о домашке.")
+                .setPositiveButton("Понятно",null).show();
+        }
+    }
+
     private void editNickname(){
         EditText field=new EditText(this);
         field.setSingleLine(true);
-        field.setHint("Например: Кир, Капитан алгебра...");
+        field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(12)});
+        field.setHint("До 12 символов");
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         field.setText(nickname);
         new AlertDialog.Builder(this).setTitle("Как к тебе обращаться?")
