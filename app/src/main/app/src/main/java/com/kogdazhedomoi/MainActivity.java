@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity {\n    private boolean dark;\n    private int pageColor, cardText, mutedText, dateText;
     private final String[][] lessons = {
         {"08:00–08:30 | Разговоры о важном | каб. 36","08:40–09:25 | Информатика | каб. 20","09:35–10:20 | Английский | каб. 2","10:45–11:30 | Биология | каб. 3","11:45–12:30 | Литература | каб. 22","12:50–13:35 | История | каб. 7","13:45–14:30 | Музыка | каб. 36"},
         {"08:00–08:45 | Английский | каб. 12","08:55–09:40 | Русский язык | каб. 22","10:00–10:45 | Алгебра | каб. 35","11:00–11:45 | Алгебра | каб. 35","12:00–12:45 | Труд | каб. 9","13:05–13:50 | Физика | каб. 19"},
@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(20), dp(22), dp(20), dp(28));
-        page.setBackgroundColor(Color.rgb(245,242,252));
+        page.setBackgroundColor(pageColor);
 
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
@@ -49,9 +49,17 @@ public class MainActivity extends Activity {
         TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,0xFFE9E4F4,false);
         hero.addView(subtitle);
         page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        TextView theme=text(dark?"☀  Светлая тема":"☾  Тёмная тема",13,dark?0xFFE7DDF8:0xFF665483,true);
+        theme.setGravity(Gravity.CENTER);
+        theme.setPadding(dp(14),dp(12),dp(14),dp(12));
+        theme.setBackground(new LessonDrawable("Алгебра"));
+        LinearLayout.LayoutParams themeParams=new LinearLayout.LayoutParams(-1,-2);
+        themeParams.topMargin=dp(12);
+        page.addView(theme,themeParams);
+        theme.setOnClickListener(v->{getPreferences(0).edit().putBoolean("dark_theme",!dark).apply();recreate();});
 
         Calendar cal=Calendar.getInstance();
-        TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("ru")).format(cal.getTime()),16,0xFF55476C,true);
+        TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("ru")).format(cal.getTime()),16,dateText,true);
         date.setPadding(dp(3),dp(22),0,dp(12));
         page.addView(date);
 
@@ -76,23 +84,23 @@ public class MainActivity extends Activity {
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setPadding(dp(17),dp(15),dp(17),dp(15));
                 card.setBackground(new LessonDrawable(subject));
-                TextView top=text((current?"● СЕЙЧАС":next?"ДАЛЬШЕ":"УРОК "+(i+1)),10,current?0xFF167C70:0xFF77658F,true);
+                TextView top=text((current?"● СЕЙЧАС":next?"ДАЛЬШЕ":"УРОК "+(i+1)),10,current?0xFF39B7A2:(dark?0xFFC8B5EA:0xFF77658F),true);
                 top.setLetterSpacing(.12f);
                 card.addView(top);
                 LinearLayout row=new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                TextView name=text(subject,18,0xFF29233A,true);
+                TextView name=text(subject,18,cardText,true);
                 row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
-                TextView clock=text(time,12,0xFF645675,true);
+                TextView clock=text(time,12,mutedText,true);
                 row.addView(clock);
                 card.addView(row);
-                TextView roomView=text("⌖  "+room,12,0xFF645675,false);
+                TextView roomView=text("⌖  "+room,12,mutedText,false);
                 roomView.setPadding(0,dp(5),0,0);
                 card.addView(roomView);
                 if(current || next){
                     int remaining=current?end-now:start-now;
-                    TextView timer=text(current?"До конца урока: "+remaining+" мин":"До начала: "+remaining+" мин",12,0xFF167C70,true);
+                    TextView timer=text(current?"До конца урока: "+remaining+" мин":"До начала: "+remaining+" мин",12,dark?0xFF62D6BD:0xFF167C70,true);
                     timer.setPadding(0,dp(7),0,0);
                     card.addView(timer);
                 }
@@ -106,14 +114,14 @@ public class MainActivity extends Activity {
             free.setGravity(Gravity.CENTER);
             free.setPadding(dp(20),dp(40),dp(20),dp(40));
             free.setBackground(new LessonDrawable("Музыка"));
-            TextView yay=text("УРААА! ВЫХОДНЫЕ! 🎉",24,0xFF44345E,true);
+            TextView yay=text("УРААА! ВЫХОДНЫЕ! 🎉",24,cardText,true);
             free.addView(yay);
-            TextView relax=text("Сегодня никаких уроков. Наслаждайся свободой!",14,0xFF645675,false);
+            TextView relax=text("Сегодня никаких уроков. Наслаждайся свободой!",14,mutedText,false);
             relax.setPadding(0,dp(8),0,0);
             free.addView(relax);
             page.addView(free);
         }
-        TextView footer=text("Сделано с любовью к последнему звонку ♡",11,0xFF9A8EAC,false);
+        TextView footer=text("Сделано с любовью к последнему звонку ♡",11,dark?0xFF827696:0xFF9A8EAC,false);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0,dp(12),0,0);
         page.addView(footer);
@@ -133,9 +141,9 @@ public class MainActivity extends Activity {
         Paint p=new Paint(3);
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
-            p.setShader(new LinearGradient(0,b.top,b.right,b.bottom,new int[]{0xFF30264F,0xFF62518D,0xFF927BB4},null,Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0,b.top,b.right,b.bottom,dark?new int[]{0xFF171522,0xFF302744,0xFF49385F}:new int[]{0xFF30264F,0xFF62518D,0xFF927BB4},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(r,dp(24),dp(24),p);p.setShader(null);
-            p.setColor(0x33FFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));
+            p.setColor(dark?0x22FFFFFF:0x33FFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));
             c.drawCircle(b.right-dp(24),b.top+dp(22),dp(38),p);c.drawCircle(b.right-dp(24),b.top+dp(22),dp(52),p);
             p.setStyle(Paint.Style.FILL);
         }
@@ -147,8 +155,8 @@ public class MainActivity extends Activity {
         LessonDrawable(String s){subject=s;}
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
-            int base=subject.contains("Физ")?0xFFE8F3FF:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFF0E9FF:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFE9F5EC:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFFFFF0E6:0xFFF0ECF8;
-            int line=subject.contains("Физ")?0xFFB7D7F4:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFCDBAF0:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFB8DDBE:0xFFEBC9B0;
+            int base=dark?(subject.contains("Физ")?0xFF1C3045:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFF302544:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFF203729:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFF3B2B2A:0xFF2B2638):(subject.contains("Физ")?0xFFE8F3FF:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFF0E9FF:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFE9F5EC:subject.contains("Ист")||subject.contains("Литера")||subject.contains("Музы")?0xFFFFF0E6:0xFFF0ECF8);
+            int line=dark?0xFF756493:(subject.contains("Физ")?0xFFB7D7F4:subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")?0xFFCDBAF0:subject.contains("Биол")||subject.contains("Геог")||subject.contains("Информ")?0xFFB8DDBE:0xFFEBC9B0);
             p.setColor(base);c.drawRoundRect(r,dp(19),dp(19),p);
             c.save();Path clip=new Path();clip.addRoundRect(r,dp(19),dp(19),Path.Direction.CW);c.clipPath(clip);
             p.setColor(line);p.setAlpha(125);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.6f));
