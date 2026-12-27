@@ -90,7 +90,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             Calendar now = Calendar.getInstance();
             int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
             int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-            String themeSubject = "";
+            String themeSubject = "";\n            String pattern = "";
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
             views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
@@ -118,7 +118,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     views.setTextViewText(R.id.widget_next, "");
                 } else {
                     String[] lesson = lessons[selected];
-                    themeSubject = lesson[2];
+                    themeSubject = lesson[2];\n                    pattern = patternFor(themeSubject);
                     int target = toMinutes(active ? lesson[1] : lesson[0]);
                     int left = Math.max(0, target - minute);
                     views.setTextViewText(R.id.widget_subject, (active ? "Сейчас: " : "Дальше: ") + lesson[2]);
@@ -140,12 +140,38 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                      themeSubject.contains("Алг") || themeSubject.contains("Геом") || themeSubject.contains("Вероят") ? R.drawable.widget_bg_purple :
                      themeSubject.contains("Биол") || themeSubject.contains("Геог") || themeSubject.contains("Информ") ? R.drawable.widget_bg_green :
                      themeSubject.contains("Ист") || themeSubject.contains("Литера") || themeSubject.contains("Музы") ? R.drawable.widget_bg_peach : R.drawable.widget_bg_default;
-            views.setInt(R.id.widget_root, "setBackgroundResource", bg);
+            views.setInt(R.id.widget_root, "setBackgroundResource", bg);\n            views.setTextViewText(R.id.widget_pattern, pattern);
             manager.updateAppWidget(id, views);
         }
     }
 
-    private static int toMinutes(String time) {
+
+    private static String patternFor(String subject) {
+        if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
+            return "a² + b² = c²     x = (−b ± √D) / 2a\\n∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
+        if (subject.contains("Физ"))
+            return "F = ma     v = s / t     E = mc²\\n⚛  λν = c     P = A / t";
+        if (subject.contains("Биол"))
+            return "DNA  •  клетка  •  митоз  •  ДНК";
+        if (subject.contains("Информ"))
+            return "01 10 11 00     { code(); }     </>";
+        if (subject.contains("Геог"))
+            return "N ↑     экватор ─── меридиан     🌍";
+        if (subject.contains("Ист"))
+            return "⌛  даты  •  эпохи  •  события  •  хроника";
+        if (subject.contains("Литера") || subject.contains("Рус"))
+            return "❝ слово • сюжет • глава • строфа ❞";
+        if (subject.contains("Музы"))
+            return "♪  ♫  ♬     do · re · mi · fa";
+        if (subject.contains("Англ"))
+            return "A B C   •   words   •   grammar   •   hello!";
+        if (subject.contains("ИЗО"))
+            return "△  ○  ◇     палитра  •  эскиз  •  цвет";
+        if (subject.contains("Труд"))
+            return "✂  проект  •  чертёж  •  мастерская";
+        return "✦  учись красиво  •  мечтай смело  ✦";
+    }
+\n    private static int toMinutes(String time) {
         String[] p = time.split(":");
         return Integer.parseInt(p[0]) * 60 + Integer.parseInt(p[1]);
     }
