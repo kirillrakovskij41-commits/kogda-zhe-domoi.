@@ -96,6 +96,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int dayProgress = 0;
             int bgColor = 0xFFE9E3F5;
             int accentColor = 0xFF7655A6;
+            boolean darkWidgets = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE).getBoolean("dark_widgets", false);
             String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
             views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
@@ -105,7 +106,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_room, "");
                 views.setTextViewText(R.id.widget_next, "");
                 lessonProgress = 100; dayProgress = 100;
-                bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
+                bgColor = darkWidgets ? 0xFF172B24 : 0xFFDDF3E5; accentColor = darkWidgets ? 0xFF8ED8AD : 0xFF27845B;
             } else {
                 String[][] lessons = LESSONS[day];
                 int selected = -1;
@@ -141,7 +142,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     dayProgress = Math.max(0, Math.min(100, elapsedDuration * 100 / Math.max(1, totalDuration)));
                     int target = active ? end : start;
                     int left = Math.max(0, target - minute);
-                    int[] colors = colorsFor(themeSubject);
+                    int[] colors = colorsFor(themeSubject, darkWidgets);
                     bgColor = colors[0]; accentColor = colors[1];
                     views.setTextViewText(R.id.widget_subject, (active ? "Сейчас: " : "Дальше: ") + lesson[2]);
                     views.setTextViewText(R.id.widget_time, lesson[0] + "–" + lesson[1]);
@@ -159,13 +160,17 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             }
 
             views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
+            int mainText = darkWidgets ? 0xFFF0ECFA : 0xFF252039;
+            int secondaryText = darkWidgets ? 0xFFBEB5D0 : 0xFF4D4262;
             views.setTextColor(R.id.widget_day, accentColor);
-            views.setTextColor(R.id.widget_subject, 0xFF252039);
-            views.setTextColor(R.id.widget_time, 0xFF4D4262);
+            views.setTextColor(R.id.widget_subject, mainText);
+            views.setTextColor(R.id.widget_time, secondaryText);
             views.setTextColor(R.id.widget_countdown, accentColor);
-            views.setTextColor(R.id.widget_room, 0xFF4D4262);
-            views.setTextColor(R.id.widget_next, 0xFF4D4262);
+            views.setTextColor(R.id.widget_room, secondaryText);
+            views.setTextColor(R.id.widget_next, secondaryText);
             views.setTextColor(R.id.widget_pattern, accentColor);
+            views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
+            views.setTextColor(R.id.widget_day_progress_label, secondaryText);
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
@@ -177,7 +182,21 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
 
 
-    private static int[] colorsFor(String subject) {
+    private static int[] colorsFor(String subject, boolean dark) {
+        if (dark) {
+            if (subject.contains("Физ")) return new int[]{0xFF14283A,0xFF77B8F0};
+            if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят")) return new int[]{0xFF261D38,0xFFC0A0FF};
+            if (subject.contains("Биол")) return new int[]{0xFF172D20,0xFF8BD49C};
+            if (subject.contains("Геог")) return new int[]{0xFF142D2A,0xFF75CDBB};
+            if (subject.contains("Информ")) return new int[]{0xFF152B30,0xFF7ACBD1};
+            if (subject.contains("Ист")) return new int[]{0xFF38251B,0xFFFFB77F};
+            if (subject.contains("Литера") || subject.contains("Рус")) return new int[]{0xFF38202A,0xFFFF9FB9};
+            if (subject.contains("Музы")) return new int[]{0xFF351D32,0xFFF29BD5};
+            if (subject.contains("Англ")) return new int[]{0xFF1D2540,0xFF9EB5FF};
+            if (subject.contains("ИЗО")) return new int[]{0xFF38251C,0xFFFFB58B};
+            if (subject.contains("Труд")) return new int[]{0xFF272A31,0xFFB8C1D0};
+            return new int[]{0xFF242033,0xFFC0A0FF};
+        }
         if (subject.contains("Физ")) return new int[]{0xFFDCEEFF,0xFF347CB8};
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят")) return new int[]{0xFFE9DEFF,0xFF7650B5};
         if (subject.contains("Биол")) return new int[]{0xFFDDF3E2,0xFF398653};
@@ -194,27 +213,27 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
     private static String patternFor(String subject) {
         if (subject.contains("Алг") || subject.contains("Геом") || subject.contains("Вероят"))
-            return "a² + b² = c²     x = (−b ± √D) / 2a\\n∑xᵢ   π ≈ 3,14   √49 = 7   3x + 5 = 20";
+            return "a²+b²=c²   (a+b)²=a²+2ab+b²\\n√49=7   π≈3,14   ∑xᵢ   D=b²−4ac";
         if (subject.contains("Физ"))
-            return "F = ma     v = s / t     E = mc²\\n⚛  λν = c     P = A / t";
+            return "F=ma   v=s/t   E=mc²   P=A/t\\nλν=c   a=Δv/Δt   ⚛  →  ∑F";
         if (subject.contains("Биол"))
-            return "DNA  •  клетка  •  митоз  •  ДНК";
+            return "DNA  🧬  клетка  •  ядро  •  митоз\\nАТФ  →  энергия  •  хлорофилл";
         if (subject.contains("Информ"))
-            return "01 10 11 00     { code(); }     </>";
+            return "0101 1010 0011   { code(); }   </>\\nif(x>0)  •  0xFF  •  алгоритм";
         if (subject.contains("Геог"))
-            return "N ↑     экватор ─── меридиан     🌍";
+            return "N ↑   экватор ─ меридиан   🌍\\nширота  •  долгота  •  климат";
         if (subject.contains("Ист"))
-            return "⌛  даты  •  эпохи  •  события  •  хроника";
+            return "⌛  эпохи  •  даты  •  личности\\nлетопись  →  событие  →  история";
         if (subject.contains("Литера") || subject.contains("Рус"))
-            return "❝ слово • сюжет • глава • строфа ❞";
+            return "❝ слово • сюжет • глава • строфа ❞\\nподлежащее  •  сказуемое  •  текст";
         if (subject.contains("Музы"))
-            return "♪  ♫  ♬     do · re · mi · fa";
+            return "♪  ♫  ♬   do · re · mi · fa\\n𝄞  ритм  •  мелодия  •  гармония";
         if (subject.contains("Англ"))
-            return "A B C   •   words   •   grammar   •   hello!";
+            return "A B C   words   grammar   hello!\\nPresent Simple  •  verb  •  noun";
         if (subject.contains("ИЗО"))
-            return "△  ○  ◇     палитра  •  эскиз  •  цвет";
+            return "△  ○  ◇   палитра  •  эскиз  •  цвет\\nRGB  •  свет  •  композиция";
         if (subject.contains("Труд"))
-            return "✂  проект  •  чертёж  •  мастерская";
+            return "✂  проект  •  чертёж  •  мастерская\\nлиния  •  размер  •  конструкция";
         return "✦  учись красиво  •  мечтай смело  ✦";
     }
 
