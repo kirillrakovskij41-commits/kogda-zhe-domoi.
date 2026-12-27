@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.widget.Switch;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
@@ -78,6 +79,16 @@ public class MainActivity extends Activity {
         settingsParams.topMargin=dp(12);
         page.addView(settingsButton,settingsParams);
         settingsButton.setOnClickListener(v->showSettings());
+
+        TextView accessPrank=text("🔑  Получение Прав Доступа",14,0xFFFFE7E7,true);
+        accessPrank.setGravity(Gravity.CENTER);
+        accessPrank.setPadding(dp(14),dp(13),dp(14),dp(13));
+        accessPrank.setBackground(new LessonDrawable("История"));
+        LinearLayout.LayoutParams prankParams=new LinearLayout.LayoutParams(-1,-2);
+        prankParams.topMargin=dp(9);
+        page.addView(accessPrank,prankParams);
+        accessPrank.setOnClickListener(v->showFakeAccess());
+
         LinearLayout profile = new LinearLayout(this);
         profile.setOrientation(LinearLayout.VERTICAL);
         profile.setPadding(dp(16),dp(13),dp(16),dp(13));
@@ -181,6 +192,32 @@ public class MainActivity extends Activity {
     }
 
 
+
+
+    private void showFakeAccess(){
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER_HORIZONTAL);
+        panel.setPadding(dp(14),dp(14),dp(14),dp(14));
+        panel.setBackgroundColor(dark?0xFF17151D:0xFFF5F1FA);
+
+        TextView message=text("Пшол вон отсюда",22,dark?0xFFFFD6D6:0xFF9D2435,true);
+        message.setGravity(Gravity.CENTER);
+        message.setPadding(0,dp(4),0,dp(12));
+        panel.addView(message,new LinearLayout.LayoutParams(-1,-2));
+
+        ImageView ronaldo=new ImageView(this);
+        ronaldo.setImageResource(R.drawable.ronaldo_reaction);
+        ronaldo.setAdjustViewBounds(true);
+        ronaldo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams imageParams=new LinearLayout.LayoutParams(-1,dp(235));
+        panel.addView(ronaldo,imageParams);
+
+        new AlertDialog.Builder(this)
+            .setView(panel)
+            .setPositiveButton("Понял 😂",null)
+            .show();
+    }
 
     private void showSettings(){
         LinearLayout box=new LinearLayout(this);
