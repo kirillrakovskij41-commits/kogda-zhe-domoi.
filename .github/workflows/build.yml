@@ -1,5 +1,9 @@
 name: Build Android APK
 
+concurrency:
+  group: school-schedule-apk-build
+  cancel-in-progress: false
+
 on:
   push:
     branches: [ main ]
