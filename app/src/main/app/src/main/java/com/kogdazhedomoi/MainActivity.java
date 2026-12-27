@@ -378,7 +378,6 @@ public class MainActivity extends Activity {
         panel.addView(query,qp);
         TextView results=text("Начни вводить запрос — результаты появятся здесь.",14,cardText,false);
         results.setPadding(0,dp(12),0,dp(5));
-        panel.addView(results);
         ScrollView resultScroll=new ScrollView(this);
         resultScroll.setFillViewport(false);
         resultScroll.addView(results);
