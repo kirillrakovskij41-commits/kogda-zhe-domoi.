@@ -236,7 +236,7 @@ public class MainActivity extends Activity {
         int taps=getPreferences(0).getInt("banana_taps",0);
         int streak=getPreferences(0).getInt("banana_streak",0);
         long last=getPreferences(0).getLong("banana_last_day",0L);
-        long today=Calendar.getInstance().get(Calendar.YEAR)*1000L+Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        long today=Calendar.getInstance().get(Calendar.YEAR)*366L+Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
         if(last>0 && last<today-1){streak=0;getPreferences(0).edit().putInt("banana_streak",0).apply();}
         TextView stats=text("🍌 Клики: "+taps+"     🔥 Серия: "+streak+" дней",14,cardText,true);
         stats.setGravity(Gravity.CENTER);
@@ -250,7 +250,7 @@ public class MainActivity extends Activity {
             int count=getPreferences(0).getInt("banana_taps",0)+1;
             long previous=getPreferences(0).getLong("banana_last_day",0L);
             Calendar now=Calendar.getInstance();
-            long day=now.get(Calendar.YEAR)*1000L+now.get(Calendar.DAY_OF_YEAR);
+            long day=now.get(Calendar.YEAR)*366L+now.get(Calendar.DAY_OF_YEAR);
             int current=getPreferences(0).getInt("banana_streak",0);
             if(previous!=day){
                 if(previous==day-1)current++;
