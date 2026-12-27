@@ -397,9 +397,11 @@ public class MainActivity extends Activity {
             int found=0;
             String[] terms=q.split(" ");
             for(int d=0;d<days.length;d++){
+                if(lessons==null || d>=lessons.length || lessons[d]==null) continue;
                 for(int i=0;i<lessons[d].length;i++){
                     String entry=lessons[d][i];
-                    String[] parts=entry.split("\\|");
+                    if(entry==null || entry.trim().isEmpty()) continue;
+                    String[] parts=entry.split("\\|",-1);
                     String time=parts.length>0?parts[0].trim():"";
                     String subject=parts.length>1?parts[1].trim():"";
                     String room=parts.length>2?parts[2].trim():"";
