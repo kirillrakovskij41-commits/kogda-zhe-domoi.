@@ -207,12 +207,12 @@ public class MainActivity extends Activity {
     private void showWeekSchedule(){
         StringBuilder b=new StringBuilder();
         for(int d=0;d<days.length;d++){
-            b.append(days[d]).append("\\n");
+            b.append(days[d]).append("\n");
             for(String lesson:lessons[d]){
                 String[] parts=lesson.split("\\|");
-                b.append(parts[0].trim()).append("   ").append(parts[1].trim()).append("   ").append(parts[2].trim()).append("\\n");
+                b.append(parts[0].trim()).append("   ").append(parts[1].trim()).append("   ").append(parts[2].trim()).append("\n");
             }
-            b.append("\\n");
+            b.append("\n");
         }
         TextView content=text(b.toString(),14,cardText,false);
         content.setPadding(dp(18),dp(12),dp(18),dp(12));
