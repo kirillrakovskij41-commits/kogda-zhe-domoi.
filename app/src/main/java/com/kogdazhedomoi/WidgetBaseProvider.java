@@ -159,7 +159,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     views.setTextViewText(R.id.widget_room, "");
                     views.setTextViewText(R.id.widget_next, "");
                     lessonProgress = 100; dayProgress = 100;
-                    bgColor = 0xFFDDF3E5; accentColor = 0xFF27845B;
+                    bgColor = darkWidgets ? 0xFF172B24 : 0xFFDDF3E5; accentColor = darkWidgets ? 0xFF8ED8AD : 0xFF27845B;
                 } else {
                     String[] lesson = lessons[selected];
                     boolean onBreak = !active && selected > 0
@@ -199,12 +199,19 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                             : onBreak ? "До конца перемены " + left + " мин"
                             : active ? "До конца урока " + left + " мин"
                             : "До начала " + left + " мин");
-                    views.setTextViewText(R.id.widget_room, onBreak ? "" : "Кабинет: " + lesson[3]);
+                    views.setTextViewText(R.id.widget_room, onBreak ? "Следующий кабинет: " + lesson[3] : "Кабинет: " + lesson[3]);
 
-                    int next = selected + 1;
+                    int next = active ? selected + 1 : selected;
                     if (next < lessons.length) {
                         String[] upcoming = lessons[next];
-                        views.setTextViewText(R.id.widget_next, (onBreak || active ? "СЛЕДУЮЩИЙ: " : "ПОТОМ: ") + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
+                        String detail = "Следующий урок: " + upcoming[2] + " · каб. " + upcoming[3] + " · " + upcoming[0];
+                        if (active) {
+                            int breakMinutes = Math.max(0, toMinutes(upcoming[0]) - end);
+                            detail += "  |  Перемена " + breakMinutes + " мин (" + lesson[1] + "–" + upcoming[0] + ")";
+                        } else if (onBreak) {
+                            detail += "  |  Перемена до " + upcoming[0];
+                        }
+                        views.setTextViewText(R.id.widget_next, detail);
                     } else {
                         views.setTextViewText(R.id.widget_next, "Это последний урок на сегодня");
                     }
@@ -228,6 +235,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
+            views.setTextViewText(R.id.widget_battery_label, dayProgress + "%");
+            views.setTextColor(R.id.widget_battery_label, accentColor);
             views.setTextViewText(R.id.widget_lesson_progress_label, "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
