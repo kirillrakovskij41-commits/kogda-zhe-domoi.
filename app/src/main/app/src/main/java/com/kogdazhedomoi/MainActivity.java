@@ -692,6 +692,36 @@ public class MainActivity extends Activity {
             com.kogdazhedomoi.WidgetBaseProvider.ensureUpdates(this);
         });
 
+        android.content.SharedPreferences patternPrefs=getSharedPreferences("widget_settings",MODE_PRIVATE);
+        Switch patternsSwitch=new Switch(this);
+        patternsSwitch.setText("Автоматические узоры по предмету");
+        patternsSwitch.setTextColor(cardText);
+        patternsSwitch.setChecked(patternPrefs.getBoolean("auto_patterns",true));
+        box.addView(patternsSwitch);
+        patternsSwitch.setOnCheckedChangeListener((button,checked)->{
+            patternPrefs.edit().putBoolean("auto_patterns",checked).apply();
+            com.kogdazhedomoi.WidgetBaseProvider.refreshAll(this);
+        });
+
+        TextView intensityLabel=text("ИНТЕНСИВНОСТЬ УЗОРОВ",11,mutedText,true);
+        intensityLabel.setPadding(0,dp(8),0,dp(4));
+        box.addView(intensityLabel);
+        String[] intensityNames={"Слабая","Средняя","Яркая"};
+        android.widget.Spinner intensityPicker=new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> intensityAdapter=new android.widget.ArrayAdapter<>(this,android.R.layout.simple_spinner_item,intensityNames);
+        intensityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        intensityPicker.setAdapter(intensityAdapter);
+        intensityPicker.setSelection(Math.max(0,Math.min(2,patternPrefs.getInt("pattern_intensity",1))));
+        box.addView(intensityPicker);
+        intensityPicker.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(android.widget.AdapterView<?> parent){}
+            public void onItemSelected(android.widget.AdapterView<?> parent,View view,int position,long id){
+                if(patternPrefs.getInt("pattern_intensity",1)==position)return;
+                patternPrefs.edit().putInt("pattern_intensity",position).apply();
+                com.kogdazhedomoi.WidgetBaseProvider.refreshAll(MainActivity.this);
+            }
+        });
+
         View divider=new View(this);
         divider.setBackgroundColor(dark?0x557F6C9C:0x557A668F);
         LinearLayout.LayoutParams dividerParams=new LinearLayout.LayoutParams(-1,dp(1));
