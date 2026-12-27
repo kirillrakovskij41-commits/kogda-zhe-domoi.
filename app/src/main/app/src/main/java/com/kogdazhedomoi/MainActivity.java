@@ -226,24 +226,25 @@ public class MainActivity extends Activity {
         cp.topMargin=dp(12);
         parent.addView(card,cp);
 
-        TextView title=text("🍌 БАНАНЧИК БАНАНЫЧ",18,cardText,true);
+        TextView title=text("🍌 БАНАНЫЧ — ГЛАВНЫЙ ПО ПРИКОЛАМ",17,cardText,true);
         card.addView(title);
-        TextView subtitle=text("Тапай по банану каждый день — береги серию!",12,mutedText,false);
+        TextView subtitle=text("Тапни по нему. Он обожает внимание и не любит пропуски!",12,mutedText,false);
         subtitle.setPadding(0,dp(3),0,dp(8));
         card.addView(subtitle);
 
         BananaBuddy buddy=new BananaBuddy(this);
-        card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(190)));
+        card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(218)));
         int taps=getPreferences(0).getInt("banana_taps",0);
         int streak=getPreferences(0).getInt("banana_streak",0);
         long last=getPreferences(0).getLong("banana_last_day",0L);
-        long today=Calendar.getInstance().get(Calendar.YEAR)*366L+Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        Calendar todayCal=Calendar.getInstance();
+        long today=todayCal.get(Calendar.YEAR)*366L+todayCal.get(Calendar.DAY_OF_YEAR);
         if(last>0 && last<today-1){streak=0;getPreferences(0).edit().putInt("banana_streak",0).apply();}
-        TextView stats=text("🍌 Клики: "+taps+"     🔥 Серия: "+streak+" дней",14,cardText,true);
+        TextView stats=text("🍌 Кликов: "+taps+"     🔥 Серия: "+streak+" дн.",14,cardText,true);
         stats.setGravity(Gravity.CENTER);
         stats.setPadding(0,dp(8),0,dp(5));
         card.addView(stats);
-        TextView message=text(streak>=5?"СЕРИЙЧИК АКТИВЕН! Ты легенда! 🔥":"Серия начнётся с 5 дней подряд. Не бросай Бананыча!",12,mutedText,true);
+        TextView message=text(streak>=5?"СЕРИЙЧИК АКТИВЕН! Бананыч тобой гордится! 🔥":streak==4?"ЕЩЁ ОДИН ДЕНЬ — И СЕРИЯ!":"Серия начнётся с 5 дней подряд. Заходи каждый день!",12,mutedText,true);
         message.setGravity(Gravity.CENTER);
         card.addView(message);
 
@@ -258,62 +259,78 @@ public class MainActivity extends Activity {
                 else current=1;
             }
             getPreferences(0).edit().putInt("banana_taps",count).putInt("banana_streak",current).putLong("banana_last_day",day).apply();
-            stats.setText("🍌 Клики: "+count+"     🔥 Серия: "+current+" дней");
-            message.setText(current>=5?"СЕРИЙЧИК АКТИВЕН! Ты легенда! 🔥":current==4?"ЕЩЁ ОДИН ДЕНЬ — И СЕРИЯ!":"Серия начнётся с 5 дней подряд. Не бросай Бананыча!");
+            stats.setText("🍌 Кликов: "+count+"     🔥 Серия: "+current+" дн.");
+            message.setText(current>=5?"СЕРИЙЧИК АКТИВЕН! Бананыч тобой гордится! 🔥":current==4?"ЕЩЁ ОДИН ДЕНЬ — И СЕРИЯ!":"Серия начнётся с 5 дней подряд. Заходи каждый день!");
             buddy.poke();
         });
     }
 
     private class BananaBuddy extends View{
-        private final Paint p=new Paint(3);
-        private float bounce=0f;
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float bounce=0f, tilt=0f;
         private boolean jumping=false;
+        private String phrase="ЙОУ! Я БАНАНЫЧ 😎";
+        private int mood=0;
         private long lastFrame=0;
         BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
-        void poke(){jumping=true;bounce=-dp(24);invalidate();}
+        void poke(){
+            jumping=true;bounce=-dp(29);tilt=(float)(Math.random()*18-9);
+            String[] phrases={"ОПА, КТО ПРИШЁЛ! 🍌","ТЫ МОЙ ЛЮБИМЫЙ ЧЕЛОВЕК!","ЕЩЁ ТАП! Я В ФОРМЕ!","БАНАНОВАЯ МОЩЬ! ⚡","НЕ ЗАБЫВАЙ ПРО СЕРИЮ!","ХА! ПОПАЛ ПО БАНАНУ!","😎 КРУТОЙ ТАП!","Я НЕ ПРОСТО ФРУКТ, Я ЛЕГЕНДА!"};
+            phrase=phrases[(int)(Math.random()*phrases.length)];
+            mood=(mood+1)%3;
+            invalidate();
+        }
+        private void line(Canvas c,float x1,float y1,float x2,float y2,int color,float width){
+            p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(width));p.setStrokeCap(Paint.Cap.ROUND);c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
+        }
         @Override protected void onDraw(Canvas canvas){
             super.onDraw(canvas);
-            float w=getWidth(),h=getHeight();
-            float cx=w/2f, cy=h*.56f+bounce;
+            float w=getWidth(),h=getHeight(),cx=w/2f,cy=h*.60f+bounce;
             canvas.save();
             canvas.translate(cx,cy);
-            canvas.rotate((float)Math.sin(System.currentTimeMillis()/260.0)*3f);
-            p.setColor(0xFFFFD52A);p.setStyle(Paint.Style.FILL);
+            canvas.rotate(tilt+(float)Math.sin(System.currentTimeMillis()/330.0)*2f);
+            // Банановое тело
+            p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(-dp(35),-dp(50),dp(38),dp(48),new int[]{0xFFFFF06A,0xFFFFD329,0xFFFFA900},null,Shader.TileMode.CLAMP));
             Path banana=new Path();
-            banana.moveTo(-dp(39),-dp(53));banana.cubicTo(-dp(54),-dp(8),-dp(27),dp(43),dp(14),dp(48));
-            banana.cubicTo(dp(48),dp(49),dp(59),dp(28),dp(49),dp(22));
-            banana.cubicTo(dp(40),dp(48),-dp(8),dp(24),-dp(18),-dp(37));banana.close();
-            canvas.drawPath(banana,p);
-            p.setColor(0xFFB87918);p.setStrokeWidth(dp(5));p.setStrokeCap(Paint.Cap.ROUND);
-            canvas.drawLine(-dp(39),-dp(53),-dp(45),-dp(61),p);
-            canvas.drawLine(dp(49),dp(22),dp(57),dp(16),p);
-            p.setColor(0xFF24202B);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));
-            canvas.drawLine(-dp(35),dp(5),-dp(54),dp(18),p);
-            canvas.drawLine(dp(34),dp(7),dp(54),dp(20),p);
-            canvas.drawLine(-dp(22),dp(39),-dp(28),dp(57),p);
-            canvas.drawLine(dp(22),dp(40),dp(29),dp(57),p);
-            p.setStyle(Paint.Style.FILL);p.setColor(0xFF25202A);
-            canvas.drawCircle(-dp(17),-dp(14),dp(4),p);canvas.drawCircle(dp(17),-dp(14),dp(4),p);
-            p.setColor(0xFFFFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(4));
-            canvas.drawRoundRect(-dp(32),-dp(28),-dp(2),-dp(2),dp(7),dp(7),p);
-            canvas.drawRoundRect(dp(2),-dp(28),dp(32),-dp(2),dp(7),dp(7),p);
-            canvas.drawLine(-dp(2),-dp(15),dp(2),-dp(15),p);
-            p.setColor(0xFF9C3544);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));
-            canvas.drawArc(-dp(9),-dp(3),dp(10),dp(14),15,150,false,p);
-            p.setColor(0xFFFF9E9E);p.setStyle(Paint.Style.FILL);
-            canvas.drawCircle(-dp(27),dp(1),dp(5),p);canvas.drawCircle(dp(27),dp(1),dp(5),p);
+            banana.moveTo(-dp(35),-dp(57));
+            banana.cubicTo(-dp(58),-dp(25),-dp(40),dp(37),dp(4),dp(49));
+            banana.cubicTo(dp(31),dp(59),dp(55),dp(36),dp(48),dp(17));
+            banana.cubicTo(dp(39),dp(42),-dp(3),dp(25),-dp(16),-dp(38));
+            banana.cubicTo(-dp(22),-dp(49),-dp(27),-dp(55),-dp(35),-dp(57));
+            banana.close();canvas.drawPath(banana,p);p.setShader(null);
+            // Кончики банана
+            p.setColor(0xFF9B5A19);canvas.drawRoundRect(-dp(40),-dp(64),-dp(29),-dp(49),dp(4),dp(4),p);
+            canvas.drawRoundRect(dp(43),dp(12),dp(57),dp(27),dp(4),dp(4),p);
+            // Руки, ладошки и ноги
+            line(canvas,-dp(34),-dp(5),-dp(57),dp(9),0xFFB87918,5);
+            line(canvas,dp(34),-dp(5),dp(57),dp(7),0xFFB87918,5);
+            p.setColor(0xFFFFD8A0);canvas.drawCircle(-dp(59),dp(10),dp(7),p);canvas.drawCircle(dp(59),dp(8),dp(7),p);
+            line(canvas,-dp(20),dp(45),-dp(27),dp(65),0xFF6C3E20,5);
+            line(canvas,dp(20),dp(45),dp(27),dp(65),0xFF6C3E20,5);
+            p.setColor(0xFF292333);canvas.drawOval(-dp(39),dp(60),-dp(17),dp(69),p);canvas.drawOval(dp(17),dp(60),dp(39),dp(69),p);
+            // Очки
+            p.setColor(0xFF171521);canvas.drawRoundRect(-dp(34),-dp(31),-dp(2),-dp(7),dp(7),dp(7),p);
+            canvas.drawRoundRect(dp(2),-dp(31),dp(34),-dp(7),dp(7),dp(7),p);
+            line(canvas,-dp(2),-dp(20),dp(2),-dp(20),0xFF171521,3);
+            p.setColor(0xFF75D9F2);canvas.drawRoundRect(-dp(30),-dp(28),-dp(5),-dp(10),dp(5),dp(5),p);
+            canvas.drawRoundRect(dp(5),-dp(28),dp(30),-dp(10),dp(5),dp(5),p);
+            p.setColor(0x99FFFFFF);canvas.drawLine(-dp(25),-dp(25),-dp(17),-dp(25),p);canvas.drawLine(dp(10),-dp(25),dp(18),-dp(25),p);
+            // Мимика под очками
+            p.setColor(0xFF42232A);
+            if(mood==1){canvas.drawOval(-dp(9),-dp(1),dp(9),dp(14),p);}
+            else if(mood==2){canvas.drawArc(-dp(10),-dp(4),dp(10),dp(13),10,160,true,p);}
+            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(10),-dp(5),dp(10),dp(12),15,150,false,p);p.setStyle(Paint.Style.FILL);}
+            p.setColor(0xFFFF9A9A);canvas.drawCircle(-dp(29),dp(1),dp(5),p);canvas.drawCircle(dp(29),dp(1),dp(5),p);
             canvas.restore();
-            p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));
-            p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(13));p.setColor(cardText);
-            canvas.drawText("ТЫКНИ МЕНЯ! 😎",cx,h-dp(8),p);
-            if(jumping){
-                bounce+=dp(4);
-                if(bounce>=0){bounce=0;jumping=false;}
-                postInvalidateDelayed(25);
-            }else if(System.currentTimeMillis()-lastFrame>500){
-                lastFrame=System.currentTimeMillis();
-                postInvalidateDelayed(450);
-            }
+            // Облачко с репликой
+            p.setColor(dark?0xFF3A304C:0xFFFFF7D9);canvas.drawRoundRect(dp(5),dp(7),w-dp(5),dp(43),dp(15),dp(15),p);
+            p.setColor(dark?0xFFFFE8A3:0xFF553B20);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(11));
+            String shown=phrase;
+            while(p.measureText(shown)>w-dp(30) && shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";
+            canvas.drawText(shown,w/2f,dp(30),p);
+            p.setColor(cardText);p.setTextSize(dp(12));canvas.drawText("ТЫКНИ МЕНЯ! 😎",w/2f,h-dp(4),p);
+            if(jumping){bounce+=dp(4);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
+            else if(System.currentTimeMillis()-lastFrame>500){lastFrame=System.currentTimeMillis();postInvalidateDelayed(450);}
         }
     }
 
@@ -328,36 +345,82 @@ public class MainActivity extends Activity {
         button.setOnClickListener(v->action.run());
     }
 
-    private void searchLessons(){
-        EditText query=new EditText(this);
-        query.setSingleLine(true);
-        query.setHint("Например: физкультура");
-        new AlertDialog.Builder(this).setTitle("Поиск уроков").setView(query)
-            .setPositiveButton("Найти",(d,w)->showSearchResults(query.getText().toString().trim()))
-            .setNegativeButton("Отмена",null).show();
+    private String normalizeSearch(String value){
+        return value.toLowerCase(new Locale("ru")).replace('ё','е')
+            .replaceAll("[^\\p{L}\\p{N}:]+"," ").trim().replaceAll("\\s+"," ");
     }
 
-    private void showSearchResults(String query){
-        String q=query.toLowerCase(new Locale("ru"));
-        StringBuilder result=new StringBuilder();
-        for(int d=0;d<days.length;d++){
-            boolean header=false;
-            for(String entry:lessons[d]){
-                String[] p=entry.split("\\|");
-                String subject=p.length>1?p[1].trim():"";
-                if(subject.toLowerCase(new Locale("ru")).contains(q)){
-                    if(!header){if(result.length()>0)result.append("\n\n");result.append("✦ ").append(days[d]).append("\n");header=true;}
-                    result.append("• ").append(subject).append(" — ").append(p[0].trim());
-                    if(p.length>2)result.append(" · ").append(p[2].trim());
-                    result.append("\n");
+    private void searchLessons(){
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18),dp(10),dp(18),dp(8));
+        panel.setBackgroundColor(pageColor);
+        TextView hint=text("Ищи по предмету, дню, кабинету или времени. Например: «алгебра», «среда», «35», «08:00».",12,mutedText,false);
+        panel.addView(hint);
+        EditText query=new EditText(this);
+        query.setSingleLine(true);
+        query.setTextColor(cardText);
+        query.setHintTextColor(mutedText);
+        query.setHint("Название, кабинет, день или время");
+        query.setTextSize(16);
+        query.setPadding(dp(10),dp(9),dp(10),dp(9));
+        if(Build.VERSION.SDK_INT>=21)query.setBackgroundTintList(android.content.res.ColorStateList.valueOf(dark?0xFFBDA9E0:0xFF77658F));
+        LinearLayout.LayoutParams qp=new LinearLayout.LayoutParams(-1,-2);qp.topMargin=dp(8);
+        panel.addView(query,qp);
+        TextView results=text("Начни вводить запрос — результаты появятся здесь.",14,cardText,false);
+        results.setPadding(0,dp(12),0,dp(5));
+        panel.addView(results);
+        ScrollView resultScroll=new ScrollView(this);
+        resultScroll.setFillViewport(false);
+        resultScroll.addView(results);
+        panel.removeView(results);
+        panel.addView(resultScroll,new LinearLayout.LayoutParams(-1,dp(300)));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Поиск уроков").setView(panel)
+            .setNegativeButton("Закрыть",null).create();
+        Runnable update=()->{
+            String raw=query.getText().toString();
+            String q=normalizeSearch(raw);
+            if(q.isEmpty()){results.setText("Начни вводить запрос — покажу подходящие уроки.");return;}
+            StringBuilder out=new StringBuilder();
+            int found=0;
+            String[] terms=q.split(" ");
+            for(int d=0;d<days.length;d++){
+                for(int i=0;i<lessons[d].length;i++){
+                    String entry=lessons[d][i];
+                    String[] parts=entry.split("\\|");
+                    String time=parts.length>0?parts[0].trim():"";
+                    String subject=parts.length>1?parts[1].trim():"";
+                    String room=parts.length>2?parts[2].trim():"";
+                    String hay=normalizeSearch(days[d]+" "+subject+" "+room+" "+time+" урок "+(i+1));
+                    boolean match=true;
+                    for(String term:terms)if(!hay.contains(term)){match=false;break;}
+                    if(match){
+                        if(found>0)out.append("\\n");
+                        out.append("✦ ").append(days[d]).append("  ·  УРОК ").append(i+1).append("\\n");
+                        out.append(subject).append("\\n");
+                        out.append("◷ ").append(time);
+                        if(!room.isEmpty())out.append("   ·   ⌖ ").append(room);
+                        out.append("\\n");
+                        found++;
+                    }
                 }
             }
+            if(found==0)out.append("Ничего не найдено. Попробуй часть названия, номер кабинета или день недели.");
+            else out.insert(0,"Найдено уроков: "+found+"\\n\\n");
+            results.setText(out.toString());
+        };
+        query.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int st,int count,int after){}
+            public void onTextChanged(CharSequence s,int st,int before,int count){update.run();}
+            public void afterTextChanged(android.text.Editable e){}
+        });
+        dialog.show();
+        if(dialog.getWindow()!=null){
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(pageColor));
+            dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*.78f));
         }
-        if(q.isEmpty()) result.append("Введи название предмета для поиска.");
-        else if(result.length()==0) result.append("Ничего не найдено. Попробуй другое название.");
-        TextView view=text(result.toString(),14,cardText,false);
-        view.setPadding(dp(18),dp(12),dp(18),dp(12));
-        new AlertDialog.Builder(this).setTitle("Результаты поиска").setView(view).setPositiveButton("Закрыть",null).show();
+        android.widget.Button close=dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if(close!=null)close.setTextColor(dark?0xFFD8C8F4:0xFF665080);
     }
 
     private void showCustomScheduleOptions(){
