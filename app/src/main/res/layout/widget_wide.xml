@@ -18,9 +18,13 @@
  </LinearLayout>
  <LinearLayout android:layout_width="52dp" android:layout_height="match_parent" android:layout_gravity="end|center_vertical"
   android:orientation="vertical" android:gravity="center" android:paddingEnd="4dp">
-  <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal"
-   android:layout_width="52dp" android:layout_height="8dp" android:rotation="270" android:max="100" android:progress="0"
-   android:progressTint="#39E879" android:progressBackgroundTint="#5539E879"/>
+  <View android:layout_width="6dp" android:layout_height="3dp" android:background="#AAB5AE"/>
+  <FrameLayout android:layout_width="52dp" android:layout_height="52dp">
+   <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal"
+    android:layout_width="52dp" android:layout_height="8dp" android:layout_gravity="center"
+    android:rotation="270" android:max="100" android:progress="0"
+    android:progressTint="#39E879" android:progressBackgroundTint="#5539E879"/>
+  </FrameLayout>
   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
    android:text="Прогресс&#10;Дня" android:textColor="#E8F4EA" android:textStyle="bold"
    android:textSize="9sp" android:gravity="center" android:paddingTop="3dp"/>
