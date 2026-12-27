@@ -175,7 +175,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     themeSubject = onBreak ? "Перемена" : lesson[2];
                     pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) : "";
                     int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
-                    lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;\n                    remainingMinutes = active ? Math.max(0, end - minute) : 0;\n                    remainingProgress = active ? Math.max(0, Math.min(100, (end - minute) * 100 / Math.max(1, end - start))) : 0;
+                    lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
+                    remainingMinutes = active ? Math.max(0, end - minute) : 0;
+                    remainingProgress = active ? Math.max(0, Math.min(100, (end - minute) * 100 / Math.max(1, end - start))) : 0;
                     int firstStart = toMinutes(lessons[0][0]);
                     int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     dayProgress = Math.max(0, Math.min(100,
