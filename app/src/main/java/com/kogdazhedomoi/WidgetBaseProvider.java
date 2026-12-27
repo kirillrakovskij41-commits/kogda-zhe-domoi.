@@ -91,6 +91,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int day = now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY;
             int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
+            String[] dayNames = {"ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА"};
+            views.setTextViewText(R.id.widget_day, (day >= 0 && day < 5) ? dayNames[day] : "ШКОЛЬНЫЕ КАНИКУЛЫ");
             if (day < 0 || day > 4) {
                 views.setTextViewText(R.id.widget_subject, "УРААА! ВЫХОДНЫЕ!");
                 views.setTextViewText(R.id.widget_time, "Можно отдыхать 🏠");
@@ -127,7 +129,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int next = selected + 1;
                     if (next < lessons.length) {
                         String[] upcoming = lessons[next];
-                        views.setTextViewText(R.id.widget_next, "Следующий: " + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
+                        views.setTextViewText(R.id.widget_next, (active ? "СЛЕДУЮЩИЙ: " : "ПОТОМ: ") + upcoming[2] + " · " + upcoming[0] + " · каб. " + upcoming[3]);
                     } else {
                         views.setTextViewText(R.id.widget_next, "Это последний урок на сегодня");
                     }
