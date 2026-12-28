@@ -119,6 +119,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 else if (hour >= 22) day = (day + 1) % 5;
                 else day = Math.max(0, day);
             }
+            int secondOfMinute = now.get(Calendar.SECOND);
             int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
             String pattern = "";
@@ -175,9 +176,15 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     themeSubject = onBreak ? "Перемена" : lesson[2];
                     pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) : "";
                     int start = toMinutes(lesson[0]), end = toMinutes(lesson[1]);
-                    lessonProgress = active ? Math.max(0, Math.min(100, (minute - start) * 100 / Math.max(1, end - start))) : 0;
-                    remainingMinutes = active ? Math.max(0, end - minute) : 0;
-                    remainingProgress = active ? Math.max(0, Math.min(100, (end - minute) * 100 / Math.max(1, end - start))) : 0;
+                    int nowSeconds = minute * 60 + secondOfMinute;
+                    int startSeconds = start * 60;
+                    int endSeconds = end * 60;
+                    int durationSeconds = Math.max(1, endSeconds - startSeconds);
+                    int elapsedSeconds = nowSeconds - startSeconds;
+                    int secondsLeft = endSeconds - nowSeconds;
+                    lessonProgress = active ? Math.max(0, Math.min(100, elapsedSeconds * 100 / durationSeconds)) : 0;
+                    remainingMinutes = active ? Math.max(0, (secondsLeft + 59) / 60) : 0;
+                    remainingProgress = active ? Math.max(0, Math.min(100, secondsLeft * 100 / durationSeconds)) : 0;
                     int firstStart = toMinutes(lessons[0][0]);
                     int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     dayProgress = Math.max(0, Math.min(100,
@@ -365,7 +372,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (am != null) am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + 60000, 60000, pi);
+        if (am != null) am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + 15000, 15000, pi);
     }
 
     private static void cancel(Context context) {
