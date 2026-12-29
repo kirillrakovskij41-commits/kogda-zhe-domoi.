@@ -300,13 +300,13 @@ public class MainActivity extends Activity {
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         private float bounce=0f,tilt=0f,bubbleProgress=1f;
         private boolean jumping=false,bubbleAnimating=false,talking=false;
-        private String phrase="Привет! Я Бананыч 🍌";
+        private String phrase="Привет! Я Бананыч 🔥";
         private int mood=0;
         private long talkUntil=System.currentTimeMillis()+1800;
         BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);postInvalidateDelayed(25);}
         void poke(){
             jumping=true;bounce=-dp(24);tilt=(float)(Math.random()*12-6);
-            String[] phrases={"Йоу, я Бананыч!","Свобода уже рядом!","Бро, держим курс домой!","Ещё немного — и звонок!","Ты сегодня машина!","Урок тает, как мороженое!","Домой на всех парах!","Финиш ближе, чем кажется!","Я верю в тебя!","Звонок, я тебя слышу!","Свободааа!","Ты легенда, брат!","Скоро можно выдохнуть!","Учёба не победит наш настрой!","Пять минут славы — и домой!","Я тут для поддержки 🍌"};
+            String[] phrases={"Йоу, я Бананыч!","Свобода уже рядом!","Бро, держим курс домой!","Ещё немного — и звонок!","Ты сегодня машина!","Урок тает, как мороженое!","Домой на всех парах!","Финиш ближе, чем кажется!","Я верю в тебя!","Звонок, я тебя слышу!","Свободааа!","Ты легенда, брат!","Скоро можно выдохнуть!","Учёба не победит наш настрой!","Пять минут славы — и домой!","Я тут для поддержки 🔥"};
             phrase=phrases[(int)(Math.random()*phrases.length)];mood=(mood+1)%4;
             bubbleProgress=0f;bubbleAnimating=true;talking=true;talkUntil=System.currentTimeMillis()+1700;invalidate();
         }
@@ -368,7 +368,7 @@ public class MainActivity extends Activity {
             Path tail=new Path();tail.moveTo(w/2f-dp(7),top+dp(34));tail.lineTo(w/2f,top+dp(45)+(1f-eased)*dp(22));tail.lineTo(w/2f+dp(7),top+dp(34));tail.close();canvas.drawPath(tail,p);
             p.setColor((alpha<<24)|(dark?0x00FFD8A2:0x0068240F));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(10));
             String shown=phrase;while(p.measureText(shown)>bubbleW-dp(18)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,top+dp(24),p);
-            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА БАНАНЫЧА 🍌",w/2f,h-dp(3),p);
+            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА БАНАНЫЧА 🔥",w/2f,h-dp(3),p);
             if(jumping){bounce+=dp(3);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
             else if(bubbleAnimating||talking){postInvalidateDelayed(35);}
             else postInvalidateDelayed(450);
@@ -1028,7 +1028,7 @@ public class MainActivity extends Activity {
                 final int dragDay=d,dragIndex=i;row.setOnLongClickListener(v->{ClipData data=ClipData.newPlainText("lesson",dragDay+":"+dragIndex);v.startDrag(data,new View.DragShadowBuilder(v),null,0);Toast.makeText(this,"Зажми карточку и перетащи, чтобы поменять порядок",Toast.LENGTH_SHORT).show();return true;});
                 row.setOnDragListener((target,event)->{if(event.getAction()==DragEvent.ACTION_DRAG_STARTED)return event.getClipDescription().hasMimeType("text/plain");if(event.getAction()==DragEvent.ACTION_DRAG_ENTERED){target.setAlpha(.6f);return true;}if(event.getAction()==DragEvent.ACTION_DRAG_EXITED){target.setAlpha(1f);return true;}if(event.getAction()==DragEvent.ACTION_DROP){target.setAlpha(1f);try{String[] from=event.getClipData().getItemAt(0).getText().toString().split(":");int fromDay=Integer.parseInt(from[0]),fromIndex=Integer.parseInt(from[1]);String temp=lessons[fromDay][fromIndex];lessons[fromDay][fromIndex]=lessons[dragDay][dragIndex];lessons[dragDay][dragIndex]=temp;ScheduleStore.save(this,lessons);WidgetBaseProvider.refreshAll(this);Toast.makeText(this,"Порядок сохранён!",Toast.LENGTH_SHORT).show();renderDayRef[0].run();return true;}catch(Exception ignored){return false;}}if(event.getAction()==DragEvent.ACTION_DRAG_ENDED)target.setAlpha(1f);return true;});
             }
-            TextView note=text("🍌 Бананыч напоминает: ещё немного — и свобода!",11,mutedText,true);note.setGravity(Gravity.CENTER);note.setPadding(0,dp(11),0,dp(5));lessonPanel.addView(note);
+            TextView note=text("🔥 Бананыч напоминает: ещё немного — и свобода!",11,mutedText,true);note.setGravity(Gravity.CENTER);note.setPadding(0,dp(11),0,dp(5));lessonPanel.addView(note);
         };
         String[] labels={"ПН","ВТ","СР","ЧТ","ПТ"};for(int d=0;d<5;d++){final int day=d;TextView tab=text(labels[d],13,dark?0xFFD6C8EC:0xFF665483,true);tab.setGravity(Gravity.CENTER);tab.setPadding(dp(5),dp(11),dp(5),dp(11));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);tp.setMargins(dp(2),0,dp(2),0);tabs.addView(tab,tp);tabViews[d]=tab;tab.setOnClickListener(v->{selectedDay[0]=day;renderDayRef[0].run();});}
         renderDayRef[0].run();sc.addView(content);AlertDialog dialog=new AlertDialog.Builder(this).setView(sc).setPositiveButton("Готово",null).create();dialog.show();
