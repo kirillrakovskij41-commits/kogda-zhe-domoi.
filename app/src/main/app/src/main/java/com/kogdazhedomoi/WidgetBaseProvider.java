@@ -214,9 +214,23 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     } else if (visualTheme == 3) { // Aurora
                         bgColor = 0xFF071D20;
                         accentColor = 0xFF42E6B4;
-                    } else if (visualTheme == 4) { // Arcade Pop
+                    } else if (visualTheme == 4) { // Arcade Pop color loop
                         bgColor = 0xFF1B0925;
-                        accentColor = 0xFFFF4FD8;
+                        int phase = now.get(Calendar.SECOND) % 3;
+                        accentColor = phase == 0 ? 0xFFFF4FD8 : phase == 1 ? 0xFF8BFF70 : 0xFFFFE45E;
+                    } else if (visualTheme == 5) { // Cosmic stars
+                        bgColor = 0xFF050817;
+                        int phase = now.get(Calendar.SECOND) % 4;
+                        accentColor = phase == 0 ? 0xFF8B7CFF : phase == 1 ? 0xFFB8C8FF : phase == 2 ? 0xFF6EE7FF : 0xFFD5A8FF;
+                        pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) + "\\n✦  ·  ⋆  ·  ✧  ·  ★  ·  ✦" : "";
+                    } else if (visualTheme == 3) { // Aurora color loop
+                        int phase = now.get(Calendar.SECOND) % 3;
+                        bgColor = phase == 0 ? 0xFF071D20 : phase == 1 ? 0xFF092329 : 0xFF0A2925;
+                        accentColor = phase == 0 ? 0xFF42E6B4 : phase == 1 ? 0xFF79F2D0 : 0xFF69D9FF;
+                    } else if (visualTheme == 2) { // Neon color loop
+                        bgColor = 0xFF080B1B;
+                        int phase = now.get(Calendar.SECOND) % 3;
+                        accentColor = phase == 0 ? neonColor : phase == 1 ? 0xFFFF4FD8 : 0xFF9B7CFF;
                     }
                     views.setTextViewText(R.id.widget_subject, previewTomorrow
                             ? "Завтра: " + lesson[2]
