@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
                 LinearLayout row=new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                TextView name=text(subject,15,cardText,true)
+                TextView name=text(subject,15,cardText,true);
                 row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
                 TextView clock=text(time,12,mutedText,true);
                 row.addView(clock);
