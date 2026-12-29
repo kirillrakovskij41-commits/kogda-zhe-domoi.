@@ -7,6 +7,8 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 
@@ -128,6 +130,14 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 else day = Math.max(0, day);
             }
             int secondOfMinute = now.get(Calendar.SECOND);
+            String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
+                    now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
+            int batteryLevel = readBatteryPercent(context);
+            long mascotCycle = System.currentTimeMillis() / 120000L;
+            long mascotPhase = System.currentTimeMillis() % 120000L;
+            boolean mascotPeek = mascotPhase < 32000L;
+            String[] mascotPhrases = {"ЕЩЁ ЧУТЬ-ЧУТЬ! 🔥", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
+            String mascotPhrase = mascotPhrases[(int)(mascotCycle % mascotPhrases.length)];
             int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
             String pattern = "";
@@ -247,10 +257,27 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             PendingIntent openPending = PendingIntent.getActivity(context, 8100 + id, openApp,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.widget_root, openPending);
-            views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
+            int widgetBackground = darkWidgets ? R.drawable.widget_bg_dark
+                    : visualTheme == 0 ? R.drawable.widget_bg_blue
+                    : visualTheme == 1 ? R.drawable.widget_bg_peach
+                    : visualTheme == 2 ? R.drawable.widget_bg_dark
+                    : visualTheme == 3 ? R.drawable.widget_bg_green
+                    : R.drawable.widget_bg_purple;
+            views.setInt(R.id.widget_root, "setBackgroundResource", widgetBackground);
+            views.setTextViewText(R.id.widget_clock, clockText);
+            views.setTextViewText(R.id.widget_bananych, mascotPhrase);
+            views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
+            views.setViewVisibility(R.id.widget_mascot, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (!wide) {
+                views.setViewVisibility(R.id.widget_next, android.view.View.GONE);
+                views.setViewVisibility(R.id.widget_pattern, android.view.View.GONE);
+                views.setViewVisibility(R.id.widget_day_progress_label, android.view.View.GONE);
+                views.setViewVisibility(R.id.widget_day_progress, android.view.View.GONE);
+            }
             int mainText = darkWidgets ? 0xFFF0ECFA : 0xFF252039;
             int secondaryText = darkWidgets ? 0xFFBEB5D0 : 0xFF4D4262;
             views.setTextColor(R.id.widget_day, accentColor);
+            views.setTextColor(R.id.widget_clock, accentColor);
             views.setTextColor(R.id.widget_subject, mainText);
             views.setTextColor(R.id.widget_time, secondaryText);
             views.setTextColor(R.id.widget_countdown, accentColor);
@@ -259,15 +286,15 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_pattern, accentColor);
             views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
             views.setTextColor(R.id.widget_day_progress_label, secondaryText);
+            views.setTextColor(R.id.widget_battery_label, accentColor);
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
-            views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
-            views.setTextViewText(R.id.widget_battery_label, dayProgress + "%");
-            views.setTextColor(R.id.widget_battery_label, accentColor);
+            views.setProgressBar(R.id.widget_battery, 100, batteryLevel < 0 ? 0 : batteryLevel, false);
+            views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
+            views.setTextViewText(R.id.widget_battery_label, batteryLevel >= 0 ? "АКБ · " + batteryLevel + "%" : "АКБ · —");
             views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
@@ -275,6 +302,25 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
 
 
+
+    private static int readBatteryPercent(Context context) {
+        try {
+            BatteryManager manager = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+            if (manager != null) {
+                int value = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (value >= 0 && value <= 100) return value;
+            }
+        } catch (RuntimeException ignored) { }
+        try {
+            Intent battery = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (battery != null) {
+                int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                if (level >= 0 && scale > 0) return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
+            }
+        } catch (RuntimeException ignored) { }
+        return -1;
+    }
 
     private static String[][] lessonsForDay(Context context, int day) {
         String[][] fallback = new String[LESSONS.length][];
