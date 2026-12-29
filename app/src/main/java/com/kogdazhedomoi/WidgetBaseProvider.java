@@ -263,7 +263,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_battery_label, dayProgress + "%");
             views.setTextColor(R.id.widget_battery_label, accentColor);
-            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(secondsLeft) : "Урок: " + lessonProgress + "%");
+            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
     }
