@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/kogdazhedomoi
           cp app/src/main/app/src/main/java/com/kogdazhedomoi/MainActivity.java app/src/main/java/com/kogdazhedomoi/MainActivity.java
+          cp app/src/main/app/src/main/java/com/kogdazhedomoi/WidgetBaseProvider.java app/src/main/java/com/kogdazhedomoi/WidgetBaseProvider.java
 
       - name: Prepare Russian OCR model
         run: |
