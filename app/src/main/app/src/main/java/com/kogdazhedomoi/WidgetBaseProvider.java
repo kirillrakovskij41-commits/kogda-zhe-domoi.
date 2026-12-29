@@ -133,7 +133,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             long mascotCycle = System.currentTimeMillis() / 120000L;
             long mascotPhase = System.currentTimeMillis() % 120000L;
             boolean mascotPeek = mascotPhase < 32000L;
-            String[] mascotPhrases = {"ЕЩЁ ЧУТЬ-ЧУТЬ! 🔥", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
+            float mascotProgress = mascotPhase < 2200L ? mascotPhase / 2200f
+                    : mascotPhase > 29800L ? (32000L - mascotPhase) / 2200f : 1f;
+            mascotProgress = Math.max(0f, Math.min(1f, mascotProgress));
+            float mascotOffset = (1f - mascotProgress) * 58f * context.getResources().getDisplayMetrics().density;
+            String[] mascotPhrases = {"ЕЩЁ ЧУТЬ-ЧУТЬ! 🍌", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
             String mascotPhrase = mascotPhrases[(int)(mascotCycle % mascotPhrases.length)];
             int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
@@ -286,6 +290,13 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_bananych, mascotPhrase);
             views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
             views.setViewVisibility(R.id.widget_mascot, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
+            views.setFloat(R.id.widget_mascot, "setTranslationX", mascotOffset);
+            views.setFloat(R.id.widget_mascot, "setAlpha", mascotProgress);
+            views.setFloat(R.id.widget_bananych, "setTranslationX", mascotOffset);
+            views.setFloat(R.id.widget_bananych, "setAlpha", mascotProgress);
+            android.os.BatteryManager batteryManager = (android.os.BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+            int batteryLevel = batteryManager == null ? -1 : batteryManager.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            views.setTextViewText(R.id.widget_battery, batteryLevel >= 0 ? "▰  " + batteryLevel + "%" : "▰  --%");
             if (!wide) {
                 views.setViewVisibility(R.id.widget_next, android.view.View.GONE);
                 views.setViewVisibility(R.id.widget_pattern, android.view.View.GONE);
@@ -298,6 +309,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_day, accentColor);
             views.setTextColor(R.id.widget_clock, accentColor);
             views.setTextColor(R.id.widget_freedom_label, accentColor);
+            views.setTextColor(R.id.widget_battery, darkSurface ? 0xFFE8E8F2 : 0xFF4A5360);
             views.setTextColor(R.id.widget_subject, mainText);
             views.setTextColor(R.id.widget_time, secondaryText);
             views.setTextColor(R.id.widget_countdown, accentColor);
