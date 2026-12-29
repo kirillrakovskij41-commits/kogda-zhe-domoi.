@@ -1209,6 +1209,15 @@ public class MainActivity extends Activity {
                 c.drawArc(b.right-dp(92),b.top-dp(24),b.right+dp(16),b.top+dp(84),8,160,false,p);
                 c.drawArc(b.right-dp(82),b.top-dp(14),b.right+dp(6),b.top+dp(74),8,160,false,p);
             }
+            if(visualTheme==5){
+                p.setAlpha(100);
+                for(int row=0;row<3;row++)for(int col=0;col<5;col++){
+                    float x=b.left+dp(18+col*62),y=b.top+dp(16+row*42);
+                    c.drawCircle(x,y,dp((row+col)%4==0?3:1.6f),p);
+                }
+                c.drawArc(b.right-dp(92),b.top-dp(24),b.right+dp(16),b.top+dp(84),8,160,false,p);
+                c.drawArc(b.right-dp(82),b.top-dp(14),b.right+dp(6),b.top+dp(74),8,160,false,p);
+            }
             if(s.contains("Рус")){for(float y=b.top+dp(12);y<b.bottom;y+=sy)for(float x=b.left+dp(18);x<b.right;x+=sx){Path q=new Path();q.moveTo(x,y-dp(10));q.lineTo(x+dp(9),y);q.lineTo(x,y+dp(10));q.lineTo(x-dp(9),y);q.close();c.drawPath(q,p);c.drawCircle(x,y,dp(3),p);c.drawLine(x-dp(15),y-dp(15),x-dp(8),y-dp(8),p);c.drawLine(x+dp(15),y+dp(15),x+dp(8),y+dp(8),p);}}
             else if(s.contains("Англ")){for(float y=b.top+dp(10);y<b.bottom;y+=sy)for(float x=b.left+dp(10);x<b.right;x+=sx){RectF f=new RectF(x,y,x+dp(34),y+dp(24));c.drawRect(f,p);c.drawLine(f.left,f.top,f.right,f.bottom,p);c.drawLine(f.right,f.top,f.left,f.bottom,p);c.drawLine(f.centerX(),f.top,f.centerX(),f.bottom,p);c.drawLine(f.left,f.centerY(),f.right,f.centerY(),p);}}
             else if(s.contains("Биол")){for(float y=b.top+dp(14);y<b.bottom;y+=sy)for(float x=b.left+dp(14);x<b.right;x+=sx){c.drawCircle(x,y,dp(15),p);c.drawCircle(x+dp(3),y-dp(2),dp(5),p);c.drawCircle(x-dp(7),y+dp(6),dp(2),p);c.drawLine(x-dp(12),y-dp(5),x+dp(11),y+dp(8),p);}}
