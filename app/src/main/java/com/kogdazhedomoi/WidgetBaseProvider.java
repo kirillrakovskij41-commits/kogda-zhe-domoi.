@@ -257,7 +257,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
-            views.setProgressBar(R.id.widget_lesson_progress, 100, remainingProgress, false);
+            views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
