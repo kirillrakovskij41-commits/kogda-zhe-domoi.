@@ -122,6 +122,12 @@ public class MainActivity extends Activity {
         settingsGear.setOnClickListener(v->showSettings());
         page.addView(scheduleTop,new LinearLayout.LayoutParams(-1,-2));
 
+        TextView weekQuick=text("▦  Расписание недели",13,dark?Color.WHITE:Color.BLACK,true);
+        weekQuick.setGravity(Gravity.CENTER);weekQuick.setSingleLine(true);
+        weekQuick.setPadding(dp(12),dp(9),dp(12),dp(9));weekQuick.setBackground(new HeroDrawable());
+        LinearLayout.LayoutParams weekQuickParams=new LinearLayout.LayoutParams(-1,-2);weekQuickParams.topMargin=dp(5);weekQuickParams.bottomMargin=dp(8);
+        page.addView(weekQuick,weekQuickParams);weekQuick.setOnClickListener(v->showWeekSchedule());
+
         int index=cal.get(Calendar.DAY_OF_WEEK)-Calendar.MONDAY;
         if(index>=0 && index<5){
             TextView heading=text(days[index],12,0xFF8A7AA3,true);
@@ -222,16 +228,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams profileParams=new LinearLayout.LayoutParams(-1,-2);
         profileParams.topMargin=dp(12);
         page.addView(profile,profileParams);
-
-        TextView weekButton=text("Расписание недели  ›",15,dark?Color.WHITE:Color.BLACK,true);
-        weekButton.setSingleLine(true);
-        weekButton.setGravity(Gravity.CENTER);
-        weekButton.setPadding(dp(12),dp(14),dp(12),dp(14));
-        weekButton.setBackground(new HeroDrawable());
-        LinearLayout.LayoutParams weekParams=new LinearLayout.LayoutParams(-1,-2);
-        weekParams.topMargin=dp(9);
-        page.addView(weekButton,weekParams);
-        weekButton.setOnClickListener(v->showWeekSchedule());
 
         addCompactHomeButtons(page);
         addBananaClicker(page);
