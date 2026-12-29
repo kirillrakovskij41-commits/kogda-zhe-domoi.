@@ -300,13 +300,13 @@ public class MainActivity extends Activity {
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         private float bounce=0f,tilt=0f,bubbleProgress=1f;
         private boolean jumping=false,bubbleAnimating=false,talking=false;
-        private String phrase="Привет! Я Бананыч 🔥";
+        private String phrase="Привет! Я Бананыч 🍌";
         private int mood=0;
         private long talkUntil=System.currentTimeMillis()+1800;
         BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);postInvalidateDelayed(25);}
         void poke(){
             jumping=true;bounce=-dp(24);tilt=(float)(Math.random()*12-6);
-            String[] phrases={"Йоу, я Бананыч!","Свобода уже рядом!","Бро, держим курс домой!","Ещё немного — и звонок!","Ты сегодня машина!","Урок тает, как мороженое!","Домой на всех парах!","Финиш ближе, чем кажется!","Я верю в тебя!","Звонок, я тебя слышу!","Свободааа!","Ты легенда, брат!","Скоро можно выдохнуть!","Учёба не победит наш настрой!","Пять минут славы — и домой!","Я тут для поддержки 🔥"};
+            String[] phrases={"Йоу, я Бананыч!","Свобода уже рядом!","Бро, держим курс домой!","Ещё немного — и звонок!","Ты сегодня машина!","Урок тает, как мороженое!","Домой на всех парах!","Финиш ближе, чем кажется!","Я верю в тебя!","Звонок, я тебя слышу!","Свободааа!","Ты легенда, брат!","Скоро можно выдохнуть!","Учёба не победит наш настрой!","Пять минут славы — и домой!","Я тут для поддержки 🍌"};
             phrase=phrases[(int)(Math.random()*phrases.length)];mood=(mood+1)%4;
             bubbleProgress=0f;bubbleAnimating=true;talking=true;talkUntil=System.currentTimeMillis()+1700;invalidate();
         }
@@ -317,34 +317,28 @@ public class MainActivity extends Activity {
             super.onDraw(canvas);float w=getWidth(),h=getHeight(),cx=w*.50f,cy=h*.70f+bounce;
             long now=System.currentTimeMillis();talking=now<talkUntil;
             canvas.save();canvas.translate(cx,cy);canvas.rotate(tilt+(float)Math.sin(now/480.0)*1.1f);
-            // Бананыч — самостоятельный огненный герой с пламенной головой и туловищем.
-            // Силуэт асимметричный и живой: это персонаж, а не значок пламени и не банан.
+            // Бананыч теперь именно банан: изогнутый жёлтый плод с кожурой и коричневыми кончиками.
             Path body=new Path();
-            body.moveTo(-dp(30),dp(42));
-            body.cubicTo(-dp(48),dp(28),-dp(47),-dp(1),-dp(34),-dp(20));
-            body.cubicTo(-dp(48),-dp(42),-dp(33),-dp(67),-dp(13),-dp(83));
-            body.cubicTo(-dp(16),-dp(62),-dp(2),-dp(52),dp(5),-dp(69));
-            body.cubicTo(dp(13),-dp(88),dp(31),-dp(95),dp(29),-dp(112));
-            body.cubicTo(dp(51),-dp(88),dp(54),-dp(60),dp(39),-dp(34));
-            body.cubicTo(dp(54),-dp(10),dp(46),dp(22),dp(29),dp(42));
-            body.cubicTo(dp(10),dp(58),-dp(13),dp(57),-dp(30),dp(42));
+            body.moveTo(-dp(35),dp(48));
+            body.cubicTo(-dp(66),dp(18),-dp(65),-dp(34),-dp(39),-dp(72));
+            body.cubicTo(-dp(18),-dp(103),dp(17),-dp(103),dp(39),-dp(82));
+            body.cubicTo(dp(17),-dp(88),-dp(2),-dp(69),-dp(14),-dp(43));
+            body.cubicTo(-dp(29),-dp(11),-dp(23),dp(23),-dp(4),dp(47));
+            body.cubicTo(-dp(15),dp(59),-dp(27),dp(57),-dp(35),dp(48));
             body.close();
-            p.setShadowLayer(dp(9),0,dp(3),0x88FF5A00);
-            p.setShader(new LinearGradient(-dp(35),-dp(100),dp(34),dp(48),new int[]{0xFFFFF08A,0xFFFF9D25,0xFFF04416,0xFFB92716},null,Shader.TileMode.CLAMP));
+            p.setShadowLayer(dp(8),0,dp(3),0x665A3B00);
+            p.setShader(new LinearGradient(-dp(35),-dp(100),dp(30),dp(55),new int[]{0xFFFFFF9A,0xFFFFE52E,0xFFFFC400,0xFFE99A00},null,Shader.TileMode.CLAMP));
             canvas.drawPath(body,p);p.setShader(null);p.clearShadowLayer();
-            p.setColor(0xFF8E2418);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawPath(body,p);p.setStyle(Paint.Style.FILL);
-            // Светлое ядро пламени подчёркивает объём и огненную форму.
-            Path core=new Path();core.moveTo(-dp(18),dp(31));core.cubicTo(-dp(31),dp(10),-dp(25),-dp(16),-dp(13),-dp(35));
-            core.cubicTo(-dp(12),-dp(17),dp(1),-dp(16),dp(8),-dp(34));core.cubicTo(dp(10),-dp(12),dp(27),-dp(3),dp(18),dp(24));
-            core.cubicTo(dp(9),dp(44),-dp(7),dp(45),-dp(18),dp(31));core.close();
-            p.setShader(new LinearGradient(0,-dp(35),0,dp(43),new int[]{0xFFFFD95A,0xFFFFB12D,0xFFFF7420},null,Shader.TileMode.CLAMP));canvas.drawPath(core,p);p.setShader(null);
-            // Длинные мультяшные руки с локтями и ладонями.
-            stroke(canvas,-dp(29),-dp(12),-dp(49),-dp(23),0xFFE94B1D,10);stroke(canvas,-dp(49),-dp(23),-dp(61),-dp(43),0xFFFF8A24,9);
-            stroke(canvas,dp(29),-dp(12),dp(49),-dp(24),0xFFE94B1D,10);stroke(canvas,dp(49),-dp(24),dp(61),-dp(43),0xFFFF8A24,9);
-            p.setColor(0xFFFFB23B);canvas.drawCircle(-dp(63),-dp(46),dp(8),p);canvas.drawCircle(dp(63),-dp(46),dp(8),p);
-            stroke(canvas,-dp(67),-dp(50),-dp(72),-dp(55),0xFFFFB23B,4);stroke(canvas,dp(67),-dp(50),dp(72),-dp(55),0xFFFFB23B,4);
-            // Ноги длиннее и заметнее; кеды контрастные, чтобы силуэт читался целиком.
-            stroke(canvas,-dp(13),dp(40),-dp(18),dp(69),0xFFB93420,11);stroke(canvas,dp(13),dp(40),dp(18),dp(69),0xFFB93420,11);
+            p.setColor(0xFFB97800);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawPath(body,p);p.setStyle(Paint.Style.FILL);
+            Path peel=new Path();peel.moveTo(-dp(43),-dp(54));peel.cubicTo(-dp(27),-dp(83),dp(2),-dp(94),dp(27),-dp(79));peel.cubicTo(dp(3),-dp(83),-dp(17),-dp(58),-dp(25),-dp(31));peel.cubicTo(-dp(34),-dp(2),-dp(26),dp(25),-dp(10),dp(43));peel.cubicTo(-dp(34),dp(27),-dp(49),-dp(12),-dp(43),-dp(54));peel.close();
+            p.setColor(0x55FFF7A0);canvas.drawPath(peel,p);
+            p.setColor(0xFF8B5A16);canvas.drawOval(-dp(43),dp(43),-dp(25),dp(56),p);
+            // Руки и ноги — золотистые, с заметными ладонями и тёмными кедами.
+            stroke(canvas,-dp(29),-dp(12),-dp(49),-dp(23),0xFFE6A900,10);stroke(canvas,-dp(49),-dp(23),-dp(61),-dp(43),0xFFFFD52E,9);
+            stroke(canvas,dp(29),-dp(12),dp(49),-dp(24),0xFFE6A900,10);stroke(canvas,dp(49),-dp(24),dp(61),-dp(43),0xFFFFD52E,9);
+            p.setColor(0xFFFFD52E);canvas.drawCircle(-dp(63),-dp(46),dp(8),p);canvas.drawCircle(dp(63),-dp(46),dp(8),p);
+            stroke(canvas,-dp(67),-dp(50),-dp(72),-dp(55),0xFFFFD52E,4);stroke(canvas,dp(67),-dp(50),dp(72),-dp(55),0xFFFFD52E,4);
+            stroke(canvas,-dp(13),dp(40),-dp(18),dp(69),0xFFD99B00,11);stroke(canvas,dp(13),dp(40),dp(18),dp(69),0xFFD99B00,11);
             p.setColor(0xFF263B59);canvas.drawRoundRect(-dp(32),dp(65),-dp(7),dp(76),dp(6),dp(6),p);canvas.drawRoundRect(dp(7),dp(65),dp(32),dp(76),dp(6),dp(6),p);
             p.setColor(0xFFFFD45B);canvas.drawRoundRect(-dp(29),dp(66),-dp(11),dp(69),dp(2),dp(2),p);canvas.drawRoundRect(dp(11),dp(66),dp(29),dp(69),dp(2),dp(2),p);
             // Большие глаза, выразительные брови и рот, который двигается во время реплики.
@@ -368,7 +362,7 @@ public class MainActivity extends Activity {
             Path tail=new Path();tail.moveTo(w/2f-dp(7),top+dp(34));tail.lineTo(w/2f,top+dp(45)+(1f-eased)*dp(22));tail.lineTo(w/2f+dp(7),top+dp(34));tail.close();canvas.drawPath(tail,p);
             p.setColor((alpha<<24)|(dark?0x00FFD8A2:0x0068240F));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(10));
             String shown=phrase;while(p.measureText(shown)>bubbleW-dp(18)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,top+dp(24),p);
-            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА БАНАНЫЧА 🔥",w/2f,h-dp(3),p);
+            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА БАНАНЫЧА 🍌",w/2f,h-dp(3),p);
             if(jumping){bounce+=dp(3);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
             else if(bubbleAnimating||talking){postInvalidateDelayed(35);}
             else postInvalidateDelayed(450);
