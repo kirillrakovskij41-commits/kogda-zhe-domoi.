@@ -7,6 +7,8 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 
@@ -93,7 +95,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         if (intent != null) {
             String action = intent.getAction();
             if (ACTION_TICK.equals(action)) {
-                sendBananaFreedomNotification(context);
                 refreshAll(context);
                 schedule(context);
             } else if (Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
@@ -129,6 +130,14 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 else day = Math.max(0, day);
             }
             int secondOfMinute = now.get(Calendar.SECOND);
+            String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
+                    now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
+            int batteryLevel = readBatteryPercent(context);
+            long mascotCycle = System.currentTimeMillis() / 120000L;
+            long mascotPhase = System.currentTimeMillis() % 120000L;
+            boolean mascotPeek = mascotPhase < 32000L;
+            String[] mascotPhrases = {"ЕЩЁ ЧУТЬ-ЧУТЬ! 🔥", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
+            String mascotPhrase = mascotPhrases[(int)(mascotCycle % mascotPhrases.length)];
             int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
             String pattern = "";
@@ -202,29 +211,15 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int leftSeconds = Math.max(0, targetSeconds - nowSeconds);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
                     bgColor = colors[0]; accentColor = colors[1];
-                    if (visualTheme == 0) { // Ice Glass
-                        bgColor = darkWidgets ? 0xFF17232D : 0xFFEAF3F8;
-                        accentColor = darkWidgets ? 0xFF9DBDCE : 0xFF42677E;
-                    } else if (visualTheme == 1) { // Film 90s
-                        bgColor = 0xFF211711;
-                        accentColor = 0xFFFF9E52;
-                    } else if (visualTheme == 2) { // Cyberpunk neon cycles
-                        bgColor = 0xFF080B1B;
-                        int phase = now.get(Calendar.SECOND) % 3;
-                        accentColor = phase == 0 ? neonColor : phase == 1 ? 0xFFFF4FD8 : 0xFF9B7CFF;
-                    } else if (visualTheme == 3) { // Aurora colors flow
-                        int phase = now.get(Calendar.SECOND) % 3;
-                        bgColor = phase == 0 ? 0xFF071D20 : phase == 1 ? 0xFF092329 : 0xFF0A2925;
-                        accentColor = phase == 0 ? 0xFF42E6B4 : phase == 1 ? 0xFF79F2D0 : 0xFF69D9FF;
-                    } else if (visualTheme == 4) { // Arcade Pop color loop
-                        bgColor = 0xFF1B0925;
-                        int phase = now.get(Calendar.SECOND) % 3;
-                        accentColor = phase == 0 ? 0xFFFF4FD8 : phase == 1 ? 0xFF8BFF70 : 0xFFFFE45E;
-                    } else if (visualTheme == 5) { // Cosmic stars
-                        bgColor = 0xFF050817;
-                        int phase = now.get(Calendar.SECOND) % 4;
-                        accentColor = phase == 0 ? 0xFF8B7CFF : phase == 1 ? 0xFFB8C8FF : phase == 2 ? 0xFF6EE7FF : 0xFFD5A8FF;
-                        pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) + "\\n✦  ·  ⋆  ·  ✧  ·  ★  ·  ✦" : "";
+                    if (visualTheme == 0) {
+                        bgColor = darkWidgets ? 0xFF202833 : 0xFFE8EDF2;
+                        accentColor = darkWidgets ? 0xFF9AAFC1 : 0xFF63798C;
+                    } else if (visualTheme == 1) {
+                        bgColor = darkWidgets ? 0xFF2D241A : 0xFFFFF0D4;
+                        accentColor = darkWidgets ? 0xFFFFC45E : 0xFFBD7A1D;
+                    } else if (visualTheme == 2) {
+                        bgColor = 0xFF0D1328;
+                        accentColor = neonColor;
                     }
                     views.setTextViewText(R.id.widget_subject, previewTomorrow
                             ? "Завтра: " + lesson[2]
@@ -257,13 +252,32 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 }
             }
 
-            String[] bananaLines={"БАНАНЫЧ: ДЕРЖИСЬ, БРО!","БАНАНЫЧ: ЗВОНОК УЖЕ МАШЕТ!","БАНАНЫЧ: ЕЩЁ ЧУТЬ-ЧУТЬ!","БАНАНЫЧ: МОЗГ НА ПЕРЕМЕНУ!","БАНАНЫЧ: ДОМОЙ МЫСЛЕННО 🍌","БАНАНЫЧ: ФИНИШ, ЛЕГЕНДА!","БАНАНЫЧ: СВОБОДА БЛИЖЕ!"};
-            views.setTextViewText(R.id.widget_bananych,bananaLines[Math.floorMod(hour,bananaLines.length)]);
-            views.setTextColor(R.id.widget_bananych,accentColor);
-            views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
+            Intent openApp = new Intent(context, MainActivity.class);
+            openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent openPending = PendingIntent.getActivity(context, 8100 + id, openApp,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            views.setOnClickPendingIntent(R.id.widget_root, openPending);
+            int widgetBackground = darkWidgets ? R.drawable.widget_bg_dark
+                    : visualTheme == 0 ? R.drawable.widget_bg_blue
+                    : visualTheme == 1 ? R.drawable.widget_bg_peach
+                    : visualTheme == 2 ? R.drawable.widget_bg_dark
+                    : visualTheme == 3 ? R.drawable.widget_bg_green
+                    : R.drawable.widget_bg_purple;
+            views.setInt(R.id.widget_root, "setBackgroundResource", widgetBackground);
+            views.setTextViewText(R.id.widget_clock, clockText);
+            views.setTextViewText(R.id.widget_bananych, mascotPhrase);
+            views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
+            views.setViewVisibility(R.id.widget_mascot, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (!wide) {
+                views.setViewVisibility(R.id.widget_next, android.view.View.GONE);
+                views.setViewVisibility(R.id.widget_pattern, android.view.View.GONE);
+                views.setViewVisibility(R.id.widget_day_progress_label, android.view.View.GONE);
+                views.setViewVisibility(R.id.widget_day_progress, android.view.View.GONE);
+            }
             int mainText = darkWidgets ? 0xFFF0ECFA : 0xFF252039;
             int secondaryText = darkWidgets ? 0xFFBEB5D0 : 0xFF4D4262;
             views.setTextColor(R.id.widget_day, accentColor);
+            views.setTextColor(R.id.widget_clock, accentColor);
             views.setTextColor(R.id.widget_subject, mainText);
             views.setTextColor(R.id.widget_time, secondaryText);
             views.setTextColor(R.id.widget_countdown, accentColor);
@@ -272,29 +286,41 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_pattern, accentColor);
             views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
             views.setTextColor(R.id.widget_day_progress_label, secondaryText);
+            views.setTextColor(R.id.widget_battery_label, accentColor);
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setTextViewText(R.id.widget_day_progress_label, "ПРОГРЕСС ДНЯ: " + dayProgress + "%");
-            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "Урок · осталось " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
-            if (!previewTomorrow && day >= 0 && day < 5) {
-                String[][] todayLessons=lessonsForDay(context,day);
-                if(todayLessons.length>0){
-                    int lastEndMinute=toMinutes(todayLessons[todayLessons.length-1][1]);
-                    int freedomSeconds=lastEndMinute*60-(hour*3600+now.get(Calendar.MINUTE)*60+secondOfMinute);
-                    views.setTextViewText(R.id.widget_countdown, freedomSeconds>0 ? "ДО СВОБОДЫ  " + formatFreedom(freedomSeconds) : "СВОБОДА! 🏠");
-                }
-            } else if (previewTomorrow) {
-                views.setTextViewText(R.id.widget_countdown, "СВОБОДА ЗАВТРА 🏠");
-            }
+            views.setProgressBar(R.id.widget_battery, 100, batteryLevel < 0 ? 0 : batteryLevel, false);
+            views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
+            views.setTextViewText(R.id.widget_battery_label, batteryLevel >= 0 ? "АКБ · " + batteryLevel + "%" : "АКБ · —");
+            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
     }
 
 
 
+
+    private static int readBatteryPercent(Context context) {
+        try {
+            BatteryManager manager = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+            if (manager != null) {
+                int value = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (value >= 0 && value <= 100) return value;
+            }
+        } catch (RuntimeException ignored) { }
+        try {
+            Intent battery = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (battery != null) {
+                int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                if (level >= 0 && scale > 0) return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
+            }
+        } catch (RuntimeException ignored) { }
+        return -1;
+    }
 
     private static String[][] lessonsForDay(Context context, int day) {
         String[][] fallback = new String[LESSONS.length][];
@@ -399,49 +425,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         } catch (RuntimeException ignored) {
             return -1;
         }
-    }
-
-    private static void sendBananaFreedomNotification(Context context) {
-        Calendar now=Calendar.getInstance();
-        int day=now.get(Calendar.DAY_OF_WEEK)-Calendar.MONDAY;
-        if(day<0 || day>4) return;
-        String[][] todayLessons=lessonsForDay(context,day);
-        if(todayLessons.length==0) return;
-        int lastEnd=toMinutes(todayLessons[todayLessons.length-1][1])*60;
-        int nowSeconds=now.get(Calendar.HOUR_OF_DAY)*3600+now.get(Calendar.MINUTE)*60+now.get(Calendar.SECOND);
-        int left=lastEnd-nowSeconds;
-        if(left>600 || left < -60) return;
-        String dateKey=now.get(Calendar.YEAR)+"_"+(now.get(Calendar.MONTH)+1)+"_"+now.get(Calendar.DAY_OF_MONTH);
-        int stage=left<=0?0:left<=300?5:10;
-        android.content.SharedPreferences prefs=context.getSharedPreferences("banana_notifications",Context.MODE_PRIVATE);
-        String key=dateKey+"_stage_"+stage;
-        if(prefs.getBoolean(key,false)) return;
-        String title,message;
-        if(stage==10){title="🍌 Бананыч: свобода близко!";message="До свободы меньше 10 минут. ДЕРЖИСЬ, легенда!";}
-        else if(stage==5){title="⚡ БАНАНЫЧ ВКЛЮЧИЛ ФИНИШ!";message="ПЯТЬ МИНУТ. Уже слышу звонок и запах дома!";}
-        else {title="🏠 УРАААА! ПОЛНАЯ СВОБОДА!";message="Уроки позади! Бананыч объявляет: пора домой, брат!";}
-        if(android.os.Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) return;
-        android.app.NotificationManager nm=(android.app.NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if(nm==null) return;
-        if(android.os.Build.VERSION.SDK_INT>=26){
-            android.app.NotificationChannel channel=new android.app.NotificationChannel("banana_freedom","Бананыч · свобода",android.app.NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("Редкие сообщения Бананыча о приближении свободы");
-            nm.createNotificationChannel(channel);
-        }
-        android.app.Notification.Builder builder=android.os.Build.VERSION.SDK_INT>=26
-                ? new android.app.Notification.Builder(context,"banana_freedom")
-                : new android.app.Notification.Builder(context);
-        android.app.Notification notification=builder
-                .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText(message)
-                .setStyle(new android.app.Notification.BigTextStyle().bigText(message)).setAutoCancel(true)
-                .setCategory(android.app.Notification.CATEGORY_EVENT).setPriority(android.app.Notification.PRIORITY_HIGH).build();
-        nm.notify(7310+stage,notification);
-        prefs.edit().putBoolean(key,true).apply();
-    }
-
-    private static String formatFreedom(int seconds) {
-        int safe=Math.max(0,seconds);
-        return String.format(java.util.Locale.getDefault(),"%02d:%02d:%02d",safe/3600,(safe%3600)/60,safe%60);
     }
 
     private static String formatRemaining(int seconds) {
