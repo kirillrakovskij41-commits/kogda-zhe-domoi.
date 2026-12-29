@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
                 LinearLayout row=new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                TextView name=text(subject,16,cardText,true);
+                TextView name=text(subject,15,cardText,true)
                 row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
                 TextView clock=text(time,12,mutedText,true);
                 row.addView(clock);
@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
                 card.addView(roomView);
                 if(current || next){
                     int remaining=current?end-now:start-now;
-                    TextView timer=text(current?"До конца урока: "+remaining+" мин":"До начала: "+remaining+" мин",12,dark?0xFF62D6BD:0xFF167C70,true);
+                    TextView timer=text(current?"До конца: "+remaining+" мин":"До начала: "+remaining+" мин",11,dark?0xFF62D6BD:0xFF167C70,true);
                     timer.setPadding(0,dp(7),0,0);
                     card.addView(timer);
                 }
@@ -916,133 +916,35 @@ public class MainActivity extends Activity {
     }
 
     private void showWeekSchedule(){
-        ScrollView sc = new ScrollView(this);
-        sc.setFillViewport(true);
-        sc.setBackgroundColor(pageColor);
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(18),dp(18),dp(18),dp(24));
-        content.setBackgroundColor(pageColor);
-
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setPadding(dp(18),dp(18),dp(18),dp(18));
-        hero.setBackground(new HeroDrawable());
-        TextView over = text("ТВОЯ НЕДЕЛЯ",10,dark?0xFFE9E0FF:0xFF17131D,true);
-        over.setLetterSpacing(.16f);
-        hero.addView(over);
-        TextView heading = text("Расписание уроков",22,dark?Color.WHITE:Color.BLACK,true);
-        heading.setPadding(0,dp(5),0,dp(3));
-        hero.addView(heading);
-        TextView sub = text("5 учебных дней  •  все кабинеты под рукой",12,dark?0xFFE9E4F4:0xFF17131D,false);
-        hero.addView(sub);
-        content.addView(hero,new LinearLayout.LayoutParams(-1,-2));
-
-        String[] icons = {"☀","⚡","✦","◈","★"};
-        for(int d=0;d<days.length;d++){
-            LinearLayout dayCard = new LinearLayout(this);
-            dayCard.setOrientation(LinearLayout.VERTICAL);
-            dayCard.setPadding(dp(13),dp(13),dp(13),dp(8));
-            dayCard.setBackground(new LessonDrawable(d==0?"Литература":d==1?"Алгебра":d==2?"Биология":d==3?"История":"Физика"));
-            LinearLayout.LayoutParams dayParams = new LinearLayout.LayoutParams(-1,-2);
-            dayParams.topMargin=dp(13);
-            content.addView(dayCard,dayParams);
-
-            LinearLayout dayHeader = new LinearLayout(this);
-            dayHeader.setGravity(Gravity.CENTER_VERTICAL);
-            TextView dayName = text(icons[d]+"  "+days[d],14,dark?0xFFF0E9FF:0xFF49365F,true);
-            dayName.setLetterSpacing(.06f);
-            dayHeader.addView(dayName,new LinearLayout.LayoutParams(0,-2,1));
-            TextView count = text(lessons[d].length+" уроков",11,dark?0xFFBEB2D2:0xFF78678E,true);
-            dayHeader.addView(count);
-            dayCard.addView(dayHeader);
-            View divider = new View(this);
-            divider.setBackgroundColor(dark?0x557F6C9C:0x557A668F);
-            LinearLayout.LayoutParams divParams=new LinearLayout.LayoutParams(-1,dp(1));
-            divParams.topMargin=dp(9);divParams.bottomMargin=dp(7);
-            dayCard.addView(divider,divParams);
-
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(pageColor);
+        LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(16),dp(16),dp(16),dp(20));content.setBackgroundColor(pageColor);
+        LinearLayout hero=new LinearLayout(this);hero.setOrientation(LinearLayout.VERTICAL);hero.setPadding(dp(17),dp(16),dp(17),dp(16));hero.setBackground(new HeroDrawable());
+        TextView over=text("ТВОЯ НЕДЕЛЯ",10,dark?0xFFE9E0FF:0xFF17131D,true);over.setLetterSpacing(.16f);hero.addView(over);
+        TextView heading=text("Расписание уроков",21,dark?Color.WHITE:Color.BLACK,true);heading.setPadding(0,dp(4),0,dp(3));hero.addView(heading);
+        hero.addView(text("Выбери день — покажу только его уроки",12,dark?0xFFE9E4F4:0xFF17131D,false));content.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout tabs=new LinearLayout(this);tabs.setOrientation(LinearLayout.HORIZONTAL);tabs.setGravity(Gravity.CENTER);tabs.setPadding(0,dp(12),0,dp(7));content.addView(tabs,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout lessonPanel=new LinearLayout(this);lessonPanel.setOrientation(LinearLayout.VERTICAL);content.addView(lessonPanel,new LinearLayout.LayoutParams(-1,-2));
+        int today=Calendar.getInstance().get(Calendar.DAY_OF_WEEK)-Calendar.MONDAY;final int[] selectedDay={today>=0&&today<5?today:0};final TextView[] tabViews=new TextView[5];
+        Runnable renderDay=()->{
+            lessonPanel.removeAllViews();
+            for(int d=0;d<5;d++){TextView tab=tabViews[d];if(tab!=null){boolean selected=d==selectedDay[0];tab.setTextColor(selected?0xFFFFFFFF:(dark?0xFFD6C8EC:0xFF665483));tab.setBackground(selected?new HeroDrawable():new LessonDrawable(d==0?"Русский язык":d==1?"Алгебра":d==2?"Биология":d==3?"География":"Английский"));tab.setAlpha(selected?1f:.82f);}}
+            int d=selectedDay[0];LinearLayout dayHeader=new LinearLayout(this);dayHeader.setGravity(Gravity.CENTER_VERTICAL);dayHeader.setPadding(dp(13),dp(12),dp(13),dp(12));dayHeader.setBackground(new LessonDrawable(d==0?"Русский язык":d==1?"Алгебра":d==2?"Биология":d==3?"География":"Английский"));
+            TextView dayName=text(new String[]{"ПН · ПОНЕДЕЛЬНИК","ВТ · ВТОРНИК","СР · СРЕДА","ЧТ · ЧЕТВЕРГ","ПТ · ПЯТНИЦА"}[d],13,cardText,true);dayHeader.addView(dayName,new LinearLayout.LayoutParams(0,-2,1));dayHeader.addView(text(lessons[d].length+" уроков",11,mutedText,true));
+            LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=dp(9);lessonPanel.addView(dayHeader,hp);
             for(int i=0;i<lessons[d].length;i++){
-                String[] parts=lessons[d][i].split("\\|");
-                String time=parts[0].trim();
-                String subject=parts[1].trim();
-                String room=parts.length>2?parts[2].trim():"";
-                LinearLayout lessonRow = new LinearLayout(this);
-                lessonRow.setGravity(Gravity.CENTER_VERTICAL);
-                lessonRow.setPadding(dp(7),dp(9),dp(7),dp(9));
-                if(i%2==0) lessonRow.setBackgroundColor(dark?0x22FFFFFF:0x22FFFFFF);
-
-                TextView number=text(String.format(Locale.getDefault(),"%02d",i+1),10,dark?0xFFB7A5D5:0xFF88759F,true);
-                number.setGravity(Gravity.CENTER);
-                lessonRow.addView(number,new LinearLayout.LayoutParams(dp(25),-2));
-
-                LinearLayout details=new LinearLayout(this);
-                details.setOrientation(LinearLayout.VERTICAL);
-                details.setPadding(dp(8),0,dp(5),0);
-                TextView subjectView=text(subject,14,cardText,true);
-                details.addView(subjectView);
-                TextView roomView=text("⌖ "+room,10,mutedText,false);
-                roomView.setPadding(0,dp(3),0,0);
-                details.addView(roomView);
-                lessonRow.addView(details,new LinearLayout.LayoutParams(0,-2,1));
-
-                TextView clock=text(time,10,mutedText,true);
-                clock.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);
-                lessonRow.addView(clock);
-                dayCard.addView(lessonRow);
-                final int dragDay=d, dragIndex=i;
-                lessonRow.setOnLongClickListener(v->{
-                    ClipData data=ClipData.newPlainText("lesson",dragDay+":"+dragIndex);
-                    v.startDrag(data,new View.DragShadowBuilder(v),null,0);
-                    Toast.makeText(this,"Перетащи урок на другой урок, чтобы поменять их местами",Toast.LENGTH_SHORT).show();
-                    return true;
-                });
-                lessonRow.setOnDragListener((target,event)->{
-                    if(event.getAction()==DragEvent.ACTION_DRAG_STARTED)return event.getClipDescription().hasMimeType("text/plain");
-                    if(event.getAction()==DragEvent.ACTION_DRAG_ENTERED){target.setAlpha(.55f);return true;}
-                    if(event.getAction()==DragEvent.ACTION_DRAG_EXITED){target.setAlpha(1f);return true;}
-                    if(event.getAction()==DragEvent.ACTION_DROP){
-                        target.setAlpha(1f);
-                        try{
-                            String[] from=event.getClipData().getItemAt(0).getText().toString().split(":");
-                            int fromDay=Integer.parseInt(from[0]),fromIndex=Integer.parseInt(from[1]);
-                            String temp=lessons[fromDay][fromIndex];
-                            lessons[fromDay][fromIndex]=lessons[dragDay][dragIndex];
-                            lessons[dragDay][dragIndex]=temp;
-                            ScheduleStore.save(this,lessons);
-                            WidgetBaseProvider.refreshAll(this);
-                            Toast.makeText(this,"Порядок уроков сохранён!",Toast.LENGTH_SHORT).show();
-                            recreate();
-                            return true;
-                        }catch(Exception ignored){return false;}
-                    }
-                    if(event.getAction()==DragEvent.ACTION_DRAG_ENDED)target.setAlpha(1f);
-                    return true;
-                });
-                if(i<lessons[d].length-1){
-                    View line=new View(this);
-                    line.setBackgroundColor(dark?0x337F6C9C:0x337A668F);
-                    dayCard.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
-                }
+                String[] parts=lessons[d][i].split("\\|",-1);String time=parts.length>0?parts[0].trim():"";String subject=parts.length>1?parts[1].trim():"Урок";String room=parts.length>2?parts[2].trim():"";
+                LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.VERTICAL);row.setPadding(dp(13),dp(11),dp(13),dp(10));row.setBackground(new LessonDrawable(subject));
+                TextView meta=text("УРОК "+(i+1)+"   ·   "+time,10,mutedText,true);meta.setLetterSpacing(.04f);row.addView(meta);
+                TextView subjectView=text(subject,16,cardText,true);subjectView.setPadding(0,dp(3),0,dp(1));row.addView(subjectView);row.addView(text("⌖  "+room,11,mutedText,false));
+                LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.bottomMargin=dp(8);lessonPanel.addView(row,rp);
+                final int dragDay=d,dragIndex=i;row.setOnLongClickListener(v->{ClipData data=ClipData.newPlainText("lesson",dragDay+":"+dragIndex);v.startDrag(data,new View.DragShadowBuilder(v),null,0);Toast.makeText(this,"Зажми карточку и перетащи, чтобы поменять порядок",Toast.LENGTH_SHORT).show();return true;});
+                row.setOnDragListener((target,event)->{if(event.getAction()==DragEvent.ACTION_DRAG_STARTED)return event.getClipDescription().hasMimeType("text/plain");if(event.getAction()==DragEvent.ACTION_DRAG_ENTERED){target.setAlpha(.6f);return true;}if(event.getAction()==DragEvent.ACTION_DRAG_EXITED){target.setAlpha(1f);return true;}if(event.getAction()==DragEvent.ACTION_DROP){target.setAlpha(1f);try{String[] from=event.getClipData().getItemAt(0).getText().toString().split(":");int fromDay=Integer.parseInt(from[0]),fromIndex=Integer.parseInt(from[1]);String temp=lessons[fromDay][fromIndex];lessons[fromDay][fromIndex]=lessons[dragDay][dragIndex];lessons[dragDay][dragIndex]=temp;ScheduleStore.save(this,lessons);WidgetBaseProvider.refreshAll(this);Toast.makeText(this,"Порядок сохранён!",Toast.LENGTH_SHORT).show();renderDay.run();return true;}catch(Exception ignored){return false;}}if(event.getAction()==DragEvent.ACTION_DRAG_ENDED)target.setAlpha(1f);return true;});
             }
-        }
-
-        TextView note=text("✦  Пять дней ближе к свободе. Ты справишься!  ✦",11,mutedText,true);
-        note.setGravity(Gravity.CENTER);
-        note.setPadding(0,dp(17),0,dp(6));
-        content.addView(note);
-        sc.addView(content);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setView(sc)
-            .setPositiveButton("Готово",null)
-            .create();
-        dialog.show();
-        if(dialog.getWindow()!=null){
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-            dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*0.88f));
-        }
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFD8C8F4:0xFF665080);
+            TextView note=text("🍌 Бананыч напоминает: ещё немного — и свобода!",11,mutedText,true);note.setGravity(Gravity.CENTER);note.setPadding(0,dp(11),0,dp(5));lessonPanel.addView(note);
+        };
+        String[] labels={"ПН","ВТ","СР","ЧТ","ПТ"};for(int d=0;d<5;d++){final int day=d;TextView tab=text(labels[d],13,dark?0xFFD6C8EC:0xFF665483,true);tab.setGravity(Gravity.CENTER);tab.setPadding(dp(5),dp(11),dp(5),dp(11));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);tp.setMargins(dp(2),0,dp(2),0);tabs.addView(tab,tp);tabViews[d]=tab;tab.setOnClickListener(v->{selectedDay[0]=day;renderDay.run();});}
+        renderDay.run();sc.addView(content);AlertDialog dialog=new AlertDialog.Builder(this).setView(sc).setPositiveButton("Готово",null).create();dialog.show();
+        if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*.88f));}dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFD8C8F4:0xFF665080);
     }
 
     private long dayStamp(Calendar source){
@@ -1191,6 +1093,18 @@ public class MainActivity extends Activity {
     private class LessonDrawable extends Drawable{
         private final String subject;private final Paint p=new Paint(3);
         LessonDrawable(String s){subject=s;}
+        private void drawSubjectTexture(Canvas c,Rect b,String s,int ink){
+            p.setColor(ink);p.setAlpha(visualTheme==2?38:visualTheme==4?42:visualTheme==1?36:30);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.15f));float sx=dp(72),sy=dp(54);
+            if(s.contains("Рус")){for(float y=b.top+dp(12);y<b.bottom;y+=sy)for(float x=b.left+dp(18);x<b.right;x+=sx){Path q=new Path();q.moveTo(x,y-dp(10));q.lineTo(x+dp(9),y);q.lineTo(x,y+dp(10));q.lineTo(x-dp(9),y);q.close();c.drawPath(q,p);c.drawCircle(x,y,dp(3),p);c.drawLine(x-dp(15),y-dp(15),x-dp(8),y-dp(8),p);c.drawLine(x+dp(15),y+dp(15),x+dp(8),y+dp(8),p);}}
+            else if(s.contains("Англ")){for(float y=b.top+dp(10);y<b.bottom;y+=sy)for(float x=b.left+dp(10);x<b.right;x+=sx){RectF f=new RectF(x,y,x+dp(34),y+dp(24));c.drawRect(f,p);c.drawLine(f.left,f.top,f.right,f.bottom,p);c.drawLine(f.right,f.top,f.left,f.bottom,p);c.drawLine(f.centerX(),f.top,f.centerX(),f.bottom,p);c.drawLine(f.left,f.centerY(),f.right,f.centerY(),p);}}
+            else if(s.contains("Биол")){for(float y=b.top+dp(14);y<b.bottom;y+=sy)for(float x=b.left+dp(14);x<b.right;x+=sx){c.drawCircle(x,y,dp(15),p);c.drawCircle(x+dp(3),y-dp(2),dp(5),p);c.drawCircle(x-dp(7),y+dp(6),dp(2),p);c.drawLine(x-dp(12),y-dp(5),x+dp(11),y+dp(8),p);}}
+            else if(s.contains("Геог")){for(float y=b.top+dp(18);y<b.bottom;y+=sy)for(float x=b.left+dp(18);x<b.right;x+=sx){c.drawCircle(x,y,dp(17),p);c.drawOval(x-dp(8),y-dp(17),x+dp(8),y+dp(17),p);c.drawLine(x-dp(16),y,x+dp(16),y,p);c.drawLine(x-dp(12),y-dp(10),x+dp(12),y-dp(10),p);c.drawLine(x-dp(12),y+dp(10),x+dp(12),y+dp(10),p);}}
+            else if(s.contains("Литера")){for(float y=b.top+dp(15);y<b.bottom;y+=sy)for(float x=b.left+dp(14);x<b.right;x+=sx){c.drawLine(x,y,x+dp(14),y-dp(8),p);c.drawLine(x+dp(14),y-dp(8),x+dp(28),y,p);c.drawLine(x,y,x+dp(14),y+dp(8),p);c.drawLine(x+dp(14),y+dp(8),x+dp(28),y,p);c.drawLine(x+dp(14),y-dp(8),x+dp(14),y+dp(8),p);}}
+            else if(s.contains("Музы")){for(float y=b.top+dp(12);y<b.bottom;y+=sy)for(float x=b.left+dp(10);x<b.right;x+=sx){for(int k=0;k<5;k++)c.drawLine(x,y+dp(k*4),x+dp(48),y+dp(k*4),p);p.setStyle(Paint.Style.FILL);c.drawCircle(x+dp(12),y+dp(12),dp(3),p);c.drawLine(x+dp(15),y+dp(12),x+dp(15),y-dp(5),p);p.setStyle(Paint.Style.STROKE);}}
+            else if(s.contains("Физ")){for(float y=b.top+dp(18);y<b.bottom;y+=sy)for(float x=b.left+dp(20);x<b.right;x+=sx){c.drawOval(x-dp(17),y-dp(7),x+dp(17),y+dp(7),p);c.drawOval(x-dp(7),y-dp(17),x+dp(7),y+dp(17),p);c.drawCircle(x,y,dp(3),p);}}
+            else if(s.contains("Алг")||s.contains("Геом")||s.contains("Вероят")){p.setTextSize(dp(12));String[] f={"x²+y²","π · ∠","a²+b²","P(A)=m/n"};int j=0;for(float y=b.top+dp(18);y<b.bottom;y+=sy)for(float x=b.left+dp(8);x<b.right;x+=sx)c.drawText(f[(j++)%f.length],x,y,p);}
+            else{for(float y=b.top+dp(15);y<b.bottom;y+=sy)for(float x=b.left+dp(15);x<b.right;x+=sx){c.drawCircle(x,y,dp(13),p);c.drawCircle(x,y,dp(4),p);}}p.setStyle(Paint.Style.STROKE);p.setAlpha(255);
+        }
         @Override public void draw(Canvas c){
             Rect b=getBounds();RectF r=new RectF(b);
             int base,line;
@@ -1203,6 +1117,7 @@ public class MainActivity extends Activity {
             }
             p.setColor(base);c.drawRoundRect(r,dp(19),dp(19),p);
             c.save();Path clip=new Path();clip.addRoundRect(r,dp(19),dp(19),Path.Direction.CW);c.clipPath(clip);
+            drawSubjectTexture(c,b,subject,line);
             p.setColor(line);p.setAlpha(visualTheme==2?235:visualTheme==3?210:visualTheme==4?225:visualTheme==1?190:145);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(visualTheme==2?2.8f:visualTheme==4?2.5f:visualTheme==1?2.1f:visualTheme==3?2f:1.6f));
             float x=b.right-dp(42),y=b.centerY();
             if(subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")){

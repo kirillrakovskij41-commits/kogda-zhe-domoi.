@@ -2,7 +2,8 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
  android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
  android:background="@drawable/widget_bg_default">
- <TextView android:id="@+id/widget_bananych" android:layout_width="48dp" android:layout_height="58dp" android:layout_gravity="top|end" android:gravity="center" android:text="🔥\nБананыч" android:textColor="#FFFF8A3D" android:textStyle="bold" android:textSize="8sp" android:maxLines="3" android:background="#55301828" android:padding="2dp"/>
+ <TextView android:id="@+id/widget_bananych" android:layout_width="68dp" android:layout_height="42dp" android:layout_gravity="top|end" android:gravity="center" android:text="БАНАНЫЧ: ДЕРЖИСЬ!" android:textColor="#FFFFD9B5" android:textStyle="bold" android:textSize="7sp" android:maxLines="3" android:background="#AA51200F" android:padding="3dp"/>
+ <ImageView android:id="@+id/widget_mascot" android:layout_width="58dp" android:layout_height="70dp" android:layout_gravity="bottom|end" android:src="@drawable/mascot_bananych" android:contentDescription="Бананыч" android:scaleType="fitCenter" android:layout_marginEnd="2dp" android:layout_marginBottom="1dp"/>
  <LinearLayout android:id="@+id/widget_content" android:layout_width="match_parent" android:layout_height="match_parent"
   android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp" android:paddingEnd="56dp">
   <TextView android:id="@+id/widget_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПОНЕДЕЛЬНИК" android:textColor="#755D91" android:textStyle="bold" android:textSize="9sp" android:letterSpacing="0.12"/>
