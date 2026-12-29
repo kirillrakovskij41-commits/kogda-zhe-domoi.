@@ -1194,7 +1194,7 @@ public class MainActivity extends Activity {
                  p.setAlpha(70);c.drawOval(b.right-dp(111),b.top+dp(23),b.right+dp(16),b.top+dp(61),p);
                  p.setAlpha(145);for(int k=0;k<14;k++){float x=b.left+dp(14+(k*37)%Math.max(40,(int)(b.width()/dp(1)-28)));float y=b.top+dp(12+(k*29)%Math.max(30,(int)(b.height()/dp(1)-24)));c.drawCircle(x,y,dp(k%4==0?2.4f:1.3f),p);if(k%4==0){c.drawLine(x-dp(5),y,x+dp(5),y,p);c.drawLine(x,y-dp(5),x,y+dp(5),p);}}
              }
-            p.setStyle(Paint.Style.FILL);
+            p.setStyle(Paint.Style.FILL);p.setAlpha(255);
         }
         @Override public void setAlpha(int a){} @Override public void setColorFilter(android.graphics.ColorFilter f){} @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
     }
