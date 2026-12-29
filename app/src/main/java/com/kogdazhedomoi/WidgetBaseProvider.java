@@ -90,7 +90,15 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (intent != null && ACTION_TICK.equals(intent.getAction())) refreshAll(context);
+        if (intent != null) {
+            String action = intent.getAction();
+            if (ACTION_TICK.equals(action)) {
+                refreshAll(context);
+                schedule(context);
+            } else if (Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+                ensureUpdates(context);
+            }
+        }
     }
 
     @Override public void onDeleted(Context context, int[] ids) {
@@ -189,8 +197,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     dayProgress = Math.max(0, Math.min(100,
                             (minute - firstStart) * 100 / Math.max(1, lastEnd - firstStart)));
-                    int target = active ? end : start;
-                    int left = Math.max(0, target - minute);
+                    int targetSeconds = (active ? end : start) * 60;
+                    int leftSeconds = Math.max(0, targetSeconds - nowSeconds);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
                     bgColor = colors[0]; accentColor = colors[1];
                     if (visualTheme == 0) {
@@ -212,9 +220,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                             : lesson[0] + "–" + lesson[1]);
                     views.setTextViewText(R.id.widget_countdown, previewTomorrow
                             ? "План на следующий день"
-                            : onBreak ? "До конца перемены " + left + " мин"
-                            : active ? "До конца урока " + left + " мин"
-                            : "До начала " + left + " мин");
+                            : onBreak ? "До конца перемены " + formatRemaining(leftSeconds)
+                            : active ? "До конца урока " + formatRemaining(leftSeconds)
+                            : "До начала " + formatRemaining(leftSeconds));
                     views.setTextViewText(R.id.widget_room, onBreak ? "Следующий кабинет: " + lesson[3] : "Кабинет: " + lesson[3]);
 
                     int next = active ? selected + 1 : selected;
@@ -255,7 +263,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_battery_label, dayProgress + "%");
             views.setTextColor(R.id.widget_battery_label, accentColor);
-            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + remainingMinutes + " мин" : "Урок: " + lessonProgress + "%");
+            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(secondsLeft) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
     }
@@ -368,11 +376,24 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         }
     }
 
+    private static String formatRemaining(int seconds) {
+        int safe = Math.max(0, seconds);
+        return String.format(java.util.Locale.getDefault(), "%02d:%02d", safe / 60, safe % 60);
+    }
+
     private static void schedule(Context context) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
         Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (am != null) am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + 15000, 15000, pi);
+        long triggerAt = System.currentTimeMillis() + 1000L;
+        if (android.os.Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+        } else if (android.os.Build.VERSION.SDK_INT >= 23) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+        } else {
+            am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+        }
     }
 
     private static void cancel(Context context) {
