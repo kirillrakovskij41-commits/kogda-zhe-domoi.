@@ -1,6 +1,8 @@
 package com.kogdazhedomoi;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.provider.Settings;
 import android.content.Context;
 import android.content.ClipData;
 import android.content.Intent;
@@ -64,6 +66,7 @@ public class MainActivity extends Activity {
         darkWidgets=getSharedPreferences("widget_settings",MODE_PRIVATE).getBoolean("dark_widgets",false);
         lessons=ScheduleStore.load(this,lessons);
         WidgetBaseProvider.ensureUpdates(this);
+        requestExactAlarmAccessIfNeeded();
         pageColor=dark?0xFF171522:0xFFF5F2FC;
         cardText=dark?0xFFF1ECFA:0xFF29233A;
         mutedText=dark?0xFFC2B7D5:0xFF645675;
@@ -812,6 +815,31 @@ public class MainActivity extends Activity {
 
         new AlertDialog.Builder(this).setTitle("Настройки").setView(box)
             .setPositiveButton("Готово",null).show();
+    }
+
+    private void requestExactAlarmAccessIfNeeded(){
+        if(Build.VERSION.SDK_INT<31) return;
+        AlarmManager alarmManager=(AlarmManager)getSystemService(ALARM_SERVICE);
+        if(alarmManager==null || alarmManager.canScheduleExactAlarms()) return;
+        if(getPreferences(0).getBoolean("exact_alarm_prompted",false)) return;
+        new AlertDialog.Builder(this)
+            .setTitle("Точный таймер уроков")
+            .setMessage("Чтобы виджеты точнее обновляли обратный отсчёт до конца урока и начала следующего даже при выключенном экране, разреши приложению планировать точные будильники. Доступ к часам телефона не нужен — приложение сверяется с системным временем.")
+            .setPositiveButton("Разрешить",(dialog,which)->{
+                getPreferences(0).edit().putBoolean("exact_alarm_prompted",true).apply();
+                try{
+                    Intent settingsIntent=new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:"+getPackageName()));
+                    startActivity(settingsIntent);
+                }catch(Exception ignored){}
+            })
+            .setNegativeButton("Пока нет",(dialog,which)->getPreferences(0).edit().putBoolean("exact_alarm_prompted",true).apply())
+            .show();
+    }
+
+    @Override protected void onResume(){
+        super.onResume();
+        WidgetBaseProvider.ensureUpdates(this);
     }
 
     @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){
