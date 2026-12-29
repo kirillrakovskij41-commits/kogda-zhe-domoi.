@@ -270,7 +270,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             if (day < 0 || day > 4) {
                 freedomText = "СВОБОДА! 🎉";
             } else if (previewTomorrow) {
-                freedomText = "До свободы — завтра";
+                freedomText = "До свободы · расписание";
             } else {
                 String[][] freedomLessons = lessonsForDay(context, day);
                 if (freedomLessons.length == 0) {
@@ -292,10 +292,12 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 views.setViewVisibility(R.id.widget_day_progress_label, android.view.View.GONE);
                 views.setViewVisibility(R.id.widget_day_progress, android.view.View.GONE);
             }
-            int mainText = darkWidgets ? 0xFFF0ECFA : 0xFF252039;
-            int secondaryText = darkWidgets ? 0xFFBEB5D0 : 0xFF4D4262;
+            boolean darkSurface = darkWidgets || visualTheme == 5 || visualTheme == 2;
+            int mainText = darkSurface ? 0xFFF0ECFA : 0xFF252039;
+            int secondaryText = darkSurface ? 0xFFBEB5D0 : 0xFF4D4262;
             views.setTextColor(R.id.widget_day, accentColor);
             views.setTextColor(R.id.widget_clock, accentColor);
+            views.setTextColor(R.id.widget_freedom_label, accentColor);
             views.setTextColor(R.id.widget_subject, mainText);
             views.setTextColor(R.id.widget_time, secondaryText);
             views.setTextColor(R.id.widget_countdown, accentColor);
