@@ -84,79 +84,22 @@ public class MainActivity extends Activity {
         page.setPadding(dp(20), dp(22), dp(20), dp(28));
         page.setBackgroundColor(pageColor);
 
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setPadding(dp(22),dp(22),dp(22),dp(22));
-        hero.setBackground(new HeroDrawable());
-        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF17131D,true);
-        eyebrow.setLetterSpacing(.13f);
-        hero.addView(eyebrow);
-        TextView title = text("Когда же домой?",29,dark?Color.WHITE:Color.BLACK,true);
-        title.setPadding(0,dp(7),0,dp(4));
-        hero.addView(title);
-        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF17131D,false);
-        hero.addView(subtitle);
-        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
-        TextView settingsButton=text("⚙  Настройки",14,dark?0xFFE7DDF8:0xFF665483,true);
-        settingsButton.setGravity(Gravity.CENTER);
-        settingsButton.setPadding(dp(14),dp(13),dp(14),dp(13));
-        settingsButton.setBackground(new LessonDrawable("Алгебра"));
-        LinearLayout.LayoutParams settingsParams=new LinearLayout.LayoutParams(-1,-2);
-        settingsParams.topMargin=dp(12);
-        page.addView(settingsButton,settingsParams);
-        settingsButton.setOnClickListener(v->showSettings());
-
-        TextView accessPrank=text("🔑  Получение Прав Доступа",14,0xFFFFE7E7,true);
-        accessPrank.setGravity(Gravity.CENTER);
-        accessPrank.setPadding(dp(14),dp(13),dp(14),dp(13));
-        accessPrank.setBackground(new LessonDrawable("История"));
-        LinearLayout.LayoutParams prankParams=new LinearLayout.LayoutParams(-1,-2);
-        prankParams.topMargin=dp(9);
-        page.addView(accessPrank,prankParams);
-        accessPrank.setOnClickListener(v->showFakeAccess());
-
-        LinearLayout profile = new LinearLayout(this);
-        profile.setOrientation(LinearLayout.VERTICAL);
-        profile.setPadding(dp(16),dp(13),dp(16),dp(13));
-        profile.setBackground(new LessonDrawable("Литература"));
-        TextView greeting=text(nickname.isEmpty()?"Добавить имя или прозвище":"Привет, "+nickname+"! Изменить имя",15,cardText,true);
-        profile.addView(greeting);
-        greeting.setOnClickListener(v->editNickname());
-        TextView homework=text((nickname.isEmpty()?"А ты сделал домашку?":nickname+", а ты сделал домашку?"),16,cardText,true);
-        homework.setPadding(0,dp(9),0,0);
-        profile.addView(homework);
-        homework.setOnClickListener(v->new AlertDialog.Builder(this)
-            .setTitle(nickname.isEmpty()?"А ты сделал домашку?":nickname+", а ты сделал домашку?")
-            .setMessage("Проверим? Все задания уже выполнены?")
-            .setPositiveButton("Да, всё готово! 🎉",(d,w)->{})
-            .setNegativeButton("Пока нет, напомни мне",(d,w)->{})
-            .show());
-        LinearLayout.LayoutParams profileParams=new LinearLayout.LayoutParams(-1,-2);
-        profileParams.topMargin=dp(12);
-        page.addView(profile,profileParams);
-
-        TextView weekButton=text("Расписание недели  ›",15,dark?Color.WHITE:Color.BLACK,true);
-        weekButton.setSingleLine(true);
-        weekButton.setGravity(Gravity.CENTER);
-        weekButton.setPadding(dp(12),dp(14),dp(12),dp(14));
-        weekButton.setBackground(new HeroDrawable());
-        LinearLayout.LayoutParams weekParams=new LinearLayout.LayoutParams(-1,-2);
-        weekParams.topMargin=dp(9);
-        page.addView(weekButton,weekParams);
-        weekButton.setOnClickListener(v->showWeekSchedule());
-
-        addHomeButton(page,"⌕  Поиск уроков",()->searchLessons());
-        addHomeButton(page,"✎  Моё расписание",()->showCustomScheduleOptions());
-        addHomeButton(page,"📚  Шпаргалки по предметам",()->showCheatSheetClasses());
-        addBananaClicker(page);
-
-
-
-
         Calendar cal=Calendar.getInstance();
         TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("ru")).format(cal.getTime()),16,dateText,true);
         date.setPadding(dp(3),dp(22),0,dp(12));
-        page.addView(date);
+        LinearLayout scheduleTop=new LinearLayout(this);
+        scheduleTop.setOrientation(LinearLayout.HORIZONTAL);
+        scheduleTop.setGravity(Gravity.CENTER_VERTICAL);
+        date.setPadding(dp(3),dp(18),0,dp(10));
+        scheduleTop.addView(date,new LinearLayout.LayoutParams(0,-2,1));
+        TextView settingsGear=text("⚙",23,dark?0xFFBDA9E8:0xFF665483,true);
+        settingsGear.setGravity(Gravity.CENTER);
+        settingsGear.setBackground(new LessonDrawable("Алгебра"));
+        LinearLayout.LayoutParams gearParams=new LinearLayout.LayoutParams(-2,-2);
+        gearParams.leftMargin=dp(10);
+        scheduleTop.addView(settingsGear,gearParams);
+        settingsGear.setOnClickListener(v->showSettings());
+        page.addView(scheduleTop,new LinearLayout.LayoutParams(-1,-2));
 
         int index=cal.get(Calendar.DAY_OF_WEEK)-Calendar.MONDAY;
         if(index>=0 && index<5){
@@ -217,6 +160,66 @@ public class MainActivity extends Activity {
             free.addView(relax);
             page.addView(free);
         }
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(22),dp(22),dp(22),dp(22));
+        hero.setBackground(new HeroDrawable());
+        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF17131D,true);
+        eyebrow.setLetterSpacing(.13f);
+        hero.addView(eyebrow);
+        TextView title = text("Когда же домой?",29,dark?Color.WHITE:Color.BLACK,true);
+        title.setPadding(0,dp(7),0,dp(4));
+        hero.addView(title);
+        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF17131D,false);
+        hero.addView(subtitle);
+        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        TextView accessPrank=text("🔑  Получение Прав Доступа",14,0xFFFFE7E7,true);
+        accessPrank.setGravity(Gravity.CENTER);
+        accessPrank.setPadding(dp(14),dp(13),dp(14),dp(13));
+        accessPrank.setBackground(new LessonDrawable("История"));
+        LinearLayout.LayoutParams prankParams=new LinearLayout.LayoutParams(-1,-2);
+        prankParams.topMargin=dp(9);
+        page.addView(accessPrank,prankParams);
+        accessPrank.setOnClickListener(v->showFakeAccess());
+
+        LinearLayout profile = new LinearLayout(this);
+        profile.setOrientation(LinearLayout.VERTICAL);
+        profile.setPadding(dp(16),dp(13),dp(16),dp(13));
+        profile.setBackground(new LessonDrawable("Литература"));
+        TextView greeting=text(nickname.isEmpty()?"Добавить имя или прозвище":"Привет, "+nickname+"! Изменить имя",15,cardText,true);
+        profile.addView(greeting);
+        greeting.setOnClickListener(v->editNickname());
+        TextView homework=text((nickname.isEmpty()?"А ты сделал домашку?":nickname+", а ты сделал домашку?"),16,cardText,true);
+        homework.setPadding(0,dp(9),0,0);
+        profile.addView(homework);
+        homework.setOnClickListener(v->new AlertDialog.Builder(this)
+            .setTitle(nickname.isEmpty()?"А ты сделал домашку?":nickname+", а ты сделал домашку?")
+            .setMessage("Проверим? Все задания уже выполнены?")
+            .setPositiveButton("Да, всё готово! 🎉",(d,w)->{})
+            .setNegativeButton("Пока нет, напомни мне",(d,w)->{})
+            .show());
+        LinearLayout.LayoutParams profileParams=new LinearLayout.LayoutParams(-1,-2);
+        profileParams.topMargin=dp(12);
+        page.addView(profile,profileParams);
+
+        TextView weekButton=text("Расписание недели  ›",15,dark?Color.WHITE:Color.BLACK,true);
+        weekButton.setSingleLine(true);
+        weekButton.setGravity(Gravity.CENTER);
+        weekButton.setPadding(dp(12),dp(14),dp(12),dp(14));
+        weekButton.setBackground(new HeroDrawable());
+        LinearLayout.LayoutParams weekParams=new LinearLayout.LayoutParams(-1,-2);
+        weekParams.topMargin=dp(9);
+        page.addView(weekButton,weekParams);
+        weekButton.setOnClickListener(v->showWeekSchedule());
+
+        addHomeButton(page,"⌕  Поиск уроков",()->searchLessons());
+        addHomeButton(page,"✎  Моё расписание",()->showCustomScheduleOptions());
+        addHomeButton(page,"📚  Шпаргалки по предметам",()->showCheatSheetClasses());
+        addBananaClicker(page);
+
+
+
+
         TextView footer=text("Сделано с любовью к последнему звонку ♡",11,dark?0xFF827696:0xFF9A8EAC,false);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0,dp(12),0,0);
@@ -711,9 +714,10 @@ public class MainActivity extends Activity {
         box.addView(intensityLabel);
         String[] intensityNames={"Слабая","Средняя","Яркая"};
         android.widget.Spinner intensityPicker=new android.widget.Spinner(this);
-        android.widget.ArrayAdapter<String> intensityAdapter=new android.widget.ArrayAdapter<>(this,android.R.layout.simple_spinner_item,intensityNames);
+        android.widget.ArrayAdapter<String> intensityAdapter=themedSpinnerAdapter(intensityNames);
         intensityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         intensityPicker.setAdapter(intensityAdapter);
+        intensityPicker.setBackgroundTintList(android.content.res.ColorStateList.valueOf(themeAccent));
         intensityPicker.setSelection(Math.max(0,Math.min(2,patternPrefs.getInt("pattern_intensity",1))));
         box.addView(intensityPicker);
         intensityPicker.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
@@ -736,9 +740,10 @@ public class MainActivity extends Activity {
         box.addView(styleLabel);
         String[] themeNames={"Минимализм","Школьный хаос","Неон"};
         android.widget.Spinner themePicker=new android.widget.Spinner(this);
-        android.widget.ArrayAdapter<String> themeAdapter=new android.widget.ArrayAdapter<>(this,android.R.layout.simple_spinner_item,themeNames);
+        android.widget.ArrayAdapter<String> themeAdapter=themedSpinnerAdapter(themeNames);
         themeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         themePicker.setAdapter(themeAdapter);
+        themePicker.setBackgroundTintList(android.content.res.ColorStateList.valueOf(themeAccent));
         themePicker.setSelection(Math.max(0,Math.min(2,visualTheme)));
         box.addView(themePicker);
         themePicker.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
@@ -813,8 +818,13 @@ public class MainActivity extends Activity {
         box.addView(nameButton);
         nameButton.setOnClickListener(v->{editNickname();});
 
-        new AlertDialog.Builder(this).setTitle("Настройки").setView(box)
+        AlertDialog settingsDialog=new AlertDialog.Builder(this).setTitle("Настройки").setView(box)
             .setPositiveButton("Готово",null).show();
+        if(settingsDialog.getWindow()!=null) settingsDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(pageColor));
+        int dialogTitleId=getResources().getIdentifier("alertTitle","id","android");
+        TextView dialogTitle=settingsDialog.findViewById(dialogTitleId);
+        if(dialogTitle!=null) dialogTitle.setTextColor(cardText);
+        settingsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(themeAccent);
     }
 
     private void requestExactAlarmAccessIfNeeded(){
@@ -1021,6 +1031,22 @@ public class MainActivity extends Activity {
         TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);
         if(bold)t.setTypeface(null,android.graphics.Typeface.BOLD);
         return t;
+    }
+    private android.widget.ArrayAdapter<String> themedSpinnerAdapter(String[] values){
+        return new android.widget.ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,values){
+            private TextView styledView(String value){
+                TextView row=new TextView(MainActivity.this);
+                row.setText(value);row.setTextColor(cardText);row.setTextSize(14);
+                row.setBackgroundColor(pageColor);row.setPadding(dp(12),dp(10),dp(12),dp(10));
+                return row;
+            }
+            @Override public View getView(int position,View convertView,android.view.ViewGroup parent){
+                return styledView(getItem(position));
+            }
+            @Override public View getDropDownView(int position,View convertView,android.view.ViewGroup parent){
+                return styledView(getItem(position));
+            }
+        };
     }
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     private int minutes(String s){String[] p=s.split(":");return Integer.parseInt(p[0])*60+Integer.parseInt(p[1]);}
