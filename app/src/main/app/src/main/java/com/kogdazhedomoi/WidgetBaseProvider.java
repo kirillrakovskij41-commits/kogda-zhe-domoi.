@@ -202,15 +202,21 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int leftSeconds = Math.max(0, targetSeconds - nowSeconds);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
                     bgColor = colors[0]; accentColor = colors[1];
-                    if (visualTheme == 0) {
-                        bgColor = darkWidgets ? 0xFF202833 : 0xFFE8EDF2;
-                        accentColor = darkWidgets ? 0xFF9AAFC1 : 0xFF63798C;
-                    } else if (visualTheme == 1) {
-                        bgColor = darkWidgets ? 0xFF2D241A : 0xFFFFF0D4;
-                        accentColor = darkWidgets ? 0xFFFFC45E : 0xFFBD7A1D;
-                    } else if (visualTheme == 2) {
-                        bgColor = 0xFF0D1328;
+                    if (visualTheme == 0) { // Ice Glass
+                        bgColor = darkWidgets ? 0xFF17232D : 0xFFEAF3F8;
+                        accentColor = darkWidgets ? 0xFF9DBDCE : 0xFF42677E;
+                    } else if (visualTheme == 1) { // Film 90s
+                        bgColor = 0xFF211711;
+                        accentColor = 0xFFFF9E52;
+                    } else if (visualTheme == 2) { // Cyberpunk
+                        bgColor = 0xFF080B1B;
                         accentColor = neonColor;
+                    } else if (visualTheme == 3) { // Aurora
+                        bgColor = 0xFF071D20;
+                        accentColor = 0xFF42E6B4;
+                    } else if (visualTheme == 4) { // Arcade Pop
+                        bgColor = 0xFF1B0925;
+                        accentColor = 0xFFFF4FD8;
                     }
                     views.setTextViewText(R.id.widget_subject, previewTomorrow
                             ? "Завтра: " + lesson[2]
