@@ -67,12 +67,23 @@ public class MainActivity extends Activity {
         lessons=ScheduleStore.load(this,lessons);
         WidgetBaseProvider.ensureUpdates(this);
         requestExactAlarmAccessIfNeeded();
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},7301);
+        }
         pageColor=dark?0xFF171522:0xFFF5F2FC;
         cardText=dark?0xFFF1ECFA:0xFF29233A;
         mutedText=dark?0xFFC2B7D5:0xFF645675;
         dateText=dark?0xFFE4D9F7:0xFF55476C;
         if(visualTheme==1){pageColor=0xFF171A1F;cardText=0xFFFFF7E8;mutedText=0xFFE0B96D;dateText=0xFFFFC45E;}
         if(visualTheme==2){pageColor=0xFF090D20;cardText=0xFFF2F7FF;mutedText=neonColor;dateText=neonColor;}
+        // Живая атмосфера школьного дня: утро холодное, середина дня спокойная, финиш — яркий.
+        Calendar atmosphereClock=Calendar.getInstance();
+        int atmosphereMinutes=atmosphereClock.get(Calendar.HOUR_OF_DAY)*60+atmosphereClock.get(Calendar.MINUTE);
+        int atmosphereColor=atmosphereMinutes<9*60?0xFF62B9FF:atmosphereMinutes<12*60?0xFF45D6B0:atmosphereMinutes<13*60+30?0xFF9A8BFF:atmosphereMinutes<14*60+45?0xFFFFA45B:0xFF39FF7A;
+        pageColor=blendTheme(pageColor,atmosphereColor);
+        themeAccent=blendTheme(themeAccent,atmosphereColor);
+        mutedText=blendTheme(mutedText,atmosphereColor);
+        dateText=blendTheme(dateText,atmosphereColor);
         getWindow().setStatusBarColor(pageColor);
         getWindow().setNavigationBarColor(pageColor);
         getWindow().getDecorView().setSystemUiVisibility(dark?0:(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
@@ -291,7 +302,7 @@ public class MainActivity extends Activity {
         BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
         void poke(){
             jumping=true;bounce=-dp(29);tilt=(float)(Math.random()*18-9);
-            String[] phrases={"ОПА, КТО ПРИШЁЛ! 🍌","ТЫ МОЙ ЛЮБИМЫЙ ЧЕЛОВЕК!","ЕЩЁ ТАП! Я В ФОРМЕ!","БАНАНОВАЯ МОЩЬ! ⚡","НЕ ЗАБЫВАЙ ПРО СЕРИЮ!","ХА! ПОПАЛ ПО БАНАНУ!","😎 КРУТОЙ ТАП!","Я НЕ ПРОСТО ФРУКТ, Я ЛЕГЕНДА!"};
+            String[] phrases={"ОПА, КТО ПРИШЁЛ! 🍌","ТЫ МОЙ ЛЮБИМЫЙ ЧЕЛОВЕК!","ЕЩЁ ТАП! Я В ФОРМЕ!","БАНАНОВАЯ МОЩЬ! ⚡","НЕ ЗАБЫВАЙ ПРО СЕРИЮ!","ХА! ПОПАЛ ПО БАНАНУ!","😎 КРУТОЙ ТАП!","Я НЕ ПРОСТО ФРУКТ, Я ЛЕГЕНДА!","СВОБОДА УЖЕ МАШЕТ НАМ! 🏠","ЕЩЁ ОДИН УРОК — И МЫ ВНЕ ЭТОЙ СИСТЕМЫ!","ЗВОНОК — МОЙ ЛЮБИМЫЙ ЗВУК ВСЕЛЕННОЙ!","ДОМОЙ, ДОМОЙ, ДОМОЙ! 🍌","Я УЖЕ МЫСЛЕННО НА ДИВАНЕ!","ШКОЛА НЕ ВЕЧНА, БРАТ. СВОБОДА БЛИЖЕ!","ФИНИШНАЯ ПРЯМАЯ! НЕ СДАВАЙСЯ!","ПОСЛЕДНИЙ УРОК? ВКЛЮЧАЮ РЕЖИМ ПОБЕГА!","ОСТАЛОСЬ ЧУТЬ-ЧУТЬ ДО СВОБОДЫ! ⚡"};
             phrase=phrases[(int)(Math.random()*phrases.length)];
             mood=(mood+1)%3;
             invalidate();

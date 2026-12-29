@@ -7,31 +7,14 @@
   <TextView android:id="@+id/widget_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПОНЕДЕЛЬНИК" android:textColor="#755D91" android:textStyle="bold" android:textSize="9sp" android:letterSpacing="0.12"/>
   <TextView android:id="@+id/widget_subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Сейчас: Алгебра" android:textColor="#29213D" android:textStyle="bold" android:textSize="17sp" android:maxLines="1" android:ellipsize="end" android:singleLine="true" android:paddingTop="3dp"/>
   <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="08:00–08:45" android:textColor="#57456F" android:textSize="11sp" android:textStyle="bold" android:paddingTop="2dp"/>
-  <TextView android:id="@+id/widget_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="До конца 25 мин" android:textColor="#287F78" android:textSize="12sp" android:textStyle="bold" android:paddingTop="3dp"/>
+  <TextView android:id="@+id/widget_countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="До конца 25 мин" android:textColor="#287F78" android:textSize="19sp" android:textStyle="bold" android:paddingTop="5dp" android:textColor="#39FF14"/>
   <TextView android:id="@+id/widget_room" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⌖ Кабинет: 35" android:textColor="#57456F" android:textSize="10sp" android:paddingTop="2dp"/>
   <TextView android:id="@+id/widget_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="СЛЕДУЮЩИЙ: Информатика · 09:25" android:textColor="#57456F" android:textSize="10sp" android:paddingTop="5dp" android:maxLines="2"/>
   <TextView android:id="@+id/widget_lesson_progress_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Урок: 0%" android:textColor="#57456F" android:textSize="9sp" android:paddingTop="5dp"/>
   <ProgressBar android:id="@+id/widget_lesson_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0" android:progressTint="#39FF14" android:progressBackgroundTint="#333D2D" android:layoutDirection="ltr"/>
-  <TextView android:id="@+id/widget_day_progress_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Прогресс дня: 0%" android:textColor="#57456F" android:textSize="9sp" android:paddingTop="4dp"/>
+  <TextView android:id="@+id/widget_day_progress_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПРОГРЕСС ДНЯ: 0%" android:textColor="#57456F" android:textSize="9sp" android:paddingTop="4dp"/>
   <ProgressBar android:id="@+id/widget_day_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0" android:progressTint="#39E879" android:progressBackgroundTint="#668877A6"/>
   <TextView android:id="@+id/widget_pattern" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="a² + b² = c²" android:textColor="#8875A6" android:textSize="9sp" android:fontFamily="monospace" android:paddingTop="5dp" android:maxLines="2"/>
  </LinearLayout>
- <LinearLayout android:layout_width="62dp" android:layout_height="match_parent" android:layout_gravity="end|center_vertical"
-  android:orientation="vertical" android:gravity="center" android:paddingEnd="4dp">
-  <TextView android:id="@+id/widget_battery_cap" android:layout_width="12dp" android:layout_height="5dp"
-   android:background="#AAB5AE"/>
-  <FrameLayout android:layout_width="28dp" android:layout_height="52dp"
-   android:background="@drawable/widget_battery_outline">
-   <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal"
-    android:layout_width="38dp" android:layout_height="7dp" android:layout_gravity="center"
-    android:rotation="270" android:max="100" android:progress="0"
-    android:progressTint="#39E879" android:progressBackgroundTint="#5539E879"/>
-  </FrameLayout>
-  <TextView android:id="@+id/widget_battery_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-   android:text="0%" android:textColor="#39E879" android:textStyle="bold"
-   android:textSize="11sp" android:gravity="center" android:paddingTop="3dp"/>
-  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-   android:text="ДЕНЬ" android:textColor="#AAB5AE" android:textStyle="bold"
-   android:textSize="8sp" android:gravity="center"/>
- </LinearLayout>
+
 </FrameLayout>
