@@ -142,21 +142,21 @@ public class MainActivity extends Activity {
                 boolean next=!current && now<start;
                 LinearLayout card=new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
-                card.setPadding(dp(17),dp(15),dp(17),dp(15));
+                card.setPadding(dp(13),dp(8),dp(13),dp(8));
                 card.setBackground(new LessonDrawable(subject));
-                TextView top=text((current?"● СЕЙЧАС":next?"ДАЛЬШЕ":"УРОК "+(i+1)),10,current?0xFF39B7A2:(dark?0xFFC8B5EA:0xFF77658F),true);
+                TextView top=text((current?"● СЕЙЧАС":next?"ДАЛЬШЕ":"УРОК "+(i+1)),9,current?0xFF39B7A2:(dark?0xFFC8B5EA:0xFF77658F),true);
                 top.setLetterSpacing(.12f);
                 card.addView(top);
                 LinearLayout row=new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                TextView name=text(subject,15,cardText,true);
+                TextView name=text(subject,14,cardText,true);
                 row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
                 TextView clock=text(time,12,mutedText,true);
                 row.addView(clock);
                 card.addView(row);
                 TextView roomView=text("⌖  "+room,12,mutedText,false);
-                roomView.setPadding(0,dp(5),0,0);
+                roomView.setPadding(0,dp(2),0,0);
                 card.addView(roomView);
                 if(current || next){
                     int remaining=current?end-now:start-now;
@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
                     card.addView(timer);
                 }
                 LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
-                cp.bottomMargin=dp(11);
+                cp.bottomMargin=dp(6);
                 page.addView(card,cp);
             }
         }else{
@@ -361,8 +361,8 @@ public class MainActivity extends Activity {
     }
 
     private void addCompactHomeButtons(LinearLayout parent){
-        String[] labels={"⌕ Поиск уроков","✎ Моё расписание","📚 Шпаргалки","➗ Калькулятор"};
-        Runnable[] actions={()->searchLessons(),()->showCustomScheduleOptions(),()->showCheatSheetClasses(),()->showMathCalculator()};
+        String[] labels={"⌕ Поиск уроков","✎ Моё расписание","📚 Шпаргалки","➗ Калькулятор","📐 Геометрия"};
+        Runnable[] actions={()->searchLessons(),()->showCustomScheduleOptions(),()->showCheatSheetClasses(),()->showMathCalculator(),()->showGeometryCalculator()};
         for(int i=0;i<labels.length;i+=2){
             LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
             LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=dp(6);parent.addView(row,rp);
@@ -374,19 +374,38 @@ public class MainActivity extends Activity {
         }
     }
     private void showMathCalculator(){
-        EditText input=new EditText(this);input.setSingleLine(true);input.setText("3/4 + 2/5");input.setTextSize(18);input.setHint("пример: 1/2 * 3/7");
-        TextView output=text("Ответ появится здесь",16,cardText,true);
-        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(16),dp(8),dp(16),dp(8));panel.addView(text("Вычисляй дроби: сложение, вычитание, умножение и деление. Между частями выражения ставь пробелы.",12,mutedText,false));panel.addView(input);panel.addView(output);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("➗ Калькулятор дробей").setView(panel).setPositiveButton("Вычислить",(d,w)->{try{output.setText(evaluateFractionExpression(input.getText().toString()));}catch(Exception e){Toast.makeText(this,"Формат: 3/4 + 2/5",Toast.LENGTH_LONG).show();}}).setNegativeButton("Закрыть",null).create();
-        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->{try{output.setText(evaluateFractionExpression(input.getText().toString()));}catch(Exception e){Toast.makeText(this,"Формат: 3/4 + 2/5",Toast.LENGTH_LONG).show();}}));dialog.show();
+        EditText input=new EditText(this);input.setSingleLine(true);input.setText("3/4 + 2/5");input.setTextSize(18);input.setHint("25% от 480 · 3/4 + 2/5 · 120 + 15%");
+        TextView output=text("Ответ и ход решения появятся здесь",15,cardText,true);
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(16),dp(8),dp(16),dp(8));
+        panel.addView(text("Дроби, проценты и обычные выражения. Примеры: 25% от 480; 120 + 15%; 3/4 + 2/5; 3/4 * 8.",12,mutedText,false));panel.addView(input);panel.addView(output);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("➗ Математический калькулятор").setView(panel).setPositiveButton("Решить",null).setNeutralButton("Геометрия",null).setNegativeButton("Закрыть",null).create();
+        dialog.setOnShowListener(v->{
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->{try{output.setText(solveMathProblem(input.getText().toString()));}catch(Exception e){output.setText("Не понял пример. Проверь запись: 25% от 480 или 3/4 + 2/5.");}});
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view->{dialog.dismiss();showGeometryCalculator();});
+        });dialog.show();
     }
-    private String evaluateFractionExpression(String expression){
-        String[] t=expression.trim().split("\\\\s+");if(t.length!=3)throw new IllegalArgumentException();long[] a=parseFraction(t[0]),b=parseFraction(t[2]);long n,d;
-        switch(t[1]){case "+":n=a[0]*b[1]+b[0]*a[1];d=a[1]*b[1];break;case "-":case "−":n=a[0]*b[1]-b[0]*a[1];d=a[1]*b[1];break;case "*":case "×":n=a[0]*b[0];d=a[1]*b[1];break;case "/":case "÷":if(b[0]==0)throw new ArithmeticException();n=a[0]*b[1];d=a[1]*b[0];break;default:throw new IllegalArgumentException();}
-        if(d==0)throw new ArithmeticException();if(d<0){n=-n;d=-d;}long g=gcd(Math.abs(n),d);n/=g;d/=g;return "Ответ: "+(d==1?n:n+"/"+d)+"\\nДесятичный вид: "+String.format(Locale.US,"%.6f",(double)n/d);
+    private String solveMathProblem(String raw){
+        String x=raw.trim().toLowerCase(new Locale("ru")).replace(',','.').replace("процентов","%").replace("процента","%").replace("процент","%");
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^([0-9]+(?:\\\\.[0-9]+)?)\\\\s*%\\\\s*от\\\\s*([0-9]+(?:\\\\.[0-9]+)?)$").matcher(x);
+        if(m.matches()){double pct=Double.parseDouble(m.group(1)),base=Double.parseDouble(m.group(2)),v=base*pct/100;return "Решение:\\n1) "+pct+"% = "+pct+"/100 = "+(pct/100)+"\\n2) "+base+" × "+pct+"/100 = "+fmt(v)+"\\nОтвет: "+fmt(v);}
+        m=java.util.regex.Pattern.compile("^([0-9]+(?:\\\\.[0-9]+)?)\\\\s*([+-])\\\\s*([0-9]+(?:\\\\.[0-9]+)?)\\\\s*%$").matcher(x);
+        if(m.matches()){double base=Double.parseDouble(m.group(1)),pct=Double.parseDouble(m.group(3)),delta=base*pct/100,v=base+(m.group(2).equals("+")?delta:-delta);return "Решение:\\n1) "+pct+"% от "+base+" = "+fmt(delta)+"\\n2) "+base+(m.group(2).equals("+")?" + ":" − ")+fmt(delta)+" = "+fmt(v)+"\\nОтвет: "+fmt(v);}
+        String[] t=x.split("\\\\s+");if(t.length==3){double value;
+            if(t[0].contains("/")||t[2].contains("/")){long[] a=parseFraction(t[0]),b=parseFraction(t[2]);long n,d;switch(t[1]){case "+":n=a[0]*b[1]+b[0]*a[1];d=a[1]*b[1];break;case "-":case "−":n=a[0]*b[1]-b[0]*a[1];d=a[1]*b[1];break;case "*":case "×":n=a[0]*b[0];d=a[1]*b[1];break;case "/":case "÷":if(b[0]==0)throw new ArithmeticException();n=a[0]*b[1];d=a[1]*b[0];break;default:throw new IllegalArgumentException();}if(d==0)throw new ArithmeticException();if(d<0){n=-n;d=-d;}long g=gcd(Math.abs(n),d);n/=g;d/=g;value=(double)n/d;return "Решение:\\n"+t[0]+" "+t[1]+" "+t[2]+" = "+(d==1?n:n+"/"+d)+"\\nДесятичный вид: "+fmt(value);}
+            double a=Double.parseDouble(t[0]),b=Double.parseDouble(t[2]);switch(t[1]){case "+":value=a+b;break;case "-":case "−":value=a-b;break;case "*":case "×":value=a*b;break;case "/":case "÷":if(b==0)throw new ArithmeticException();value=a/b;break;default:throw new IllegalArgumentException();}return "Решение:\\n"+a+" "+t[1]+" "+b+" = "+fmt(value)+"\\nОтвет: "+fmt(value);}
+        throw new IllegalArgumentException();
     }
-    private long[] parseFraction(String s){if(s.contains("/")){String[] p=s.split("/");long n=Long.parseLong(p[0]),d=Long.parseLong(p[1]);if(d==0)throw new ArithmeticException();if(d<0){n=-n;d=-d;}long g=gcd(Math.abs(n),d);return new long[]{n/g,d/g};}return new long[]{Long.parseLong(s),1};}
-    private long gcd(long a,long b){while(b!=0){long z=a%b;a=b;b=z;}return a==0?1:a;}
+    private String fmt(double v){if(Double.isNaN(v)||Double.isInfinite(v))throw new ArithmeticException();return String.format(Locale.US,"%.6f",v).replaceAll("0+$","").replaceAll("\\\\.$","");}
+    private void showGeometryCalculator(){
+        String[] shapes={"Прямоугольник","Квадрат","Треугольник (по основанию и высоте)","Круг"};
+        new AlertDialog.Builder(this).setTitle("📐 Геометрический калькулятор").setItems(shapes,(d,which)->{
+            LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(8),dp(18),dp(8));
+            EditText a=new EditText(this),b=new EditText(this);a.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);b.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);a.setHint(which==3?"Радиус":"Основание / сторона");b.setHint(which==0?"Ширина":which==2?"Высота":"Вторая сторона (не нужна)");box.addView(a);if(which==0||which==2)box.addView(b);
+            TextView result=text("Площадь и периметр появятся здесь",14,cardText,true);box.addView(result);
+            AlertDialog calc=new AlertDialog.Builder(this).setTitle(shapes[which]).setView(box).setPositiveButton("Рассчитать",null).setNegativeButton("Закрыть",null).create();
+            calc.setOnShowListener(v->calc.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn->{try{double x=Double.parseDouble(a.getText().toString().replace(',','.'));double area,perimeter;String unit="";if(x<=0)throw new Exception();if(which==0){double y=Double.parseDouble(b.getText().toString().replace(',','.'));if(y<=0)throw new Exception();area=x*y;perimeter=2*(x+y);}else if(which==1){area=x*x;perimeter=4*x;}else if(which==2){double y=Double.parseDouble(b.getText().toString().replace(',','.'));if(y<=0)throw new Exception();area=x*y/2;perimeter=0;unit="Периметр нельзя найти без длин всех трёх сторон.\\n";}else{area=Math.PI*x*x;perimeter=2*Math.PI*x;}result.setText("Формула площади: "+(which==3?"S = πr²":which==2?"S = ah / 2":which==1?"S = a²":"S = ab")+"\\nПлощадь: "+fmt(area)+"\\n"+unit+(perimeter>0?"Периметр / длина окружности: "+fmt(perimeter):""));}catch(Exception e){result.setText("Введи положительные числа.");}}));calc.show();
+        }).show();
+    }
     private void addHomeButton(LinearLayout parent,String label,Runnable action){
         TextView button=text(label,14,cardText,true);
         button.setGravity(Gravity.CENTER);
