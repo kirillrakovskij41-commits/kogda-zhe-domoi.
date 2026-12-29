@@ -390,13 +390,20 @@ public class MainActivity extends Activity {
     }
     private void showMathCalculator(){
         EditText input=new EditText(this);input.setSingleLine(true);input.setText("3/4 + 2/5");input.setTextSize(18);input.setHint("25% от 480 · 3/4 + 2/5 · 120 + 15%");
+        input.setTextColor(cardText);input.setHintTextColor(mutedText);
+        if(Build.VERSION.SDK_INT>=21)input.setBackgroundTintList(android.content.res.ColorStateList.valueOf(dark?0xFFBDA9E0:0xFF77658F));
         TextView output=text("Ответ и ход решения появятся здесь",15,cardText,true);
-        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(16),dp(8),dp(16),dp(8));
+        output.setTextColor(cardText);output.setBackgroundColor(dark?0xFF202638:0xFFF1EDF7);
+        output.setPadding(dp(12),dp(12),dp(12),dp(12));output.setMinHeight(dp(104));
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(16),dp(8),dp(16),dp(8));panel.setBackgroundColor(pageColor);
         panel.addView(text("Дроби, проценты и обычные выражения. Примеры: 25% от 480; 120 + 15%; 3/4 + 2/5; 3/4 * 8.",12,mutedText,false));panel.addView(input);panel.addView(output);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("➗ Математический калькулятор").setView(panel).setPositiveButton("Решить",null).setNeutralButton("Геометрия",null).setNegativeButton("Закрыть",null).create();
         dialog.setOnShowListener(v->{
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->{try{output.setText(solveMathProblem(input.getText().toString()));}catch(Exception e){output.setText("Не понял пример. Проверь запись: 25% от 480 или 3/4 + 2/5.");}});
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view->{dialog.dismiss();showGeometryCalculator();});
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFFFC36B:0xFF69439A);
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(dark?0xFFBDA9E0:0xFF69439A);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(dark?0xFFBDA9E0:0xFF69439A);
         });dialog.show();
     }
     private String solveMathProblem(String raw){
