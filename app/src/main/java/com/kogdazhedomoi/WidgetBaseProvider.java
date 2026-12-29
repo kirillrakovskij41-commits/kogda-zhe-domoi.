@@ -242,6 +242,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 }
             }
 
+            Intent openApp = new Intent(context, MainActivity.class);
+            openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent openPending = PendingIntent.getActivity(context, 8100 + id, openApp,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            views.setOnClickPendingIntent(R.id.widget_root, openPending);
             views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
             int mainText = darkWidgets ? 0xFFF0ECFA : 0xFF252039;
             int secondaryText = darkWidgets ? 0xFFBEB5D0 : 0xFF4D4262;
