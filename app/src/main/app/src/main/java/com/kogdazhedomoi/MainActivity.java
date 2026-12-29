@@ -1213,11 +1213,6 @@ public class MainActivity extends Activity {
         private void drawSubjectTexture(Canvas c,Rect b,String s,int ink){
             p.setColor(ink);p.setAlpha(visualTheme==2?38:visualTheme==4?42:visualTheme==5?68:visualTheme==1?36:30);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.15f));float sx=dp(72),sy=dp(54);
             if(visualTheme==5){
-                for(int row=0;row<3;row++)for(int col=0;col<5;col++){float x=b.left+dp(18+col*62),y=b.top+dp(16+row*42);c.drawCircle(x,y,dp((row+col)%4==0?3:1.6f),p);}
-                c.drawArc(b.right-dp(92),b.top-dp(24),b.right+dp(16),b.top+dp(84),8,160,false,p);
-                c.drawArc(b.right-dp(82),b.top-dp(14),b.right+dp(6),b.top+dp(74),8,160,false,p);
-            }
-            if(visualTheme==5){
                 p.setAlpha(100);
                 for(int row=0;row<3;row++)for(int col=0;col<5;col++){
                     float x=b.left+dp(18+col*62),y=b.top+dp(16+row*42);
