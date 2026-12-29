@@ -391,6 +391,22 @@ public class MainActivity extends Activity {
             double a=Double.parseDouble(t[0]),b=Double.parseDouble(t[2]);switch(t[1]){case "+":value=a+b;break;case "-":case "−":value=a-b;break;case "*":case "×":value=a*b;break;case "/":case "÷":if(b==0)throw new ArithmeticException();value=a/b;break;default:throw new IllegalArgumentException();}return "Решение:\\n"+a+" "+t[1]+" "+b+" = "+fmt(value)+"\\nОтвет: "+fmt(value);}
         throw new IllegalArgumentException();
     }
+    private long[] parseFraction(String raw){
+        String value=raw.trim().replace('−','-');
+        String[] parts=value.split("/");
+        if(parts.length!=2)throw new IllegalArgumentException("Некорректная дробь");
+        long numerator=Long.parseLong(parts[0].trim());
+        long denominator=Long.parseLong(parts[1].trim());
+        if(denominator==0)throw new ArithmeticException("Деление на ноль");
+        if(denominator<0){numerator=-numerator;denominator=-denominator;}
+        long g=gcd(Math.abs(numerator),denominator);
+        return new long[]{numerator/g,denominator/g};
+    }
+    private long gcd(long a,long b){
+        a=Math.abs(a);b=Math.abs(b);
+        while(b!=0){long t=a%b;a=b;b=t;}
+        return a==0?1:a;
+    }
     private String fmt(double v){if(Double.isNaN(v)||Double.isInfinite(v))throw new ArithmeticException();return String.format(Locale.US,"%.6f",v).replaceAll("0+$","").replaceAll("\\.$","");}
     private void showGeometryCalculator(){
         String[] shapes={"Прямоугольник","Квадрат","Треугольник (по основанию и высоте)","Круг"};
@@ -808,7 +824,7 @@ public class MainActivity extends Activity {
         themeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         themePicker.setAdapter(themeAdapter);
         themePicker.setBackgroundTintList(android.content.res.ColorStateList.valueOf(themeAccent));
-        themePicker.setSelection(Math.max(0,Math.min(4,visualTheme)));
+        themePicker.setSelection(Math.max(0,Math.min(5,visualTheme)));
         box.addView(themePicker);
         themePicker.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(android.widget.AdapterView<?> parent){}
