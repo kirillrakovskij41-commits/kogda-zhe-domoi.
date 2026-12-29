@@ -942,8 +942,8 @@ public class MainActivity extends Activity {
             }
             TextView note=text("🍌 Бананыч напоминает: ещё немного — и свобода!",11,mutedText,true);note.setGravity(Gravity.CENTER);note.setPadding(0,dp(11),0,dp(5));lessonPanel.addView(note);
         };
-        String[] labels={"ПН","ВТ","СР","ЧТ","ПТ"};for(int d=0;d<5;d++){final int day=d;TextView tab=text(labels[d],13,dark?0xFFD6C8EC:0xFF665483,true);tab.setGravity(Gravity.CENTER);tab.setPadding(dp(5),dp(11),dp(5),dp(11));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);tp.setMargins(dp(2),0,dp(2),0);tabs.addView(tab,tp);tabViews[d]=tab;tab.setOnClickListener(v->{selectedDay[0]=day;renderDay.run();});}
-        renderDay.run();sc.addView(content);AlertDialog dialog=new AlertDialog.Builder(this).setView(sc).setPositiveButton("Готово",null).create();dialog.show();
+        String[] labels={"ПН","ВТ","СР","ЧТ","ПТ"};for(int d=0;d<5;d++){final int day=d;TextView tab=text(labels[d],13,dark?0xFFD6C8EC:0xFF665483,true);tab.setGravity(Gravity.CENTER);tab.setPadding(dp(5),dp(11),dp(5),dp(11));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);tp.setMargins(dp(2),0,dp(2),0);tabs.addView(tab,tp);tabViews[d]=tab;tab.setOnClickListener(v->{selectedDay[0]=day;renderDayRef[0].run();});}
+        renderDayRef[0].run();sc.addView(content);AlertDialog dialog=new AlertDialog.Builder(this).setView(sc).setPositiveButton("Готово",null).create();dialog.show();
         if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*.88f));}dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(dark?0xFFD8C8F4:0xFF665080);
     }
 
