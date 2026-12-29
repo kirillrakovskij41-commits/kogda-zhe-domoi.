@@ -306,7 +306,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_pattern, accentColor);
             views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
             views.setTextColor(R.id.widget_day_progress_label, secondaryText);
-            views.setTextColor(R.id.widget_battery_label, accentColor);
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
