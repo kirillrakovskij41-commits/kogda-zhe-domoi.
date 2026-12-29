@@ -249,6 +249,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 }
             }
 
+            String[] bananaLines={"🔥\nБАНАНЫЧ: ВОЗДУХ СВОБОДЫ!","🔥\nОГОНЁК: ДЕРЖИСЬ!","🔥\nБАНАНЫЧ: ЗВОНОК БЛИЖЕ!","🔥\nЯ УЖЕ ДОМА МЫСЛЕННО","🔥\nФИНИШ, ЛЕГЕНДА!","🔥\nБАНАНОВЫЙ РЕЖИМ ОГНЯ"};
+            views.setTextViewText(R.id.widget_bananych,bananaLines[Math.floorMod(hour,bananaLines.length)]);
+            views.setTextColor(R.id.widget_bananych,accentColor);
             views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
             int mainText = darkWidgets ? 0xFFF0ECFA : 0xFF252039;
             int secondaryText = darkWidgets ? 0xFFBEB5D0 : 0xFF4D4262;

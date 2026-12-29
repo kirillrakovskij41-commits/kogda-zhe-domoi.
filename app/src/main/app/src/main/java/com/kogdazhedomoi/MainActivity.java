@@ -101,7 +101,7 @@ public class MainActivity extends Activity {
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(20), dp(22), dp(20), dp(28));
-        page.setBackgroundColor(pageColor);
+        page.setBackground(new PagePatternDrawable());
 
         Calendar cal=Calendar.getInstance();
         TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("ru")).format(cal.getTime()),16,dateText,true);
@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
                 LinearLayout row=new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                TextView name=text(subject,18,cardText,true);
+                TextView name=text(subject,16,cardText,true);
                 row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
                 TextView clock=text(time,12,mutedText,true);
                 row.addView(clock);
@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF17131D,true);
         eyebrow.setLetterSpacing(.13f);
         hero.addView(eyebrow);
-        TextView title = text("Когда же домой?",29,dark?Color.WHITE:Color.BLACK,true);
+        TextView title = text("Когда же домой?",25,dark?Color.WHITE:Color.BLACK,true);
         title.setPadding(0,dp(7),0,dp(4));
         hero.addView(title);
         TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF17131D,false);
@@ -302,69 +302,57 @@ public class MainActivity extends Activity {
 
     private class BananaBuddy extends View{
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private float bounce=0f, tilt=0f;
+        private float bounce=0f,tilt=0f;
         private boolean jumping=false;
-        private String phrase="ЙОУ! Я БАНАНЫЧ 😎";
+        private String phrase="ЙОУ! Я БАНАНЫЧ 🔥";
         private int mood=0;
         private long lastFrame=0;
         BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
         void poke(){
-            jumping=true;bounce=-dp(29);tilt=(float)(Math.random()*18-9);
-            String[] phrases={"ОПА, КТО ПРИШЁЛ! 🍌","ТЫ МОЙ ЛЮБИМЫЙ ЧЕЛОВЕК!","ЕЩЁ ТАП! Я В ФОРМЕ!","БАНАНОВАЯ МОЩЬ! ⚡","НЕ ЗАБЫВАЙ ПРО СЕРИЮ!","ХА! ПОПАЛ ПО БАНАНУ!","😎 КРУТОЙ ТАП!","Я НЕ ПРОСТО ФРУКТ, Я ЛЕГЕНДА!","СВОБОДА УЖЕ МАШЕТ НАМ! 🏠","ЕЩЁ ОДИН УРОК — И МЫ ВНЕ ЭТОЙ СИСТЕМЫ!","ЗВОНОК — МОЙ ЛЮБИМЫЙ ЗВУК ВСЕЛЕННОЙ!","ДОМОЙ, ДОМОЙ, ДОМОЙ! 🍌","Я УЖЕ МЫСЛЕННО НА ДИВАНЕ!","ШКОЛА НЕ ВЕЧНА, БРАТ. СВОБОДА БЛИЖЕ!","ФИНИШНАЯ ПРЯМАЯ! НЕ СДАВАЙСЯ!","ПОСЛЕДНИЙ УРОК? ВКЛЮЧАЮ РЕЖИМ ПОБЕГА!","ОСТАЛОСЬ ЧУТЬ-ЧУТЬ ДО СВОБОДЫ! ⚡"};
-            phrase=phrases[(int)(Math.random()*phrases.length)];
-            mood=(mood+1)%3;
-            invalidate();
+            jumping=true;bounce=-dp(25);tilt=(float)(Math.random()*16-8);
+            String[] phrases={"ОГОНЬ В ЧАТЕ! 🔥","СВОБОДА УЖЕ НА ПОДХОДЕ!","БРАТ, МЫ ПОЧТИ ДОМА!","ЕЩЁ ЧУТЬ-ЧУТЬ — И ЗВОНОК!","Я СЕГОДНЯ НА МАКСИМАЛКАХ!","ШКОЛА? НЕ СЛЫШАЛ. Я ПЛАМЯ!","УРОК ТАЕТ, КАК МОЯ ЭНЕРГИЯ!","ДОМОЙ НА ВСЕХ ПАРАХ! 🏠","БАНАНЫЧ ВКЛЮЧИЛ РЕЖИМ ОГНЯ!","НЕ ГАСИ МОЙ ПОЖАР!","ФИНИШ БЛИЖЕ, ЧЕМ КАЖЕТСЯ!","Я ПОДМИГНУЛ — УРОК УКОРОТИЛСЯ 😏","ЗВОНОК, Я ТЕБЯ ЧУВСТВУЮ!","ТЫ ЛЕГЕНДА, Я ТВОЙ ОГОНЁК!","СВОБОДААА! ДЕРЖИМ КУРС!","ЕЩЁ ТАП — И Я ВЗЛЕЧУ! ⚡"};
+            phrase=phrases[(int)(Math.random()*phrases.length)];mood=(mood+1)%3;invalidate();
         }
-        private void line(Canvas c,float x1,float y1,float x2,float y2,int color,float width){
-            p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(width));p.setStrokeCap(Paint.Cap.ROUND);c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
+        private void stroke(Canvas c,float x1,float y1,float x2,float y2,int color,float width){
+            p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(width));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
         }
         @Override protected void onDraw(Canvas canvas){
-            super.onDraw(canvas);
-            float w=getWidth(),h=getHeight(),cx=w/2f,cy=h*.60f+bounce;
-            canvas.save();
-            canvas.translate(cx,cy);
-            canvas.rotate(tilt+(float)Math.sin(System.currentTimeMillis()/330.0)*2f);
-            // Банановое тело
-            p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(-dp(35),-dp(50),dp(38),dp(48),new int[]{0xFFFFF06A,0xFFFFD329,0xFFFFA900},null,Shader.TileMode.CLAMP));
-            Path banana=new Path();
-            banana.moveTo(-dp(35),-dp(57));
-            banana.cubicTo(-dp(58),-dp(25),-dp(40),dp(37),dp(4),dp(49));
-            banana.cubicTo(dp(31),dp(59),dp(55),dp(36),dp(48),dp(17));
-            banana.cubicTo(dp(39),dp(42),-dp(3),dp(25),-dp(16),-dp(38));
-            banana.cubicTo(-dp(22),-dp(49),-dp(27),-dp(55),-dp(35),-dp(57));
-            banana.close();canvas.drawPath(banana,p);p.setShader(null);
-            // Кончики банана
-            p.setColor(0xFF9B5A19);canvas.drawRoundRect(-dp(40),-dp(64),-dp(29),-dp(49),dp(4),dp(4),p);
-            canvas.drawRoundRect(dp(43),dp(12),dp(57),dp(27),dp(4),dp(4),p);
-            // Руки, ладошки и ноги
-            line(canvas,-dp(34),-dp(5),-dp(57),dp(9),0xFFB87918,5);
-            line(canvas,dp(34),-dp(5),dp(57),dp(7),0xFFB87918,5);
-            p.setColor(0xFFFFD8A0);canvas.drawCircle(-dp(59),dp(10),dp(7),p);canvas.drawCircle(dp(59),dp(8),dp(7),p);
-            line(canvas,-dp(20),dp(45),-dp(27),dp(65),0xFF6C3E20,5);
-            line(canvas,dp(20),dp(45),dp(27),dp(65),0xFF6C3E20,5);
-            p.setColor(0xFF292333);canvas.drawOval(-dp(39),dp(60),-dp(17),dp(69),p);canvas.drawOval(dp(17),dp(60),dp(39),dp(69),p);
-            // Очки
-            p.setColor(0xFF171521);canvas.drawRoundRect(-dp(34),-dp(31),-dp(2),-dp(7),dp(7),dp(7),p);
-            canvas.drawRoundRect(dp(2),-dp(31),dp(34),-dp(7),dp(7),dp(7),p);
-            line(canvas,-dp(2),-dp(20),dp(2),-dp(20),0xFF171521,3);
-            p.setColor(0xFF75D9F2);canvas.drawRoundRect(-dp(30),-dp(28),-dp(5),-dp(10),dp(5),dp(5),p);
-            canvas.drawRoundRect(dp(5),-dp(28),dp(30),-dp(10),dp(5),dp(5),p);
-            p.setColor(0x99FFFFFF);canvas.drawLine(-dp(25),-dp(25),-dp(17),-dp(25),p);canvas.drawLine(dp(10),-dp(25),dp(18),-dp(25),p);
-            // Мимика под очками
-            p.setColor(0xFF42232A);
-            if(mood==1){canvas.drawOval(-dp(9),-dp(1),dp(9),dp(14),p);}
-            else if(mood==2){canvas.drawArc(-dp(10),-dp(4),dp(10),dp(13),10,160,true,p);}
-            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(10),-dp(5),dp(10),dp(12),15,150,false,p);p.setStyle(Paint.Style.FILL);}
-            p.setColor(0xFFFF9A9A);canvas.drawCircle(-dp(29),dp(1),dp(5),p);canvas.drawCircle(dp(29),dp(1),dp(5),p);
+            super.onDraw(canvas);float w=getWidth(),h=getHeight(),cx=w*.50f,cy=h*.69f+bounce;
+            canvas.save();canvas.translate(cx,cy);canvas.rotate(tilt+(float)Math.sin(System.currentTimeMillis()/360.0)*1.6f);
+            // flame-shaped orange head/body, with the same warm silhouette language as the reference
+            p.setShader(new LinearGradient(-dp(48),-dp(105),dp(48),dp(48),new int[]{0xFFFF6A1A,0xFFFF3B08,0xFFFF8500},null,Shader.TileMode.CLAMP));
+            Path flame=new Path();flame.moveTo(-dp(42),dp(35));
+            flame.cubicTo(-dp(65),dp(8),-dp(55),-dp(48),-dp(35),-dp(76));
+            flame.cubicTo(-dp(28),-dp(58),-dp(12),-dp(72),-dp(4),-dp(112));
+            flame.cubicTo(dp(20),-dp(84),dp(23),-dp(62),dp(35),-dp(78));
+            flame.cubicTo(dp(60),-dp(45),dp(57),dp(14),dp(35),dp(37));
+            flame.cubicTo(dp(12),dp(52),-dp(20),dp(52),-dp(42),dp(35));flame.close();canvas.drawPath(flame,p);p.setShader(null);
+            p.setShader(new LinearGradient(-dp(20),-dp(70),dp(20),dp(30),new int[]{0xFFFFC52E,0xFFFF9B12,0xFFFF6A00},null,Shader.TileMode.CLAMP));
+            Path face=new Path();face.moveTo(-dp(28),dp(26));face.cubicTo(-dp(40),-dp(8),-dp(30),-dp(52),-dp(13),-dp(68));face.cubicTo(dp(5),-dp(85),dp(28),-dp(45),dp(28),-dp(5));face.cubicTo(dp(30),dp(22),dp(5),dp(38),-dp(28),dp(26));face.close();canvas.drawPath(face,p);p.setShader(null);
+            // arms raised from shoulders, with little mitten hands
+            stroke(canvas,-dp(37),-dp(10),-dp(62),-dp(30),0xFFFF6A18,7);stroke(canvas,-dp(62),-dp(30),-dp(70),-dp(48),0xFFFF6A18,6);
+            stroke(canvas,dp(37),-dp(10),dp(61),-dp(29),0xFFFF6A18,7);stroke(canvas,dp(61),-dp(29),dp(68),-dp(47),0xFFFF6A18,6);
+            p.setColor(0xFFFFB52E);canvas.drawCircle(-dp(70),-dp(49),dp(8),p);canvas.drawCircle(dp(68),-dp(48),dp(8),p);
+            // tall legs with rounded shoes
+            stroke(canvas,-dp(18),dp(38),-dp(21),dp(82),0xFFFF7A13,10);stroke(canvas,dp(18),dp(38),dp(22),dp(82),0xFFFF7A13,10);
+            p.setColor(0xFFFFA51B);canvas.drawRoundRect(-dp(34),dp(78),-dp(8),dp(89),dp(6),dp(6),p);canvas.drawRoundRect(dp(8),dp(78),dp(35),dp(89),dp(6),dp(6),p);
+            // large glossy eyes, eyebrows and smiling mouth
+            p.setColor(0xFFFFF6DE);canvas.drawOval(-dp(34),-dp(51),-dp(7),-dp(15),p);canvas.drawOval(dp(7),-dp(51),dp(34),-dp(15),p);
+            p.setColor(0xFF6A1A0B);canvas.drawOval(-dp(29),-dp(46),-dp(11),-dp(19),p);canvas.drawOval(dp(11),-dp(46),dp(29),-dp(19),p);
+            p.setColor(Color.WHITE);canvas.drawCircle(-dp(20),-dp(39),dp(6),p);canvas.drawCircle(dp(20),-dp(39),dp(6),p);canvas.drawCircle(-dp(13),-dp(25),dp(3),p);canvas.drawCircle(dp(13),-dp(25),dp(3),p);
+            stroke(canvas,-dp(34),-dp(59),-dp(12),-dp(62),0xFF9B2718,5);stroke(canvas,dp(12),-dp(62),dp(34),-dp(59),0xFF9B2718,5);
+            p.setColor(0xFF9C240D);
+            if(mood==1)canvas.drawOval(-dp(10),-dp(11),dp(10),dp(6),p);
+            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(12),-dp(12),dp(12),dp(7),15,150,false,p);p.setStyle(Paint.Style.FILL);}
+            p.setColor(0xFFFFA17B);canvas.drawCircle(-dp(37),-dp(14),dp(5),p);canvas.drawCircle(dp(37),-dp(14),dp(5),p);
             canvas.restore();
-            // Облачко с репликой
-            p.setColor(dark?0xFF3A304C:0xFFFFF7D9);canvas.drawRoundRect(dp(5),dp(7),w-dp(5),dp(43),dp(15),dp(15),p);
-            p.setColor(dark?0xFFFFE8A3:0xFF553B20);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(11));
-            String shown=phrase;
-            while(p.measureText(shown)>w-dp(30) && shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";
-            canvas.drawText(shown,w/2f,dp(30),p);
-            p.setColor(cardText);p.setTextSize(dp(12));canvas.drawText("ТЫКНИ МЕНЯ! 😎",w/2f,h-dp(4),p);
-            if(jumping){bounce+=dp(4);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
+            // speech pill and speech tail
+            p.setColor(dark?0xFF30233B:0xFFFFF0D8);canvas.drawRoundRect(dp(5),dp(5),w-dp(5),dp(43),dp(16),dp(16),p);
+            Path tail=new Path();tail.moveTo(w*.50f-dp(8),dp(40));tail.lineTo(w*.50f,dp(50));tail.lineTo(w*.50f+dp(8),dp(40));tail.close();canvas.drawPath(tail,p);
+            p.setColor(dark?0xFFFFD8A2:0xFF68240F);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(11));
+            String shown=phrase;while(p.measureText(shown)>w-dp(28)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,dp(29),p);
+            p.setColor(cardText);p.setTextSize(dp(11));canvas.drawText("ТЫКНИ ОГОНЁК 🔥",w/2f,h-dp(4),p);
+            if(jumping){bounce+=dp(3);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
             else if(System.currentTimeMillis()-lastFrame>500){lastFrame=System.currentTimeMillis();postInvalidateDelayed(450);}
         }
     }
@@ -547,6 +535,18 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
         super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==7302 && resultCode==RESULT_OK && data!=null && data.getData()!=null){
+            Uri photo=data.getData();
+            try{
+                getContentResolver().takePersistableUriPermission(photo,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                getPreferences(0).edit().putString("wallpaper_uri",photo.toString()).apply();
+                Toast.makeText(this,"Фото установлено на фон! 📸",Toast.LENGTH_SHORT).show();
+                recreate();
+            }catch(Exception error){
+                Toast.makeText(this,"Не получилось сохранить доступ к фото.",Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if(requestCode==7301 && resultCode==RESULT_OK && data!=null && data.getData()!=null){
             Uri uri=data.getData();
             try{
@@ -783,6 +783,23 @@ public class MainActivity extends Activity {
         int[] colors={0xFF00D9FF,0xFFA855F7,0xFFFF45B5,0xFFFF4545,0xFF39E879,0xFFFF9D32,0xFFFFE34A,0xFFD8F4FF};
         String selectedNeonName="Голубой";
         for(int i=0;i<colors.length;i++)if(colors[i]==neonColor)selectedNeonName=colorNames[i];
+        TextView wallpaperButton=text("🖼  МОЁ ФОТО НА ФОНЕ",14,cardText,true);
+        wallpaperButton.setGravity(Gravity.CENTER);
+        wallpaperButton.setPadding(dp(12),dp(12),dp(12),dp(12));
+        wallpaperButton.setBackground(new LessonDrawable("ИЗО"));
+        box.addView(wallpaperButton);
+        wallpaperButton.setOnClickListener(v->{
+            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType("image/*");
+            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(pick,7302);
+        });
+        TextView clearWallpaper=text("Убрать своё фото · вернуть узор темы",12,mutedText,false);
+        clearWallpaper.setGravity(Gravity.CENTER);
+        clearWallpaper.setPadding(0,dp(6),0,dp(8));
+        box.addView(clearWallpaper);
+        clearWallpaper.setOnClickListener(v->{getPreferences(0).edit().remove("wallpaper_uri").apply();recreate();});
         TextView neonColorButton=text("🎨  Цвет неона: "+selectedNeonName,14,cardText,true);
         neonColorButton.setPadding(0,dp(10),0,dp(10));
         neonColorButton.setEnabled(visualTheme==2);
@@ -1076,6 +1093,61 @@ public class MainActivity extends Activity {
     }
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     private int minutes(String s){String[] p=s.split(":");return Integer.parseInt(p[0])*60+Integer.parseInt(p[1]);}
+
+    private class PagePatternDrawable extends Drawable{
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private Bitmap photo;
+        PagePatternDrawable(){
+            String saved=getPreferences(0).getString("wallpaper_uri",null);
+            if(saved!=null){
+                try{
+                    Uri uri=Uri.parse(saved);
+                    BitmapFactory.Options opts=new BitmapFactory.Options();
+                    opts.inJustDecodeBounds=true;
+                    try(InputStream in=getContentResolver().openInputStream(uri)){BitmapFactory.decodeStream(in,null,opts);}
+                    int sample=1;
+                    while(opts.outWidth/sample>1200 || opts.outHeight/sample>1800)sample*=2;
+                    opts.inJustDecodeBounds=false;opts.inSampleSize=sample;
+                    try(InputStream in=getContentResolver().openInputStream(uri)){photo=BitmapFactory.decodeStream(in,null,opts);}
+                }catch(Exception ignored){photo=null;}
+            }
+        }
+        @Override public void draw(Canvas c){
+            Rect b=getBounds();
+            if(photo!=null){
+                paint.setShader(new BitmapShader(photo,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP));
+                Matrix matrix=new Matrix();
+                float scale=Math.max((float)b.width()/photo.getWidth(),(float)b.height()/photo.getHeight());
+                matrix.setScale(scale,scale);
+                matrix.postTranslate(b.left+(b.width()-photo.getWidth()*scale)/2f,b.top+(b.height()-photo.getHeight()*scale)/2f);
+                paint.getShader().setLocalMatrix(matrix);
+                c.drawRect(b,paint);paint.setShader(null);
+                paint.setColor(dark?0x9907111B:0x88FFFFFF);c.drawRect(b,paint);paint.setColor(Color.WHITE);
+                return;
+            }
+            paint.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{pageColor,blendTheme(pageColor,themeAccent),pageColor},null,Shader.TileMode.CLAMP));
+            c.drawRect(b,paint);paint.setShader(null);
+            paint.setColor(themeAccent);paint.setAlpha(visualTheme==2?32:visualTheme==4?40:visualTheme==3?30:24);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1.4f));
+            if(visualTheme==0){ // fragmented glass panels
+                for(int y=b.top+dp(24);y<b.bottom;y+=dp(115)){c.drawRoundRect(b.left+dp(8),y,b.right-dp(8),y+dp(62),dp(18),dp(18),paint);c.drawLine(b.left+dp(22),y+dp(22),b.right-dp(25),y+dp(22),paint);}
+                for(int x=b.left+dp(28);x<b.right;x+=dp(74))c.drawLine(x,b.top,x+dp(36),b.bottom,paint);
+            }else if(visualTheme==1){ // retro film perforations and frames
+                for(int y=b.top+dp(28);y<b.bottom;y+=dp(155)){c.drawRoundRect(b.left+dp(10),y,b.right-dp(10),y+dp(90),dp(4),dp(4),paint);for(int x=b.left+dp(18);x<b.right;x+=dp(34)){c.drawRect(x,y-dp(7),x+dp(12),y+dp(2),paint);c.drawRect(x,y+dp(94),x+dp(12),y+dp(103),paint);}}
+            }else if(visualTheme==2){ // cyber circuit traces
+                for(int y=b.top+dp(30);y<b.bottom;y+=dp(125)){float x=b.left+dp(15);Path path=new Path();path.moveTo(x,y);path.lineTo(x+dp(38),y);path.lineTo(x+dp(38),y+dp(32));path.lineTo(b.right-dp(18),y+dp(32));path.lineTo(b.right-dp(18),y+dp(68));c.drawPath(path,paint);c.drawCircle(b.right-dp(18),y+dp(68),dp(5),paint);}
+            }else if(visualTheme==3){ // flowing aurora ribbons
+                for(int y=b.top+dp(65);y<b.bottom;y+=dp(190)){Path wave=new Path();wave.moveTo(b.left,y);wave.cubicTo(b.left+dp(70),y-dp(50),b.right-dp(65),y+dp(50),b.right,y);c.drawPath(wave,paint);wave.reset();wave.moveTo(b.left,y+dp(24));wave.cubicTo(b.left+dp(60),y-dp(12),b.right-dp(55),y+dp(75),b.right,y+dp(24));c.drawPath(wave,paint);}
+            }else{ // comic halftone dots and zigzag lightning
+                for(int y=b.top+dp(35);y<b.bottom;y+=dp(78))for(int x=b.left+dp(22);x<b.right;x+=dp(28))c.drawCircle(x,y,dp(2),paint);
+                for(int y=b.top+dp(80);y<b.bottom;y+=dp(220)){Path bolt=new Path();bolt.moveTo(b.right-dp(35),y);bolt.lineTo(b.right-dp(70),y+dp(42));bolt.lineTo(b.right-dp(28),y+dp(42));bolt.lineTo(b.right-dp(58),y+dp(86));c.drawPath(bolt,paint);}
+            }
+            paint.setStyle(Paint.Style.FILL);paint.setAlpha(255);
+        }
+        @Override public void setAlpha(int a){}
+        @Override public void setColorFilter(android.graphics.ColorFilter f){}
+        @Override public int getOpacity(){return photo==null?android.graphics.PixelFormat.OPAQUE:android.graphics.PixelFormat.TRANSLUCENT;}
+    }
 
     private class HeroDrawable extends Drawable{
         Paint p=new Paint(3);
