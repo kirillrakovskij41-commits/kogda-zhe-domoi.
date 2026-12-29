@@ -376,8 +376,8 @@ public class MainActivity extends Activity {
     }
 
     private void addCompactHomeButtons(LinearLayout parent){
-        String[] labels={"⌕ Поиск уроков","✎ Моё расписание","📚 Шпаргалки","➗ Калькулятор","📐 Геометрия"};
-        Runnable[] actions={()->searchLessons(),()->showCustomScheduleOptions(),()->showCheatSheetClasses(),()->showMathCalculator(),()->showGeometryCalculator()};
+        String[] labels={"⌕ Поиск уроков","✎ Моё расписание","📚 Шпаргалки","➗ Калькулятор"};
+        Runnable[] actions={()->searchLessons(),()->showCustomScheduleOptions(),()->showCheatSheetClasses(),()->showMathCalculator()};
         for(int i=0;i<labels.length;i+=2){
             LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
             LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=dp(6);parent.addView(row,rp);
@@ -1132,28 +1132,25 @@ public class MainActivity extends Activity {
             }else if(visualTheme==4){ // comic halftone dots and zigzag lightning
                 for(int y=b.top+dp(35);y<b.bottom;y+=dp(78))for(int x=b.left+dp(22);x<b.right;x+=dp(28))c.drawCircle(x,y,dp(2),paint);
                 for(int y=b.top+dp(80);y<b.bottom;y+=dp(220)){Path bolt=new Path();bolt.moveTo(b.right-dp(35),y);bolt.lineTo(b.right-dp(70),y+dp(42));bolt.lineTo(b.right-dp(28),y+dp(42));bolt.lineTo(b.right-dp(58),y+dp(86));c.drawPath(bolt,paint);}
-            }else{ // Космос: туманности, созвездия, планета и комета
-                long tick=System.currentTimeMillis()/360L;
+            }else{ // Космос: спокойный фон и редкие мерцающие звёзды
+                long tick=System.currentTimeMillis()/180L;
                 paint.setStyle(Paint.Style.FILL);
-                paint.setShader(new android.graphics.RadialGradient(b.left+b.width()*.24f,b.top+b.height()*.28f,dp(230),new int[]{0x665D43C9,0x223D5AB8,0x003D5AB8},null,Shader.TileMode.CLAMP));
+                paint.setShader(new android.graphics.RadialGradient(b.left+b.width()*.24f,b.top+b.height()*.25f,dp(210),new int[]{0x443F39A0,0x1830478A,0x003D5AB8},null,Shader.TileMode.CLAMP));
                 c.drawRect(b,paint);paint.setShader(null);
-                paint.setShader(new android.graphics.RadialGradient(b.left+b.width()*.82f,b.top+b.height()*.68f,dp(250),new int[]{0x5532A9B9,0x183A6A9A,0x003A6A9A},null,Shader.TileMode.CLAMP));
+                paint.setShader(new android.graphics.RadialGradient(b.left+b.width()*.82f,b.top+b.height()*.72f,dp(230),new int[]{0x332A879B,0x123A6A9A,0x003A6A9A},null,Shader.TileMode.CLAMP));
                 c.drawRect(b,paint);paint.setShader(null);
-                float[][] stars={{.06f,.09f},{.16f,.21f},{.29f,.08f},{.39f,.29f},{.52f,.13f},{.64f,.07f},{.77f,.22f},{.91f,.11f},{.11f,.42f},{.25f,.55f},{.44f,.46f},{.58f,.61f},{.74f,.49f},{.89f,.62f},{.08f,.79f},{.32f,.86f},{.51f,.78f},{.69f,.91f},{.86f,.82f},{.96f,.94f}};
+                float[][] stars={{.09f,.12f},{.27f,.08f},{.48f,.19f},{.76f,.11f},{.91f,.29f},{.17f,.43f},{.62f,.51f},{.84f,.73f},{.31f,.84f},{.68f,.91f}};
                 for(int i=0;i<stars.length;i++){
                     float x=b.left+b.width()*stars[i][0],y=b.top+b.height()*stars[i][1];
-                    int alpha=55+(int)((Math.sin(tick*.72+i*1.73)*.5+.5)*195);
-                    paint.setColor(i%4==0?0xFFFFE7A3:0xFFD9E4FF);paint.setAlpha(alpha);
-                    float radius=dp(i%5==0?2.5f:i%3==0?1.8f:1.1f);c.drawCircle(x,y,radius,paint);
-                    if(i%5==0){paint.setStrokeWidth(dp(1));paint.setStyle(Paint.Style.STROKE);c.drawLine(x-dp(5),y,x+dp(5),y,paint);c.drawLine(x,y-dp(5),x,y+dp(5),paint);paint.setStyle(Paint.Style.FILL);}
+                    float pulse=(float)(Math.sin(tick*.22+i*2.1)*.5+.5);
+                    paint.setColor(i%3==0?0xFFFFE9B0:0xFFDCE8FF);
+                    paint.setAlpha(35+(int)(pulse*190));
+                    float radius=dp(i%3==0?2.2f:1.35f);
+                    c.drawCircle(x,y,radius*(.75f+pulse*.45f),paint);
+                    if(i%4==0){paint.setAlpha((int)(pulse*95));paint.setStrokeWidth(dp(1));paint.setStyle(Paint.Style.STROKE);c.drawLine(x-dp(4),y,x+dp(4),y,paint);c.drawLine(x,y-dp(4),x,y+dp(4),paint);paint.setStyle(Paint.Style.FILL);}
                 }
-                paint.setColor(0xFFB8C7FF);paint.setAlpha(85);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1.3f));
-                for(int i=0;i<stars.length-1;i+=4){float x1=b.left+b.width()*stars[i][0],y1=b.top+b.height()*stars[i][1],x2=b.left+b.width()*stars[i+1][0],y2=b.top+b.height()*stars[i+1][1];c.drawLine(x1,y1,x2,y2,paint);}
-                float comet=(System.currentTimeMillis()%7000L)/7000f;
-                float cometX=b.left+dp(40)+comet*(b.width()-dp(80)),cometY=b.top+b.height()*(.34f+(float)Math.sin(comet*Math.PI*2)*.12f);
-                paint.setColor(0xFFFFFFFF);paint.setAlpha(210);paint.setStrokeWidth(dp(2.2f));c.drawLine(cometX-dp(38),cometY+dp(15),cometX,cometY,paint);
-                paint.setStyle(Paint.Style.FILL);paint.setColor(0xFFFFF2C6);c.drawCircle(cometX,cometY,dp(2.7f),paint);
-                getWindow().getDecorView().postInvalidateDelayed(360);
+                getWindow().getDecorView().postInvalidateDelayed(180);
+
             }
             paint.setStyle(Paint.Style.FILL);paint.setAlpha(255);
         }
