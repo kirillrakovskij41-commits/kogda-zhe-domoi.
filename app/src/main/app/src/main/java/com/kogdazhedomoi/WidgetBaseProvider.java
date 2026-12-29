@@ -225,7 +225,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                         int phase = now.get(Calendar.SECOND) % 4;
                         accentColor = phase == 0 ? 0xFF8B7CFF : phase == 1 ? 0xFFB8C8FF : phase == 2 ? 0xFF6EE7FF : 0xFFD5A8FF;
                         pattern = autoPatterns ? patternFor(themeSubject, patternIntensity) + "\\n✦  ·  ⋆  ·  ✧  ·  ★  ·  ✦" : "";
-
+                    }
                     views.setTextViewText(R.id.widget_subject, previewTomorrow
                             ? "Завтра: " + lesson[2]
                             : onBreak ? "Перемена ☁️"
