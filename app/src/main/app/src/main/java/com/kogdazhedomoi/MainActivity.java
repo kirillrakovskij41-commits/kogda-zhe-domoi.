@@ -317,27 +317,46 @@ public class MainActivity extends Activity {
             super.onDraw(canvas);float w=getWidth(),h=getHeight(),cx=w*.50f,cy=h*.70f+bounce;
             long now=System.currentTimeMillis();talking=now<talkUntil;
             canvas.save();canvas.translate(cx,cy);canvas.rotate(tilt+(float)Math.sin(now/480.0)*1.1f);
-            // Бананыч — банановый персонаж, не пламя: изогнутый жёлтый корпус.
-            p.setShader(new LinearGradient(-dp(42),-dp(72),dp(38),dp(55),new int[]{0xFFFFF28A,0xFFFFD83D,0xFFFFB915},null,Shader.TileMode.CLAMP));
-            Path body=new Path();body.moveTo(-dp(31),dp(38));body.cubicTo(-dp(52),dp(15),-dp(50),-dp(24),-dp(30),-dp(61));body.cubicTo(-dp(17),-dp(82),dp(3),-dp(83),dp(20),-dp(64));body.cubicTo(dp(43),-dp(38),dp(44),dp(5),dp(25),dp(36));body.cubicTo(dp(7),dp(53),-dp(15),dp(50),-dp(31),dp(38));body.close();canvas.drawPath(body,p);p.setShader(null);
-            // Маленький кончик банана и мягкая обводка.
-            p.setColor(0xFFB77A18);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawPath(body,p);p.setStyle(Paint.Style.FILL);
-            // Руки и ноги заметной толщины, с ладошками и кроссовками.
-            stroke(canvas,-dp(27),-dp(6),-dp(48),-dp(19),0xFFFFC52E,8);stroke(canvas,-dp(48),-dp(19),-dp(55),-dp(31),0xFFFFC52E,7);
-            stroke(canvas,dp(27),-dp(6),dp(47),-dp(18),0xFFFFC52E,8);stroke(canvas,dp(47),-dp(18),dp(54),-dp(31),0xFFFFC52E,7);
-            p.setColor(0xFFFFE36A);canvas.drawCircle(-dp(56),-dp(32),dp(8),p);canvas.drawCircle(dp(55),-dp(32),dp(8),p);
-            stroke(canvas,-dp(14),dp(39),-dp(17),dp(64),0xFFE5A21B,9);stroke(canvas,dp(14),dp(39),dp(17),dp(64),0xFFE5A21B,9);
-            p.setColor(0xFF4D6A83);canvas.drawRoundRect(-dp(29),dp(61),-dp(5),dp(70),dp(5),dp(5),p);canvas.drawRoundRect(dp(5),dp(61),dp(29),dp(70),dp(5),dp(5),p);
-            // Живая мимика: брови, большие глаза и сменяющийся рот.
-            p.setColor(0xFFFFFDF2);canvas.drawOval(-dp(30),-dp(48),-dp(8),-dp(17),p);canvas.drawOval(dp(8),-dp(48),dp(30),-dp(17),p);
-            p.setColor(0xFF55351B);canvas.drawOval(-dp(25),-dp(43),-dp(12),-dp(20),p);canvas.drawOval(dp(12),-dp(43),dp(25),-dp(20),p);
-            p.setColor(Color.WHITE);canvas.drawCircle(-dp(20),-dp(38),dp(4),p);canvas.drawCircle(dp(20),-dp(38),dp(4),p);
-            stroke(canvas,-dp(29),-dp(55),-dp(11),-dp(58),0xFF946018,4);stroke(canvas,dp(11),-dp(58),dp(29),-dp(55),0xFF946018,4);
-            p.setColor(0xFF7B351A);
-            if(talking && (now/130)%2==0){canvas.drawOval(-dp(9),-dp(12),dp(9),dp(7),p);p.setColor(0xFFFF8B91);canvas.drawOval(-dp(5),dp(1),dp(5),dp(5),p);}
-            else if(mood==1){canvas.drawOval(-dp(7),-dp(10),dp(7),dp(5),p);}
-            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(11),-dp(13),dp(11),dp(5),15,150,false,p);p.setStyle(Paint.Style.FILL);}
-            p.setColor(0xFFFFA17B);canvas.drawCircle(-dp(33),-dp(15),dp(5),p);canvas.drawCircle(dp(33),-dp(15),dp(5),p);
+            // Бананыч — самостоятельный огненный герой с пламенной головой и туловищем.
+            // Силуэт асимметричный и живой: это персонаж, а не значок пламени и не банан.
+            Path body=new Path();
+            body.moveTo(-dp(30),dp(42));
+            body.cubicTo(-dp(48),dp(28),-dp(47),-dp(1),-dp(34),-dp(20));
+            body.cubicTo(-dp(48),-dp(42),-dp(33),-dp(67),-dp(13),-dp(83));
+            body.cubicTo(-dp(16),-dp(62),-dp(2),-dp(52),dp(5),-dp(69));
+            body.cubicTo(dp(13),-dp(88),dp(31),-dp(95),dp(29),-dp(112));
+            body.cubicTo(dp(51),-dp(88),dp(54),-dp(60),dp(39),-dp(34));
+            body.cubicTo(dp(54),-dp(10),dp(46),dp(22),dp(29),dp(42));
+            body.cubicTo(dp(10),dp(58),-dp(13),dp(57),-dp(30),dp(42));
+            body.close();
+            p.setShadowLayer(dp(9),0,dp(3),0x88FF5A00);
+            p.setShader(new LinearGradient(-dp(35),-dp(100),dp(34),dp(48),new int[]{0xFFFFF08A,0xFFFF9D25,0xFFF04416,0xFFB92716},null,Shader.TileMode.CLAMP));
+            canvas.drawPath(body,p);p.setShader(null);p.clearShadowLayer();
+            p.setColor(0xFF8E2418);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawPath(body,p);p.setStyle(Paint.Style.FILL);
+            // Светлое ядро пламени подчёркивает объём и огненную форму.
+            Path core=new Path();core.moveTo(-dp(18),dp(31));core.cubicTo(-dp(31),dp(10),-dp(25),-dp(16),-dp(13),-dp(35));
+            core.cubicTo(-dp(12),-dp(17),dp(1),-dp(16),dp(8),-dp(34));core.cubicTo(dp(10),-dp(12),dp(27),-dp(3),dp(18),dp(24));
+            core.cubicTo(dp(9),dp(44),-dp(7),dp(45),-dp(18),dp(31));core.close();
+            p.setShader(new LinearGradient(0,-dp(35),0,dp(43),new int[]{0xFFFFD95A,0xFFFFB12D,0xFFFF7420},null,Shader.TileMode.CLAMP));canvas.drawPath(core,p);p.setShader(null);
+            // Длинные мультяшные руки с локтями и ладонями.
+            stroke(canvas,-dp(29),-dp(12),-dp(49),-dp(23),0xFFE94B1D,10);stroke(canvas,-dp(49),-dp(23),-dp(61),-dp(43),0xFFFF8A24,9);
+            stroke(canvas,dp(29),-dp(12),dp(49),-dp(24),0xFFE94B1D,10);stroke(canvas,dp(49),-dp(24),dp(61),-dp(43),0xFFFF8A24,9);
+            p.setColor(0xFFFFB23B);canvas.drawCircle(-dp(63),-dp(46),dp(8),p);canvas.drawCircle(dp(63),-dp(46),dp(8),p);
+            stroke(canvas,-dp(67),-dp(50),-dp(72),-dp(55),0xFFFFB23B,4);stroke(canvas,dp(67),-dp(50),dp(72),-dp(55),0xFFFFB23B,4);
+            // Ноги длиннее и заметнее; кеды контрастные, чтобы силуэт читался целиком.
+            stroke(canvas,-dp(13),dp(40),-dp(18),dp(69),0xFFB93420,11);stroke(canvas,dp(13),dp(40),dp(18),dp(69),0xFFB93420,11);
+            p.setColor(0xFF263B59);canvas.drawRoundRect(-dp(32),dp(65),-dp(7),dp(76),dp(6),dp(6),p);canvas.drawRoundRect(dp(7),dp(65),dp(32),dp(76),dp(6),dp(6),p);
+            p.setColor(0xFFFFD45B);canvas.drawRoundRect(-dp(29),dp(66),-dp(11),dp(69),dp(2),dp(2),p);canvas.drawRoundRect(dp(11),dp(66),dp(29),dp(69),dp(2),dp(2),p);
+            // Большие глаза, выразительные брови и рот, который двигается во время реплики.
+            p.setColor(0xFFFFFDF2);canvas.drawOval(-dp(29),-dp(54),-dp(7),-dp(23),p);canvas.drawOval(dp(7),-dp(54),dp(29),-dp(23),p);
+            p.setColor(0xFF54251C);canvas.drawOval(-dp(24),-dp(49),-dp(11),-dp(26),p);canvas.drawOval(dp(11),-dp(49),dp(24),-dp(26),p);
+            p.setColor(Color.WHITE);canvas.drawCircle(-dp(20),-dp(44),dp(4),p);canvas.drawCircle(dp(16),-dp(44),dp(4),p);
+            stroke(canvas,-dp(30),-dp(61),-dp(10),-dp(58),0xFF7E2419,4);stroke(canvas,dp(10),-dp(58),dp(30),-dp(62),0xFF7E2419,4);
+            p.setColor(0xFF70251C);
+            if(talking && (now/130)%2==0){canvas.drawOval(-dp(9),-dp(17),dp(9),dp(4),p);p.setColor(0xFFFF8B91);canvas.drawOval(-dp(5),-dp(2),dp(5),dp(2),p);}
+            else if(mood==1){canvas.drawOval(-dp(7),-dp(15),dp(7),dp(1),p);}
+            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(11),-dp(18),dp(11),dp(2),15,150,false,p);p.setStyle(Paint.Style.FILL);}
+            p.setColor(0xFFFFA17B);canvas.drawCircle(-dp(32),-dp(21),dp(5),p);canvas.drawCircle(dp(32),-dp(21),dp(5),p);
             canvas.restore();
             // Реплика вылетает от рта: плавно растёт и перемещается вверх, вместо прямоугольника в углу.
             if(bubbleAnimating){bubbleProgress=Math.min(1f,bubbleProgress+0.075f);if(bubbleProgress>=1f)bubbleAnimating=false;}
