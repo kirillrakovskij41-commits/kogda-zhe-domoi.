@@ -386,16 +386,16 @@ public class MainActivity extends Activity {
     }
     private String solveMathProblem(String raw){
         String x=raw.trim().toLowerCase(new Locale("ru")).replace(',','.').replace("процентов","%").replace("процента","%").replace("процент","%");
-        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^([0-9]+(?:\\\\.[0-9]+)?)\\\\s*%\\\\s*от\\\\s*([0-9]+(?:\\\\.[0-9]+)?)$").matcher(x);
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^([0-9]+(?:\\.[0-9]+)?)\\s*%\\s*от\\s*([0-9]+(?:\\.[0-9]+)?)$").matcher(x);
         if(m.matches()){double pct=Double.parseDouble(m.group(1)),base=Double.parseDouble(m.group(2)),v=base*pct/100;return "Решение:\\n1) "+pct+"% = "+pct+"/100 = "+(pct/100)+"\\n2) "+base+" × "+pct+"/100 = "+fmt(v)+"\\nОтвет: "+fmt(v);}
-        m=java.util.regex.Pattern.compile("^([0-9]+(?:\\\\.[0-9]+)?)\\\\s*([+-])\\\\s*([0-9]+(?:\\\\.[0-9]+)?)\\\\s*%$").matcher(x);
+        m=java.util.regex.Pattern.compile("^([0-9]+(?:\\.[0-9]+)?)\\s*([+-])\\s*([0-9]+(?:\\.[0-9]+)?)\\s*%$").matcher(x);
         if(m.matches()){double base=Double.parseDouble(m.group(1)),pct=Double.parseDouble(m.group(3)),delta=base*pct/100,v=base+(m.group(2).equals("+")?delta:-delta);return "Решение:\\n1) "+pct+"% от "+base+" = "+fmt(delta)+"\\n2) "+base+(m.group(2).equals("+")?" + ":" − ")+fmt(delta)+" = "+fmt(v)+"\\nОтвет: "+fmt(v);}
-        String[] t=x.split("\\\\s+");if(t.length==3){double value;
+        String[] t=x.split("\\s+");if(t.length==3){double value;
             if(t[0].contains("/")||t[2].contains("/")){long[] a=parseFraction(t[0]),b=parseFraction(t[2]);long n,d;switch(t[1]){case "+":n=a[0]*b[1]+b[0]*a[1];d=a[1]*b[1];break;case "-":case "−":n=a[0]*b[1]-b[0]*a[1];d=a[1]*b[1];break;case "*":case "×":n=a[0]*b[0];d=a[1]*b[1];break;case "/":case "÷":if(b[0]==0)throw new ArithmeticException();n=a[0]*b[1];d=a[1]*b[0];break;default:throw new IllegalArgumentException();}if(d==0)throw new ArithmeticException();if(d<0){n=-n;d=-d;}long g=gcd(Math.abs(n),d);n/=g;d/=g;value=(double)n/d;return "Решение:\\n"+t[0]+" "+t[1]+" "+t[2]+" = "+(d==1?n:n+"/"+d)+"\\nДесятичный вид: "+fmt(value);}
             double a=Double.parseDouble(t[0]),b=Double.parseDouble(t[2]);switch(t[1]){case "+":value=a+b;break;case "-":case "−":value=a-b;break;case "*":case "×":value=a*b;break;case "/":case "÷":if(b==0)throw new ArithmeticException();value=a/b;break;default:throw new IllegalArgumentException();}return "Решение:\\n"+a+" "+t[1]+" "+b+" = "+fmt(value)+"\\nОтвет: "+fmt(value);}
         throw new IllegalArgumentException();
     }
-    private String fmt(double v){if(Double.isNaN(v)||Double.isInfinite(v))throw new ArithmeticException();return String.format(Locale.US,"%.6f",v).replaceAll("0+$","").replaceAll("\\\\.$","");}
+    private String fmt(double v){if(Double.isNaN(v)||Double.isInfinite(v))throw new ArithmeticException();return String.format(Locale.US,"%.6f",v).replaceAll("0+$","").replaceAll("\\.$","");}
     private void showGeometryCalculator(){
         String[] shapes={"Прямоугольник","Квадрат","Треугольник (по основанию и высоте)","Круг"};
         new AlertDialog.Builder(this).setTitle("📐 Геометрический калькулятор").setItems(shapes,(d,which)->{
