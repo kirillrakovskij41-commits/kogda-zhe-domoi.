@@ -411,7 +411,10 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             channel.setDescription("Редкие сообщения Бананыча о приближении свободы");
             nm.createNotificationChannel(channel);
         }
-        android.app.Notification notification=new android.app.Notification.Builder(context)
+        android.app.Notification.Builder builder=android.os.Build.VERSION.SDK_INT>=26
+                ? new android.app.Notification.Builder(context,"banana_freedom")
+                : new android.app.Notification.Builder(context);
+        android.app.Notification notification=builder
                 .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText(message)
                 .setStyle(new android.app.Notification.BigTextStyle().bigText(message)).setAutoCancel(true)
                 .setCategory(android.app.Notification.CATEGORY_EVENT).setPriority(android.app.Notification.PRIORITY_HIGH).build();
