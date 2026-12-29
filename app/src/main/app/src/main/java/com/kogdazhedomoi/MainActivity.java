@@ -1105,10 +1105,11 @@ public class MainActivity extends Activity {
                 paint.getShader().setLocalMatrix(matrix);
                 c.drawRect(b,paint);paint.setShader(null);
                 paint.setColor(dark?0x9907111B:0x88FFFFFF);c.drawRect(b,paint);paint.setColor(Color.WHITE);
-                return;
+                if(visualTheme!=5)return;
+            }else{
+                paint.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{pageColor,blendTheme(pageColor,themeAccent),pageColor},null,Shader.TileMode.CLAMP));
+                c.drawRect(b,paint);paint.setShader(null);
             }
-            paint.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{pageColor,blendTheme(pageColor,themeAccent),pageColor},null,Shader.TileMode.CLAMP));
-            c.drawRect(b,paint);paint.setShader(null);
             int flowPhase=(int)((System.currentTimeMillis()/600L)%3);int flowingAccent=visualTheme==2?(flowPhase==0?neonColor:flowPhase==1?0xFFFF4FD8:0xFF9B7CFF):visualTheme==3?(flowPhase==0?0xFF42E6B4:flowPhase==1?0xFF79F2D0:0xFF69D9FF):visualTheme==4?(flowPhase==0?0xFFFF4FD8:flowPhase==1?0xFF8BFF70:0xFFFFE45E):themeAccent;paint.setColor(visualTheme>=2&&visualTheme<=4?flowingAccent:themeAccent);paint.setAlpha(visualTheme==2?32:visualTheme==4?40:visualTheme==3?30:visualTheme==5?44:24);if(visualTheme>=2&&visualTheme<=4)getWindow().getDecorView().postInvalidateDelayed(420);
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1.4f));
             if(visualTheme==0){ // fragmented glass panels
@@ -1123,10 +1124,28 @@ public class MainActivity extends Activity {
             }else if(visualTheme==4){ // comic halftone dots and zigzag lightning
                 for(int y=b.top+dp(35);y<b.bottom;y+=dp(78))for(int x=b.left+dp(22);x<b.right;x+=dp(28))c.drawCircle(x,y,dp(2),paint);
                 for(int y=b.top+dp(80);y<b.bottom;y+=dp(220)){Path bolt=new Path();bolt.moveTo(b.right-dp(35),y);bolt.lineTo(b.right-dp(70),y+dp(42));bolt.lineTo(b.right-dp(28),y+dp(42));bolt.lineTo(b.right-dp(58),y+dp(86));c.drawPath(bolt,paint);}
-            }else{ // Космос: мерцающие точки
-                long tick=System.currentTimeMillis()/420L;paint.setStyle(Paint.Style.FILL);
-                for(int row=0;row<18;row++)for(int col=0;col<7;col++){int seed=row*31+col*17;float x=b.left+dp(13+((seed*23)%Math.max(30,(int)(b.width()/dp(1)-26))));float y=b.top+dp(17+((seed*37)%Math.max(30,(int)(b.height()/dp(1)-34))));int alpha=45+(int)((Math.sin(tick+seed)*.5+.5)*190);paint.setColor(themeAccent);paint.setAlpha(alpha);c.drawCircle(x,y,dp(1+(seed%3)),paint);}
-                paint.setStyle(Paint.Style.STROKE);paint.setColor(0xFFB6C5FF);paint.setAlpha(42);for(int k=0;k<4;k++)c.drawCircle(b.left+dp(28+k*54),b.top+dp(60+k*87),dp(20+k*8),paint);getWindow().getDecorView().postInvalidateDelayed(420);
+            }else{ // Космос: туманности, созвездия, планета и комета
+                long tick=System.currentTimeMillis()/360L;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setShader(new android.graphics.RadialGradient(b.left+b.width()*.24f,b.top+b.height()*.28f,dp(230),new int[]{0x665D43C9,0x223D5AB8,0x003D5AB8},null,Shader.TileMode.CLAMP));
+                c.drawRect(b,paint);paint.setShader(null);
+                paint.setShader(new android.graphics.RadialGradient(b.left+b.width()*.82f,b.top+b.height()*.68f,dp(250),new int[]{0x5532A9B9,0x183A6A9A,0x003A6A9A},null,Shader.TileMode.CLAMP));
+                c.drawRect(b,paint);paint.setShader(null);
+                float[][] stars={{.06f,.09f},{.16f,.21f},{.29f,.08f},{.39f,.29f},{.52f,.13f},{.64f,.07f},{.77f,.22f},{.91f,.11f},{.11f,.42f},{.25f,.55f},{.44f,.46f},{.58f,.61f},{.74f,.49f},{.89f,.62f},{.08f,.79f},{.32f,.86f},{.51f,.78f},{.69f,.91f},{.86f,.82f},{.96f,.94f}};
+                for(int i=0;i<stars.length;i++){
+                    float x=b.left+b.width()*stars[i][0],y=b.top+b.height()*stars[i][1];
+                    int alpha=55+(int)((Math.sin(tick*.72+i*1.73)*.5+.5)*195);
+                    paint.setColor(i%4==0?0xFFFFE7A3:0xFFD9E4FF);paint.setAlpha(alpha);
+                    float radius=dp(i%5==0?2.5f:i%3==0?1.8f:1.1f);c.drawCircle(x,y,radius,paint);
+                    if(i%5==0){paint.setStrokeWidth(dp(1));paint.setStyle(Paint.Style.STROKE);c.drawLine(x-dp(5),y,x+dp(5),y,paint);c.drawLine(x,y-dp(5),x,y+dp(5),paint);paint.setStyle(Paint.Style.FILL);}
+                }
+                paint.setColor(0xFFB8C7FF);paint.setAlpha(85);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1.3f));
+                for(int i=0;i<stars.length-1;i+=4){float x1=b.left+b.width()*stars[i][0],y1=b.top+b.height()*stars[i][1],x2=b.left+b.width()*stars[i+1][0],y2=b.top+b.height()*stars[i+1][1];c.drawLine(x1,y1,x2,y2,paint);}
+                float comet=(System.currentTimeMillis()%7000L)/7000f;
+                float cometX=b.left+dp(40)+comet*(b.width()-dp(80)),cometY=b.top+b.height()*(.34f+(float)Math.sin(comet*Math.PI*2)*.12f);
+                paint.setColor(0xFFFFFFFF);paint.setAlpha(210);paint.setStrokeWidth(dp(2.2f));c.drawLine(cometX-dp(38),cometY+dp(15),cometX,cometY,paint);
+                paint.setStyle(Paint.Style.FILL);paint.setColor(0xFFFFF2C6);c.drawCircle(cometX,cometY,dp(2.7f),paint);
+                getWindow().getDecorView().postInvalidateDelayed(360);
             }
             paint.setStyle(Paint.Style.FILL);paint.setAlpha(255);
         }
@@ -1169,7 +1188,12 @@ public class MainActivity extends Activity {
             }else if(visualTheme==0){ // холодные тонкие контуры стекла
                 c.drawCircle(b.right-dp(25),b.top+dp(25),dp(38),p);c.drawCircle(b.right-dp(25),b.top+dp(25),dp(52),p);
                 c.drawLine(b.left+dp(16),b.top+dp(16),b.left+dp(68),b.top+dp(16),p);
-            }else{for(int k=0;k<9;k++){float x=b.left+dp(18+(k*41)%Math.max(40,(int)(b.width()/dp(1)-36)));float y=b.top+dp(13+(k*29)%Math.max(30,(int)(b.height()/dp(1)-26)));c.drawCircle(x,y,dp(k%3==0?3:1.7f),p);if(k%3==0){c.drawLine(x-dp(6),y,x+dp(6),y,p);c.drawLine(x,y-dp(6),x,y+dp(6),p);}}}
+            }else{
+                 p.setAlpha(65);c.drawCircle(b.right-dp(48),b.top+dp(42),dp(31),p);
+                 p.setAlpha(120);c.drawOval(b.right-dp(102),b.top+dp(29),b.right+dp(7),b.top+dp(55),p);
+                 p.setAlpha(70);c.drawOval(b.right-dp(111),b.top+dp(23),b.right+dp(16),b.top+dp(61),p);
+                 p.setAlpha(145);for(int k=0;k<14;k++){float x=b.left+dp(14+(k*37)%Math.max(40,(int)(b.width()/dp(1)-28)));float y=b.top+dp(12+(k*29)%Math.max(30,(int)(b.height()/dp(1)-24)));c.drawCircle(x,y,dp(k%4==0?2.4f:1.3f),p);if(k%4==0){c.drawLine(x-dp(5),y,x+dp(5),y,p);c.drawLine(x,y-dp(5),x,y+dp(5),p);}}
+             }
             p.setStyle(Paint.Style.FILL);
         }
         @Override public void setAlpha(int a){} @Override public void setColorFilter(android.graphics.ColorFilter f){} @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
@@ -1179,7 +1203,12 @@ public class MainActivity extends Activity {
         private final String subject;private final Paint p=new Paint(3);
         LessonDrawable(String s){subject=s;}
         private void drawSubjectTexture(Canvas c,Rect b,String s,int ink){
-            p.setColor(ink);p.setAlpha(visualTheme==2?38:visualTheme==4?42:visualTheme==5?48:visualTheme==1?36:30);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.15f));float sx=dp(72),sy=dp(54);
+            p.setColor(ink);p.setAlpha(visualTheme==2?38:visualTheme==4?42:visualTheme==5?68:visualTheme==1?36:30);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.15f));float sx=dp(72),sy=dp(54);
+            if(visualTheme==5){
+                for(int row=0;row<3;row++)for(int col=0;col<5;col++){float x=b.left+dp(18+col*62),y=b.top+dp(16+row*42);c.drawCircle(x,y,dp((row+col)%4==0?3:1.6f),p);}
+                c.drawArc(b.right-dp(92),b.top-dp(24),b.right+dp(16),b.top+dp(84),8,160,false,p);
+                c.drawArc(b.right-dp(82),b.top-dp(14),b.right+dp(6),b.top+dp(74),8,160,false,p);
+            }
             if(s.contains("Рус")){for(float y=b.top+dp(12);y<b.bottom;y+=sy)for(float x=b.left+dp(18);x<b.right;x+=sx){Path q=new Path();q.moveTo(x,y-dp(10));q.lineTo(x+dp(9),y);q.lineTo(x,y+dp(10));q.lineTo(x-dp(9),y);q.close();c.drawPath(q,p);c.drawCircle(x,y,dp(3),p);c.drawLine(x-dp(15),y-dp(15),x-dp(8),y-dp(8),p);c.drawLine(x+dp(15),y+dp(15),x+dp(8),y+dp(8),p);}}
             else if(s.contains("Англ")){for(float y=b.top+dp(10);y<b.bottom;y+=sy)for(float x=b.left+dp(10);x<b.right;x+=sx){RectF f=new RectF(x,y,x+dp(34),y+dp(24));c.drawRect(f,p);c.drawLine(f.left,f.top,f.right,f.bottom,p);c.drawLine(f.right,f.top,f.left,f.bottom,p);c.drawLine(f.centerX(),f.top,f.centerX(),f.bottom,p);c.drawLine(f.left,f.centerY(),f.right,f.centerY(),p);}}
             else if(s.contains("Биол")){for(float y=b.top+dp(14);y<b.bottom;y+=sy)for(float x=b.left+dp(14);x<b.right;x+=sx){c.drawCircle(x,y,dp(15),p);c.drawCircle(x+dp(3),y-dp(2),dp(5),p);c.drawCircle(x-dp(7),y+dp(6),dp(2),p);c.drawLine(x-dp(12),y-dp(5),x+dp(11),y+dp(8),p);}}
