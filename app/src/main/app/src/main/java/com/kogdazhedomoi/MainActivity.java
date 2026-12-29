@@ -300,58 +300,61 @@ public class MainActivity extends Activity {
 
     private class BananaBuddy extends View{
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private float bounce=0f,tilt=0f;
-        private boolean jumping=false;
-        private String phrase="ЙОУ! Я БАНАНЫЧ 🔥";
+        private float bounce=0f,tilt=0f,bubbleProgress=1f;
+        private boolean jumping=false,bubbleAnimating=false,talking=false;
+        private String phrase="Привет! Я Бананыч 🍌";
         private int mood=0;
-        private long lastFrame=0;
-        BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        private long talkUntil=System.currentTimeMillis()+1800;
+        BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);postInvalidateDelayed(25);}
         void poke(){
-            jumping=true;bounce=-dp(25);tilt=(float)(Math.random()*16-8);
-            String[] phrases={"ОГОНЬ В ЧАТЕ! 🔥","СВОБОДА УЖЕ НА ПОДХОДЕ!","БРАТ, МЫ ПОЧТИ ДОМА!","ЕЩЁ ЧУТЬ-ЧУТЬ — И ЗВОНОК!","Я СЕГОДНЯ НА МАКСИМАЛКАХ!","ШКОЛА? НЕ СЛЫШАЛ. Я ПЛАМЯ!","УРОК ТАЕТ, КАК МОЯ ЭНЕРГИЯ!","ДОМОЙ НА ВСЕХ ПАРАХ! 🏠","БАНАНЫЧ ВКЛЮЧИЛ РЕЖИМ ОГНЯ!","НЕ ГАСИ МОЙ ПОЖАР!","ФИНИШ БЛИЖЕ, ЧЕМ КАЖЕТСЯ!","Я ПОДМИГНУЛ — УРОК УКОРОТИЛСЯ 😏","ЗВОНОК, Я ТЕБЯ ЧУВСТВУЮ!","ТЫ ЛЕГЕНДА, Я ТВОЙ ОГОНЁК!","СВОБОДААА! ДЕРЖИМ КУРС!","ЕЩЁ ТАП — И Я ВЗЛЕЧУ! ⚡"};
-            phrase=phrases[(int)(Math.random()*phrases.length)];mood=(mood+1)%3;invalidate();
+            jumping=true;bounce=-dp(24);tilt=(float)(Math.random()*12-6);
+            String[] phrases={"Йоу, я Бананыч!","Свобода уже рядом!","Бро, держим курс домой!","Ещё немного — и звонок!","Ты сегодня машина!","Урок тает, как мороженое!","Домой на всех парах!","Финиш ближе, чем кажется!","Я верю в тебя!","Звонок, я тебя слышу!","Свободааа!","Ты легенда, брат!","Скоро можно выдохнуть!","Учёба не победит наш настрой!","Пять минут славы — и домой!","Я тут для поддержки 🍌"};
+            phrase=phrases[(int)(Math.random()*phrases.length)];mood=(mood+1)%4;
+            bubbleProgress=0f;bubbleAnimating=true;talking=true;talkUntil=System.currentTimeMillis()+1700;invalidate();
         }
         private void stroke(Canvas c,float x1,float y1,float x2,float y2,int color,float width){
             p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(width));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
         }
         @Override protected void onDraw(Canvas canvas){
-            super.onDraw(canvas);float w=getWidth(),h=getHeight(),cx=w*.50f,cy=h*.69f+bounce;
-            canvas.save();canvas.translate(cx,cy);canvas.rotate(tilt+(float)Math.sin(System.currentTimeMillis()/360.0)*1.6f);
-            // flame-shaped orange head/body, with the same warm silhouette language as the reference
-            p.setShader(new LinearGradient(-dp(48),-dp(105),dp(48),dp(48),new int[]{0xFFFF6A1A,0xFFFF3B08,0xFFFF8500},null,Shader.TileMode.CLAMP));
-            Path flame=new Path();flame.moveTo(-dp(42),dp(35));
-            flame.cubicTo(-dp(65),dp(8),-dp(55),-dp(48),-dp(35),-dp(76));
-            flame.cubicTo(-dp(28),-dp(58),-dp(12),-dp(72),-dp(4),-dp(112));
-            flame.cubicTo(dp(20),-dp(84),dp(23),-dp(62),dp(35),-dp(78));
-            flame.cubicTo(dp(60),-dp(45),dp(57),dp(14),dp(35),dp(37));
-            flame.cubicTo(dp(12),dp(52),-dp(20),dp(52),-dp(42),dp(35));flame.close();canvas.drawPath(flame,p);p.setShader(null);
-            p.setShader(new LinearGradient(-dp(20),-dp(70),dp(20),dp(30),new int[]{0xFFFFC52E,0xFFFF9B12,0xFFFF6A00},null,Shader.TileMode.CLAMP));
-            Path face=new Path();face.moveTo(-dp(28),dp(26));face.cubicTo(-dp(40),-dp(8),-dp(30),-dp(52),-dp(13),-dp(68));face.cubicTo(dp(5),-dp(85),dp(28),-dp(45),dp(28),-dp(5));face.cubicTo(dp(30),dp(22),dp(5),dp(38),-dp(28),dp(26));face.close();canvas.drawPath(face,p);p.setShader(null);
-            // arms raised from shoulders, with little mitten hands
-            stroke(canvas,-dp(37),-dp(10),-dp(62),-dp(30),0xFFFF6A18,7);stroke(canvas,-dp(62),-dp(30),-dp(70),-dp(48),0xFFFF6A18,6);
-            stroke(canvas,dp(37),-dp(10),dp(61),-dp(29),0xFFFF6A18,7);stroke(canvas,dp(61),-dp(29),dp(68),-dp(47),0xFFFF6A18,6);
-            p.setColor(0xFFFFB52E);canvas.drawCircle(-dp(70),-dp(49),dp(8),p);canvas.drawCircle(dp(68),-dp(48),dp(8),p);
-            // tall legs with rounded shoes
-            stroke(canvas,-dp(18),dp(38),-dp(21),dp(82),0xFFFF7A13,10);stroke(canvas,dp(18),dp(38),dp(22),dp(82),0xFFFF7A13,10);
-            p.setColor(0xFFFFA51B);canvas.drawRoundRect(-dp(34),dp(78),-dp(8),dp(89),dp(6),dp(6),p);canvas.drawRoundRect(dp(8),dp(78),dp(35),dp(89),dp(6),dp(6),p);
-            // large glossy eyes, eyebrows and smiling mouth
-            p.setColor(0xFFFFF6DE);canvas.drawOval(-dp(34),-dp(51),-dp(7),-dp(15),p);canvas.drawOval(dp(7),-dp(51),dp(34),-dp(15),p);
-            p.setColor(0xFF6A1A0B);canvas.drawOval(-dp(29),-dp(46),-dp(11),-dp(19),p);canvas.drawOval(dp(11),-dp(46),dp(29),-dp(19),p);
-            p.setColor(Color.WHITE);canvas.drawCircle(-dp(20),-dp(39),dp(6),p);canvas.drawCircle(dp(20),-dp(39),dp(6),p);canvas.drawCircle(-dp(13),-dp(25),dp(3),p);canvas.drawCircle(dp(13),-dp(25),dp(3),p);
-            stroke(canvas,-dp(34),-dp(59),-dp(12),-dp(62),0xFF9B2718,5);stroke(canvas,dp(12),-dp(62),dp(34),-dp(59),0xFF9B2718,5);
-            p.setColor(0xFF9C240D);
-            if(mood==1)canvas.drawOval(-dp(10),-dp(11),dp(10),dp(6),p);
-            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(12),-dp(12),dp(12),dp(7),15,150,false,p);p.setStyle(Paint.Style.FILL);}
-            p.setColor(0xFFFFA17B);canvas.drawCircle(-dp(37),-dp(14),dp(5),p);canvas.drawCircle(dp(37),-dp(14),dp(5),p);
+            super.onDraw(canvas);float w=getWidth(),h=getHeight(),cx=w*.50f,cy=h*.70f+bounce;
+            long now=System.currentTimeMillis();talking=now<talkUntil;
+            canvas.save();canvas.translate(cx,cy);canvas.rotate(tilt+(float)Math.sin(now/480.0)*1.1f);
+            // Бананыч — банановый персонаж, не пламя: изогнутый жёлтый корпус.
+            p.setShader(new LinearGradient(-dp(42),-dp(72),dp(38),dp(55),new int[]{0xFFFFF28A,0xFFFFD83D,0xFFFFB915},null,Shader.TileMode.CLAMP));
+            Path body=new Path();body.moveTo(-dp(31),dp(38));body.cubicTo(-dp(52),dp(15),-dp(50),-dp(24),-dp(30),-dp(61));body.cubicTo(-dp(17),-dp(82),dp(3),-dp(83),dp(20),-dp(64));body.cubicTo(dp(43),-dp(38),dp(44),dp(5),dp(25),dp(36));body.cubicTo(dp(7),dp(53),-dp(15),dp(50),-dp(31),dp(38));body.close();canvas.drawPath(body,p);p.setShader(null);
+            // Маленький кончик банана и мягкая обводка.
+            p.setColor(0xFFB77A18);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawPath(body,p);p.setStyle(Paint.Style.FILL);
+            // Руки и ноги заметной толщины, с ладошками и кроссовками.
+            stroke(canvas,-dp(27),-dp(6),-dp(48),-dp(19),0xFFFFC52E,8);stroke(canvas,-dp(48),-dp(19),-dp(55),-dp(31),0xFFFFC52E,7);
+            stroke(canvas,dp(27),-dp(6),dp(47),-dp(18),0xFFFFC52E,8);stroke(canvas,dp(47),-dp(18),dp(54),-dp(31),0xFFFFC52E,7);
+            p.setColor(0xFFFFE36A);canvas.drawCircle(-dp(56),-dp(32),dp(8),p);canvas.drawCircle(dp(55),-dp(32),dp(8),p);
+            stroke(canvas,-dp(14),dp(39),-dp(17),dp(64),0xFFE5A21B,9);stroke(canvas,dp(14),dp(39),dp(17),dp(64),0xFFE5A21B,9);
+            p.setColor(0xFF4D6A83);canvas.drawRoundRect(-dp(29),dp(61),-dp(5),dp(70),dp(5),dp(5),p);canvas.drawRoundRect(dp(5),dp(61),dp(29),dp(70),dp(5),dp(5),p);
+            // Живая мимика: брови, большие глаза и сменяющийся рот.
+            p.setColor(0xFFFFFDF2);canvas.drawOval(-dp(30),-dp(48),-dp(8),-dp(17),p);canvas.drawOval(dp(8),-dp(48),dp(30),-dp(17),p);
+            p.setColor(0xFF55351B);canvas.drawOval(-dp(25),-dp(43),-dp(12),-dp(20),p);canvas.drawOval(dp(12),-dp(43),dp(25),-dp(20),p);
+            p.setColor(Color.WHITE);canvas.drawCircle(-dp(20),-dp(38),dp(4),p);canvas.drawCircle(dp(20),-dp(38),dp(4),p);
+            stroke(canvas,-dp(29),-dp(55),-dp(11),-dp(58),0xFF946018,4);stroke(canvas,dp(11),-dp(58),dp(29),-dp(55),0xFF946018,4);
+            p.setColor(0xFF7B351A);
+            if(talking && (now/130)%2==0){canvas.drawOval(-dp(9),-dp(12),dp(9),dp(7),p);p.setColor(0xFFFF8B91);canvas.drawOval(-dp(5),dp(1),dp(5),dp(5),p);}
+            else if(mood==1){canvas.drawOval(-dp(7),-dp(10),dp(7),dp(5),p);}
+            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(11),-dp(13),dp(11),dp(5),15,150,false,p);p.setStyle(Paint.Style.FILL);}
+            p.setColor(0xFFFFA17B);canvas.drawCircle(-dp(33),-dp(15),dp(5),p);canvas.drawCircle(dp(33),-dp(15),dp(5),p);
             canvas.restore();
-            // speech pill and speech tail
-            p.setColor(dark?0xFF30233B:0xFFFFF0D8);canvas.drawRoundRect(dp(5),dp(5),w-dp(5),dp(43),dp(16),dp(16),p);
-            Path tail=new Path();tail.moveTo(w*.50f-dp(8),dp(40));tail.lineTo(w*.50f,dp(50));tail.lineTo(w*.50f+dp(8),dp(40));tail.close();canvas.drawPath(tail,p);
-            p.setColor(dark?0xFFFFD8A2:0xFF68240F);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(11));
-            String shown=phrase;while(p.measureText(shown)>w-dp(28)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,dp(29),p);
-            p.setColor(cardText);p.setTextSize(dp(11));canvas.drawText("ТЫКНИ ОГОНЁК 🔥",w/2f,h-dp(4),p);
+            // Реплика вылетает от рта: плавно растёт и перемещается вверх, вместо прямоугольника в углу.
+            if(bubbleAnimating){bubbleProgress=Math.min(1f,bubbleProgress+0.075f);if(bubbleProgress>=1f)bubbleAnimating=false;}
+            float t=bubbleAnimating?bubbleProgress:1f;float eased=1f-(1f-t)*(1f-t);
+            float bubbleY=h*.14f+(1f-eased)*h*.43f;float alpha=Math.min(255,(int)(255*eased));
+            float bubbleW=Math.min(w-dp(12),Math.max(dp(125),p.measureText(phrase)+dp(28)));
+            float left=(w-bubbleW)/2f;float top=bubbleY;
+            p.setColor((alpha<<24)|(dark?0x0030233B:0x00FFF0D8));canvas.drawRoundRect(left,top,left+bubbleW,top+dp(39),dp(15),dp(15),p);
+            Path tail=new Path();tail.moveTo(w/2f-dp(7),top+dp(34));tail.lineTo(w/2f,top+dp(45)+(1f-eased)*dp(22));tail.lineTo(w/2f+dp(7),top+dp(34));tail.close();canvas.drawPath(tail,p);
+            p.setColor((alpha<<24)|(dark?0x00FFD8A2:0x0068240F));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(10));
+            String shown=phrase;while(p.measureText(shown)>bubbleW-dp(18)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,top+dp(24),p);
+            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА БАНАНЫЧА 🍌",w/2f,h-dp(3),p);
             if(jumping){bounce+=dp(3);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
-            else if(System.currentTimeMillis()-lastFrame>500){lastFrame=System.currentTimeMillis();postInvalidateDelayed(450);}
+            else if(bubbleAnimating||talking){postInvalidateDelayed(35);}
+            else postInvalidateDelayed(450);
         }
     }
 
