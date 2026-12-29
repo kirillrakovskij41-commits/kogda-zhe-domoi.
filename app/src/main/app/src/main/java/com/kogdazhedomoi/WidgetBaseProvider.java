@@ -7,8 +7,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.BatteryManager;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 
@@ -132,7 +130,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int secondOfMinute = now.get(Calendar.SECOND);
             String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
                     now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
-            int batteryLevel = readBatteryPercent(context);
             long mascotCycle = System.currentTimeMillis() / 120000L;
             long mascotPhase = System.currentTimeMillis() % 120000L;
             boolean mascotPeek = mascotPhase < 32000L;
@@ -269,6 +266,23 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     : R.drawable.widget_bg_purple;
             views.setInt(R.id.widget_root, "setBackgroundResource", widgetBackground);
             views.setTextViewText(R.id.widget_clock, clockText);
+            String freedomText;
+            if (day < 0 || day > 4) {
+                freedomText = "СВОБОДА! 🎉";
+            } else if (previewTomorrow) {
+                freedomText = "До свободы — завтра";
+            } else {
+                String[][] freedomLessons = lessonsForDay(context, day);
+                if (freedomLessons.length == 0) {
+                    freedomText = "Свобода!";
+                } else {
+                    int freedomEnd = toMinutes(freedomLessons[freedomLessons.length - 1][1]) * 60;
+                    int nowSeconds = hour * 3600 + now.get(Calendar.MINUTE) * 60 + secondOfMinute;
+                    int secondsToFreedom = freedomEnd - nowSeconds;
+                    freedomText = secondsToFreedom <= 0 ? "СВОБОДА! 🎉" : "До свободы " + formatRemaining(secondsToFreedom);
+                }
+            }
+            views.setTextViewText(R.id.widget_freedom_label, freedomText);
             views.setTextViewText(R.id.widget_bananych, mascotPhrase);
             views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
             views.setViewVisibility(R.id.widget_mascot, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -296,9 +310,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setProgressBar(R.id.widget_battery, 100, batteryLevel < 0 ? 0 : batteryLevel, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
-            views.setTextViewText(R.id.widget_battery_label, batteryLevel >= 0 ? "АКБ · " + batteryLevel + "%" : "АКБ · —");
             views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
@@ -306,25 +318,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
 
 
 
-
-    private static int readBatteryPercent(Context context) {
-        try {
-            BatteryManager manager = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
-            if (manager != null) {
-                int value = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-                if (value >= 0 && value <= 100) return value;
-            }
-        } catch (RuntimeException ignored) { }
-        try {
-            Intent battery = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-            if (battery != null) {
-                int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-                if (level >= 0 && scale > 0) return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
-            }
-        } catch (RuntimeException ignored) { }
-        return -1;
-    }
 
     private static String[][] lessonsForDay(Context context, int day) {
         String[][] fallback = new String[LESSONS.length][];
