@@ -220,6 +220,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     } else if (visualTheme == 2) {
                         bgColor = 0xFF0D1328;
                         accentColor = neonColor;
+                    } else if (visualTheme == 5) {
+                        bgColor = 0xFF080D24;
+                        accentColor = 0xFFB8A8FF;
                     }
                     views.setTextViewText(R.id.widget_subject, previewTomorrow
                             ? "Завтра: " + lesson[2]
@@ -257,7 +260,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             PendingIntent openPending = PendingIntent.getActivity(context, 8100 + id, openApp,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.widget_root, openPending);
-            int widgetBackground = darkWidgets ? R.drawable.widget_bg_dark
+            int widgetBackground = visualTheme == 5 ? R.drawable.widget_bg_space
+                    : darkWidgets ? R.drawable.widget_bg_dark
                     : visualTheme == 0 ? R.drawable.widget_bg_blue
                     : visualTheme == 1 ? R.drawable.widget_bg_peach
                     : visualTheme == 2 ? R.drawable.widget_bg_dark
