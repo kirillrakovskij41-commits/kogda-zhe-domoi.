@@ -231,9 +231,7 @@ public class MainActivity extends Activity {
         page.addView(weekButton,weekParams);
         weekButton.setOnClickListener(v->showWeekSchedule());
 
-        addHomeButton(page,"⌕  Поиск уроков",()->searchLessons());
-        addHomeButton(page,"✎  Моё расписание",()->showCustomScheduleOptions());
-        addHomeButton(page,"📚  Шпаргалки по предметам",()->showCheatSheetClasses());
+        addCompactHomeButtons(page);
         addBananaClicker(page);
 
 
@@ -357,6 +355,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void addCompactHomeButtons(LinearLayout parent){
+        String[] labels={"⌕ Поиск уроков","✎ Моё расписание","📚 Шпаргалки","➗ Калькулятор"};
+        Runnable[] actions={()->searchLessons(),()->showCustomScheduleOptions(),()->showCheatSheetClasses(),()->showMathCalculator()};
+        for(int i=0;i<labels.length;i+=2){
+            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=dp(6);parent.addView(row,rp);
+            for(int j=i;j<Math.min(i+2,labels.length);j++){final int k=j;
+                TextView button=text(labels[j],13,cardText,true);button.setGravity(Gravity.CENTER);button.setMaxLines(2);button.setPadding(dp(8),dp(8),dp(8),dp(8));
+                button.setBackground(new LessonDrawable(j==3?"Алгебра":j==2?"Литература":"Информатика"));
+                LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,dp(48),1);if(j>i)bp.leftMargin=dp(6);row.addView(button,bp);button.setOnClickListener(v->actions[k].run());
+            }
+        }
+    }
+    private void showMathCalculator(){
+        EditText input=new EditText(this);input.setSingleLine(true);input.setText("3/4 + 2/5");input.setTextSize(18);input.setHint("пример: 1/2 * 3/7");
+        TextView output=text("Ответ появится здесь",16,cardText,true);
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(16),dp(8),dp(16),dp(8));panel.addView(text("Вычисляй дроби: сложение, вычитание, умножение и деление. Между частями выражения ставь пробелы.",12,mutedText,false));panel.addView(input);panel.addView(output);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("➗ Калькулятор дробей").setView(panel).setPositiveButton("Вычислить",(d,w)->{try{output.setText(evaluateFractionExpression(input.getText().toString()));}catch(Exception e){Toast.makeText(this,"Формат: 3/4 + 2/5",Toast.LENGTH_LONG).show();}}).setNegativeButton("Закрыть",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->{try{output.setText(evaluateFractionExpression(input.getText().toString()));}catch(Exception e){Toast.makeText(this,"Формат: 3/4 + 2/5",Toast.LENGTH_LONG).show();}}));dialog.show();
+    }
+    private String evaluateFractionExpression(String expression){
+        String[] t=expression.trim().split("\\\\s+");if(t.length!=3)throw new IllegalArgumentException();long[] a=parseFraction(t[0]),b=parseFraction(t[2]);long n,d;
+        switch(t[1]){case "+":n=a[0]*b[1]+b[0]*a[1];d=a[1]*b[1];break;case "-":case "−":n=a[0]*b[1]-b[0]*a[1];d=a[1]*b[1];break;case "*":case "×":n=a[0]*b[0];d=a[1]*b[1];break;case "/":case "÷":if(b[0]==0)throw new ArithmeticException();n=a[0]*b[1];d=a[1]*b[0];break;default:throw new IllegalArgumentException();}
+        if(d==0)throw new ArithmeticException();if(d<0){n=-n;d=-d;}long g=gcd(Math.abs(n),d);n/=g;d/=g;return "Ответ: "+(d==1?n:n+"/"+d)+"\\nДесятичный вид: "+String.format(Locale.US,"%.6f",(double)n/d);
+    }
+    private long[] parseFraction(String s){if(s.contains("/")){String[] p=s.split("/");long n=Long.parseLong(p[0]),d=Long.parseLong(p[1]);if(d==0)throw new ArithmeticException();if(d<0){n=-n;d=-d;}long g=gcd(Math.abs(n),d);return new long[]{n/g,d/g};}return new long[]{Long.parseLong(s),1};}
+    private long gcd(long a,long b){while(b!=0){long z=a%b;a=b;b=z;}return a==0?1:a;}
     private void addHomeButton(LinearLayout parent,String label,Runnable action){
         TextView button=text(label,14,cardText,true);
         button.setGravity(Gravity.CENTER);
