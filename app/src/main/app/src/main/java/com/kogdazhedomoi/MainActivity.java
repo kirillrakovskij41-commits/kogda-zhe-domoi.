@@ -1059,7 +1059,7 @@ public class MainActivity extends Activity {
             }
             paint.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{pageColor,blendTheme(pageColor,themeAccent),pageColor},null,Shader.TileMode.CLAMP));
             c.drawRect(b,paint);paint.setShader(null);
-            paint.setColor(themeAccent);paint.setAlpha(visualTheme==2?32:visualTheme==4?40:visualTheme==3?30:visualTheme==5?44:24);
+            int flowPhase=(int)((System.currentTimeMillis()/600L)%3);int flowingAccent=visualTheme==2?(flowPhase==0?neonColor:flowPhase==1?0xFFFF4FD8:0xFF9B7CFF):visualTheme==3?(flowPhase==0?0xFF42E6B4:flowPhase==1?0xFF79F2D0:0xFF69D9FF):visualTheme==4?(flowPhase==0?0xFFFF4FD8:flowPhase==1?0xFF8BFF70:0xFFFFE45E):themeAccent;paint.setColor(visualTheme>=2&&visualTheme<=4?flowingAccent:themeAccent);paint.setAlpha(visualTheme==2?32:visualTheme==4?40:visualTheme==3?30:visualTheme==5?44:24);if(visualTheme>=2&&visualTheme<=4)getWindow().getDecorView().postInvalidateDelayed(420);
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1.4f));
             if(visualTheme==0){ // fragmented glass panels
                 for(int y=b.top+dp(24);y<b.bottom;y+=dp(115)){c.drawRoundRect(b.left+dp(8),y,b.right-dp(8),y+dp(62),dp(18),dp(18),paint);c.drawLine(b.left+dp(22),y+dp(22),b.right-dp(25),y+dp(22),paint);}
