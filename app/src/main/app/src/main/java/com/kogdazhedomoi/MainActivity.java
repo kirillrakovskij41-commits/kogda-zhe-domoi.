@@ -284,6 +284,28 @@ public class MainActivity extends Activity {
         message.setGravity(Gravity.CENTER);
         card.addView(message);
 
+        buddy.setOnTouchListener((v,event)->{
+            if(event.getAction()==android.view.MotionEvent.ACTION_UP){
+                float centerX=v.getWidth()*.5f, centerY=v.getHeight()*.70f;
+                boolean legArea=event.getY()>=centerY+dp(34) && event.getY()<=centerY+dp(94)
+                    && (Math.abs(event.getX()-(centerX-dp(18)))<=dp(25)
+                        || Math.abs(event.getX()-(centerX+dp(18)))<=dp(25));
+                if(legArea){
+                    int taps=prefs.getInt("banana_leg_taps",0)+1;
+                    prefs.edit().putInt("banana_leg_taps",taps).apply();
+                    buddy.setLegTapCount(taps);
+                    if(taps>=5){
+                        message.setText("🌴 БАНАНОВАЯ ПАЛЬМА ВЫРОСЛА! Секрет разблокирован!");
+                        Toast.makeText(MainActivity.this,"🌴 Банановая пальма выросла!",Toast.LENGTH_SHORT).show();
+                    }else{
+                        message.setText("Нажми по ногам ещё "+(5-taps)+" раз — вырастет пальма! ("+taps+"/5)");
+                        Toast.makeText(MainActivity.this,"Нажатий по ногам: "+taps+"/5",Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+            }
+            return false;
+        });
         buddy.setOnClickListener(v->{
             long day=dayStamp(Calendar.getInstance());
             long storedDay=prefs.getLong("banana_daily_taps_day",0L);
@@ -315,6 +337,8 @@ public class MainActivity extends Activity {
         private boolean jumping=false,bubbleAnimating=false,talking=false;
         private String phrase="Привет! Я Бананыч 🍌";
         private int mood=0;
+        private int legTapCount=0;
+        void setLegTapCount(int count){legTapCount=count;invalidate();}
         private long talkUntil=System.currentTimeMillis()+1800;
         BananaBuddy(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);postInvalidateDelayed(25);}
         void poke(){
@@ -365,6 +389,17 @@ public class MainActivity extends Activity {
             else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(11),-dp(18),dp(11),dp(2),15,150,false,p);p.setStyle(Paint.Style.FILL);}
             p.setColor(0xFFFFA17B);canvas.drawCircle(-dp(32),-dp(21),dp(5),p);canvas.drawCircle(dp(32),-dp(21),dp(5),p);
             canvas.restore();
+            if(legTapCount>=5){
+                float px=w*.16f, py=h*.91f;
+                p.setColor(0xFF8B5A2B);canvas.drawRoundRect(px-dp(4),py-dp(42),px+dp(4),py,dp(3),dp(3),p);
+                p.setColor(0xFF31B86A);
+                for(int leaf=0;leaf<6;leaf++){
+                    canvas.save();canvas.rotate(-75+leaf*30,px,py-dp(40));
+                    canvas.drawOval(px-dp(3),py-dp(88),px+dp(10),py-dp(34),p);
+                    canvas.restore();
+                }
+                p.setColor(0xFFFFD52E);canvas.drawCircle(px,py-dp(34),dp(7),p);
+            }
             // Реплика вылетает от рта: плавно растёт и перемещается вверх, вместо прямоугольника в углу.
             if(bubbleAnimating){bubbleProgress=Math.min(1f,bubbleProgress+0.075f);if(bubbleProgress>=1f)bubbleAnimating=false;}
             float t=bubbleAnimating?bubbleProgress:1f;float eased=1f-(1f-t)*(1f-t);
@@ -375,7 +410,7 @@ public class MainActivity extends Activity {
             Path tail=new Path();tail.moveTo(w/2f-dp(7),top+dp(34));tail.lineTo(w/2f,top+dp(45)+(1f-eased)*dp(22));tail.lineTo(w/2f+dp(7),top+dp(34));tail.close();canvas.drawPath(tail,p);
             p.setColor((alpha<<24)|(dark?0x00FFD8A2:0x0068240F));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(10));
             String shown=phrase;while(p.measureText(shown)>bubbleW-dp(18)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,top+dp(24),p);
-            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА БАНАНЫЧА 🍌",w/2f,h-dp(3),p);
+            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА КОСМОБРО 🚀",w/2f,h-dp(3),p);
             if(jumping){bounce+=dp(3);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
             else if(bubbleAnimating||talking){postInvalidateDelayed(35);}
             else postInvalidateDelayed(450);
