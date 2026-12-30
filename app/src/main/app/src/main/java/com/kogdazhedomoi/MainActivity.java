@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
         page.addView(profile,profileParams);
 
         addCompactHomeButtons(page);
-        addBananaClicker(page);
+        addCosmoBroMascot(page);
 
 
 
@@ -248,7 +248,7 @@ public class MainActivity extends Activity {
 
 
 
-    private void addBananaClicker(LinearLayout parent){
+    private void addCosmoBroMascot(LinearLayout parent){
         LinearLayout card=new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16),dp(14),dp(16),dp(14));
@@ -257,150 +257,13 @@ public class MainActivity extends Activity {
         cp.topMargin=dp(12);
         parent.addView(card,cp);
 
-        TextView title=text("🚀 КОСМОБРО — КАПИТАН СВОБОДЫ",17,cardText,true);
+        TextView title=text("🚀 КОСМОБРО — ТВОЙ МАСКОТ",17,cardText,true);
         card.addView(title);
-        TextView subtitle=text("Сделай минимум 150 тапов за день, чтобы день засчитался в серию!",12,mutedText,false);
+        TextView subtitle=text("Космобро на связи! Держим курс до свободы.",12,mutedText,false);
         subtitle.setPadding(0,dp(3),0,dp(8));
         card.addView(subtitle);
-
         CosmoBro buddy=new CosmoBro(this);
         card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(218)));
-        android.content.SharedPreferences prefs=getPreferences(0);
-        buddy.setLegTapCount(prefs.getInt("banana_leg_taps",0));
-        Calendar todayCal=Calendar.getInstance();
-        long today=dayStamp(todayCal);
-        long last=prefs.getLong("banana_last_day",0L);
-        int streak=prefs.getInt("banana_streak",0);
-        int dailyTaps=prefs.getLong("banana_daily_taps_day",0L)==today
-                ? prefs.getInt("banana_daily_taps",0) : 0;
-        if(last>0 && last<today-1){
-            streak=0;
-            prefs.edit().putInt("banana_streak",0).apply();
-        }
-        TextView stats=text("🚀 Тапов сегодня: "+dailyTaps+"/150     🔥 "+(streak>=5?"Серия: "+streak+" дн.":"До серии: "+streak+"/5 дней"),14,cardText,true);
-        stats.setGravity(Gravity.CENTER);
-        stats.setPadding(0,dp(8),0,dp(5));
-        card.addView(stats);
-        TextView message=text(streak>=5 ? "СЕРИЯ АКТИВНА! Ты прошёл первые 5 дней! 🔥" : "Набирай 150 тапов ежедневно. Серия откроется на 5-й день подряд!",12,mutedText,true);
-        message.setGravity(Gravity.CENTER);
-        card.addView(message);
-
-        buddy.setOnTouchListener((v,event)->{
-            if(event.getAction()==android.view.MotionEvent.ACTION_UP){
-                float centerX=v.getWidth()*.5f, centerY=v.getHeight()*.70f;
-                boolean legArea=event.getY()>=centerY+dp(34) && event.getY()<=centerY+dp(94)
-                    && (Math.abs(event.getX()-(centerX-dp(18)))<=dp(25)
-                        || Math.abs(event.getX()-(centerX+dp(18)))<=dp(25));
-                if(legArea){
-                    int taps=prefs.getInt("banana_leg_taps",0)+1;
-                    prefs.edit().putInt("banana_leg_taps",taps).apply();
-                    buddy.setLegTapCount(taps);
-                    if(taps>=5){
-                        message.setText("🌴 БАНАНОВАЯ ПАЛЬМА ВЫРОСЛА! Секрет разблокирован!");
-                        Toast.makeText(MainActivity.this,"🌴 Банановая пальма выросла!",Toast.LENGTH_SHORT).show();
-                    }else{
-                        message.setText("Нажми по ногам ещё "+(5-taps)+" раз — вырастет пальма! ("+taps+"/5)");
-                        Toast.makeText(MainActivity.this,"Нажатий по ногам: "+taps+"/5",Toast.LENGTH_SHORT).show();
-                    }
-                    return true;
-                }
-            }
-            return false;
-        });
-        buddy.setOnClickListener(v->{
-            long day=dayStamp(Calendar.getInstance());
-            long storedDay=prefs.getLong("banana_daily_taps_day",0L);
-            int count=prefs.getInt("banana_taps",0)+1;
-            int todayCount=storedDay==day ? prefs.getInt("banana_daily_taps",0)+1 : 1;
-            long previous=prefs.getLong("banana_last_day",0L);
-            int current=prefs.getInt("banana_streak",0);
-            boolean qualified=previous==day;
-            if(!qualified && todayCount>=150){
-                if(previous==day-1) current++;
-                else current=1;
-                qualified=true;
-                prefs.edit().putInt("banana_streak",current).putLong("banana_last_day",day).apply();
-            }
-            prefs.edit().putInt("banana_taps",count)
-                    .putInt("banana_daily_taps",todayCount)
-                    .putLong("banana_daily_taps_day",day).apply();
-            stats.setText("🚀 Тапов сегодня: "+todayCount+"/150     🔥 "+(current>=5?"Серия: "+current+" дн.":"До серии: "+current+"/5 дней"));
-            message.setText(current>=5
-                    ? (qualified ? "СЕРИЯ АКТИВНА! Продолжай в том же духе! 🔥" : "Осталось "+Math.max(0,150-todayCount)+" тапов до засчитанного дня!")
-                    : (qualified ? "День засчитан! До открытия серии осталось "+(5-current)+" дн." : "Осталось "+Math.max(0,150-todayCount)+" тапов до засчитанного дня!"));
-            buddy.poke();
-        });
-    }
-
-    private class CosmoBro extends View{
-        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private float bounce=0f,tilt=0f,bubbleProgress=1f;
-        private boolean jumping=false,bubbleAnimating=false,talking=false;
-        private String phrase="Привет! Я Космобро 🚀";
-        private int mood=0;
-        private int legTapCount=0;
-        void setLegTapCount(int count){legTapCount=count;invalidate();}
-        private long talkUntil=System.currentTimeMillis()+1800;
-        CosmoBro(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);postInvalidateDelayed(25);}
-        void poke(){
-            jumping=true;bounce=-dp(24);tilt=(float)(Math.random()*12-6);
-            String[] phrases={"Йоу, я Космобро!","Свобода уже рядом!","Бро, держим курс домой!","Ещё немного — и звонок!","Ты сегодня машина!","Урок тает, как мороженое!","Домой на всех парах!","Финиш ближе, чем кажется!","Я верю в тебя!","Звонок, я тебя слышу!","Свободааа!","Ты легенда, брат!","Скоро можно выдохнуть!","Учёба не победит наш настрой!","Пять минут славы — и домой!","Космобро на связи! 🚀"};
-            phrase=phrases[(int)(Math.random()*phrases.length)];mood=(mood+1)%4;
-            bubbleProgress=0f;bubbleAnimating=true;talking=true;talkUntil=System.currentTimeMillis()+1700;invalidate();
-        }
-        private void stroke(Canvas c,float x1,float y1,float x2,float y2,int color,float width){
-            p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(width));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
-        }
-        @Override protected void onDraw(Canvas canvas){
-            super.onDraw(canvas);float w=getWidth(),h=getHeight(),cx=w*.50f,cy=h*.70f+bounce;
-            long now=System.currentTimeMillis();talking=now<talkUntil;
-            canvas.save();canvas.translate(cx,cy);canvas.rotate(tilt+(float)Math.sin(now/480.0)*1.1f);
-            // Космобро — астронавт в объёмном скафандре с визором и реактивным ранцем.
-            p.setShadowLayer(dp(9),0,dp(4),0x885C42FF);
-            p.setShader(new LinearGradient(-dp(40),-dp(94),dp(38),dp(66),new int[]{0xFFFFFFFF,0xFFDDE8FF,0xFF9FB5D8,0xFF627AA8},null,Shader.TileMode.CLAMP));
-            canvas.drawRoundRect(-dp(36),-dp(75),dp(36),dp(57),dp(29),dp(29),p);p.setShader(null);p.clearShadowLayer();
-            p.setColor(0xFF40547C);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawRoundRect(-dp(36),-dp(75),dp(36),dp(57),dp(29),dp(29),p);p.setStyle(Paint.Style.FILL);
-            p.setColor(0xFF596D98);canvas.drawRoundRect(-dp(48),-dp(43),-dp(31),dp(35),dp(8),dp(8),p);canvas.drawRoundRect(dp(31),-dp(43),dp(48),dp(35),dp(8),dp(8),p);
-            p.setColor(0xFF42D8FF);canvas.drawOval(-dp(47),dp(25),-dp(33),dp(49),p);canvas.drawOval(dp(33),dp(25),dp(47),dp(49),p);
-            p.setShader(new LinearGradient(-dp(26),-dp(67),dp(25),-dp(17),new int[]{0xFF172B55,0xFF397CC1,0xFF71DFFF},null,Shader.TileMode.CLAMP));canvas.drawRoundRect(-dp(29),-dp(64),dp(29),-dp(12),dp(22),dp(22),p);p.setShader(null);
-            p.setColor(0xFFBCEEFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));canvas.drawRoundRect(-dp(29),-dp(64),dp(29),-dp(12),dp(22),dp(22),p);p.setStyle(Paint.Style.FILL);
-            p.setColor(0x99FFFFFF);canvas.drawArc(-dp(21),-dp(58),dp(17),-dp(25),205,65,false,p);
-            p.setColor(0xFFFFFFFF);canvas.drawOval(-dp(17),-dp(49),-dp(4),-dp(31),p);canvas.drawOval(dp(4),-dp(49),dp(17),-dp(31),p);
-            p.setColor(0xFF17213D);canvas.drawCircle(-dp(10),-dp(39),dp(5),p);canvas.drawCircle(dp(10),-dp(39),dp(5),p);p.setColor(Color.WHITE);canvas.drawCircle(-dp(12),-dp(42),dp(2),p);canvas.drawCircle(dp(8),-dp(42),dp(2),p);
-            stroke(canvas,-dp(19),-dp(55),-dp(5),-dp(57),0xFFE8F6FF,3);stroke(canvas,dp(5),-dp(57),dp(19),-dp(55),0xFFE8F6FF,3);
-            p.setColor(0xFF17213D);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));canvas.drawArc(-dp(10),-dp(36),dp(10),-dp(19),15,150,false,p);p.setStyle(Paint.Style.FILL);
-            p.setColor(0xFF263D68);canvas.drawRoundRect(-dp(18),-dp(3),dp(18),dp(27),dp(7),dp(7),p);p.setColor(0xFF48E2FF);canvas.drawCircle(-dp(9),dp(8),dp(4),p);p.setColor(0xFFFFD36A);canvas.drawCircle(0,dp(8),dp(4),p);p.setColor(0xFF7BFFB5);canvas.drawCircle(dp(9),dp(8),dp(4),p);
-            stroke(canvas,-dp(31),-dp(5),-dp(53),dp(13),0xFF9FB5D8,12);stroke(canvas,-dp(53),dp(13),-dp(61),-dp(2),0xFFE5F2FF,11);stroke(canvas,dp(31),-dp(5),dp(53),dp(13),0xFF9FB5D8,12);stroke(canvas,dp(53),dp(13),dp(61),-dp(2),0xFFE5F2FF,11);
-            p.setColor(0xFF42D8FF);canvas.drawCircle(-dp(61),-dp(3),dp(7),p);canvas.drawCircle(dp(61),-dp(3),dp(7),p);
-            stroke(canvas,-dp(15),dp(51),-dp(19),dp(70),0xFF849BC4,12);stroke(canvas,dp(15),dp(51),dp(19),dp(70),0xFF849BC4,12);
-            p.setColor(0xFF263D68);canvas.drawRoundRect(-dp(34),dp(65),-dp(5),dp(78),dp(7),dp(7),p);canvas.drawRoundRect(dp(5),dp(65),dp(34),dp(78),dp(7),dp(7),p);
-            p.setColor(0xFF42D8FF);canvas.drawRoundRect(-dp(30),dp(67),-dp(10),dp(71),dp(2),dp(2),p);canvas.drawRoundRect(dp(10),dp(67),dp(30),dp(71),dp(2),dp(2),p);
-            if(legTapCount>=5){
-                float px=w*.16f, py=h*.91f;
-                p.setColor(0xFF8B5A2B);canvas.drawRoundRect(px-dp(4),py-dp(42),px+dp(4),py,dp(3),dp(3),p);
-                p.setColor(0xFF31B86A);
-                for(int leaf=0;leaf<6;leaf++){
-                    canvas.save();canvas.rotate(-75+leaf*30,px,py-dp(40));
-                    canvas.drawOval(px-dp(3),py-dp(88),px+dp(10),py-dp(34),p);
-                    canvas.restore();
-                }
-                p.setColor(0xFFFFD52E);canvas.drawCircle(px,py-dp(34),dp(7),p);
-            }
-            // Реплика вылетает от рта: плавно растёт и перемещается вверх, вместо прямоугольника в углу.
-            if(bubbleAnimating){bubbleProgress=Math.min(1f,bubbleProgress+0.075f);if(bubbleProgress>=1f)bubbleAnimating=false;}
-            float t=bubbleAnimating?bubbleProgress:1f;float eased=1f-(1f-t)*(1f-t);
-            float bubbleY=h*.035f+(1f-eased)*h*.20f;int alpha=Math.min(255,(int)(255*eased));
-            float bubbleW=Math.min(w-dp(12),Math.max(dp(125),p.measureText(phrase)+dp(28)));
-            float left=(w-bubbleW)/2f;float top=bubbleY;
-            p.setColor((alpha<<24)|(dark?0x0030233B:0x00FFF0D8));canvas.drawRoundRect(left,top,left+bubbleW,top+dp(39),dp(15),dp(15),p);
-            Path tail=new Path();tail.moveTo(w/2f-dp(7),top+dp(34));tail.lineTo(w/2f,top+dp(45)+(1f-eased)*dp(22));tail.lineTo(w/2f+dp(7),top+dp(34));tail.close();canvas.drawPath(tail,p);
-            p.setColor((alpha<<24)|(dark?0x00FFD8A2:0x0068240F));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));p.setTextSize(dp(10));
-            String shown=phrase;while(p.measureText(shown)>bubbleW-dp(18)&&shown.length()>5)shown=shown.substring(0,shown.length()-2)+"…";canvas.drawText(shown,w/2f,top+dp(24),p);
-            p.setColor(cardText);p.setTextSize(dp(10));canvas.drawText("НАЖМИ НА КОСМОБРО 🚀",w/2f,h-dp(3),p);
-            if(jumping){bounce+=dp(3);if(bounce>=0){bounce=0;jumping=false;}postInvalidateDelayed(25);}
-            else if(bubbleAnimating||talking){postInvalidateDelayed(35);}
-            else postInvalidateDelayed(450);
-        }
     }
 
     private void addCompactHomeButtons(LinearLayout parent){
