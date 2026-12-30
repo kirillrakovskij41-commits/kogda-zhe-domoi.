@@ -95,7 +95,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             if (ACTION_TICK.equals(action)) {
                 refreshAll(context);
                 schedule(context);
-            } else if (Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            } else if (Intent.ACTION_TIME_CHANGED.equals(action)
+                    || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                    || Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+                // Rebuild the widget immediately after reboot or a system-clock change.
+                // The periodic alarm is not restored automatically after device restart.
                 ensureUpdates(context);
             }
         }
