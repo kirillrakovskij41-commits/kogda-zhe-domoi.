@@ -132,7 +132,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int secondOfMinute = now.get(Calendar.SECOND);
             String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
                     now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
-            int batteryLevel = readBatteryPercent(context);
             String endOfDayText = "До конца дня —";
             long mascotCycle = System.currentTimeMillis() / 120000L;
             long mascotPhase = System.currentTimeMillis() % 120000L;
@@ -303,9 +302,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setProgressBar(R.id.widget_battery, 100, batteryLevel < 0 ? 0 : batteryLevel, false);
+            views.setProgressBar(R.id.widget_battery, 100, Math.max(0, 100 - dayProgress), false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
-            views.setTextViewText(R.id.widget_battery_label, batteryLevel >= 0 ? "АКБ · " + batteryLevel + "%" : "АКБ · —");
             views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
