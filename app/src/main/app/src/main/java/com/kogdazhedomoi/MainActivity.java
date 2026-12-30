@@ -266,6 +266,7 @@ public class MainActivity extends Activity {
         BananaBuddy buddy=new BananaBuddy(this);
         card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(218)));
         android.content.SharedPreferences prefs=getPreferences(0);
+        buddy.setLegTapCount(prefs.getInt("banana_leg_taps",0));
         Calendar todayCal=Calendar.getInstance();
         long today=dayStamp(todayCal);
         long last=prefs.getLong("banana_last_day",0L);
