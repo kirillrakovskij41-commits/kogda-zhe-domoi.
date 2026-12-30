@@ -290,8 +290,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             // Keep Cosmobro and his speech bubble visible. RemoteViews does not
             // support View.setAlpha() on all Android launchers; that action can
             // make the entire widget fail to load.
-            views.setViewVisibility(R.id.widget_bananych, android.view.View.GONE);
-            views.setViewVisibility(R.id.widget_mascot, android.view.View.GONE);
             // widget_battery is a ProgressBar, never call setTextViewText on it.
             if (!wide) {
                 views.setViewVisibility(R.id.widget_next, android.view.View.GONE);
