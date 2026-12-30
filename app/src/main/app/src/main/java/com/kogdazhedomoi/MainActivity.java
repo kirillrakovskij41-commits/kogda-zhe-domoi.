@@ -389,7 +389,7 @@ public class MainActivity extends Activity {
             // Реплика вылетает от рта: плавно растёт и перемещается вверх, вместо прямоугольника в углу.
             if(bubbleAnimating){bubbleProgress=Math.min(1f,bubbleProgress+0.075f);if(bubbleProgress>=1f)bubbleAnimating=false;}
             float t=bubbleAnimating?bubbleProgress:1f;float eased=1f-(1f-t)*(1f-t);
-            float bubbleY=h*.14f+(1f-eased)*h*.31f;int alpha=Math.min(255,(int)(255*eased));
+            float bubbleY=h*.035f+(1f-eased)*h*.20f;int alpha=Math.min(255,(int)(255*eased));
             float bubbleW=Math.min(w-dp(12),Math.max(dp(125),p.measureText(phrase)+dp(28)));
             float left=(w-bubbleW)/2f;float top=bubbleY;
             p.setColor((alpha<<24)|(dark?0x0030233B:0x00FFF0D8));canvas.drawRoundRect(left,top,left+bubbleW,top+dp(39),dp(15),dp(15),p);

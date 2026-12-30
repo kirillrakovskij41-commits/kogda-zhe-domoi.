@@ -97,6 +97,8 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             if (ACTION_TICK.equals(action)) {
                 refreshAll(context);
                 schedule(context);
+            } else if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+                ensureUpdates(context);
             } else if (Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
                 ensureUpdates(context);
             }
@@ -293,7 +295,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_pattern, accentColor);
             views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
             views.setTextColor(R.id.widget_day_progress_label, secondaryText);
-            views.setTextColor(R.id.widget_battery_label, accentColor);
+            // Не обращаться к widget_battery_label: такого элемента нет в RemoteViews XML.
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
@@ -449,7 +451,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         if (am == null) return;
         Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long triggerAt = System.currentTimeMillis() + 1000L;
+        long triggerAt = System.currentTimeMillis() + 60_000L;
         if (android.os.Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
         } else if (android.os.Build.VERSION.SDK_INT >= 23) {
