@@ -1081,7 +1081,7 @@ public class MainActivity extends Activity {
                 case 3:c1=0xFF071D20;c2=0xFF0D3B38;c3=0xFF14524A;motif=0xFF42E6B4;break;
                 case 4:c1=0xFF1B0925;c2=0xFF43144D;c3=0xFF64205D;motif=0xFFFF4FD8;break;
                 case 5:c1=0xFF050817;c2=0xFF111B3D;c3=0xFF241C55;motif=0xFF8B7CFF;break;
-                default:c1=0xFFE5F4FA;c2=0xFFD4EAF4;c3=0xFFC3E0EE;motif=0xFF5797B8;break;
+                default:c1=dark?0xFF172333:0xFFE5F4FA;c2=dark?0xFF24364A:0xFFD4EAF4;c3=dark?0xFF30485D:0xFFC3E0EE;motif=dark?0xFF8CC9E8:0xFF5797B8;break;
             }
             p.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{c1,c2,c3},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(r,dp(24),dp(24),p);p.setShader(null);
