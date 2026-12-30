@@ -285,7 +285,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 }
             }
             views.setTextViewText(R.id.widget_freedom_label, freedomText);
-            views.setTextViewText(R.id.widget_bananych, mascotPhrase);
             // Keep Cosmobro and his speech bubble visible. RemoteViews does not
             // support View.setAlpha() on all Android launchers; that action can
             // make the entire widget fail to load.
