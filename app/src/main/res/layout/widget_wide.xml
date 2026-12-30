@@ -29,5 +29,5 @@
   <View android:layout_width="12dp" android:layout_height="4dp" android:layout_gravity="top|center_horizontal" android:background="#AAB5AE"/>
   <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal" android:layout_width="62dp" android:layout_height="18dp" android:layout_gravity="center" android:rotation="-90" android:max="100" android:progress="100" android:progressTint="#42D69A" android:progressBackgroundTint="#667B8794" android:indeterminate="false"/>
  </FrameLayout>
- <ImageView android:id="@+id/widget_mascot" android:layout_width="66dp" android:layout_height="82dp" android:layout_gravity="bottom|end" android:src="@drawable/mascot_bananych" android:contentDescription="Бананыч" android:scaleType="fitCenter" android:layout_marginEnd="0dp" android:layout_marginBottom="0dp"/>
+ <ImageView android:id="@+id/widget_mascot" android:layout_width="66dp" android:layout_height="82dp" android:layout_gravity="bottom|end" android:src="@drawable/mascot_cosmobro" android:contentDescription="Космобро" android:scaleType="fitCenter" android:layout_marginEnd="0dp" android:layout_marginBottom="0dp"/>
 </FrameLayout>
