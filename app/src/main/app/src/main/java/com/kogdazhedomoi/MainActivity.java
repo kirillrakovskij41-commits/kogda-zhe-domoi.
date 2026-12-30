@@ -276,13 +276,11 @@ public class MainActivity extends Activity {
             streak=0;
             prefs.edit().putInt("banana_streak",0).apply();
         }
-        TextView stats=text("🍌 Кликов сегодня: "+dailyTaps+"/150     🔥 Серия: "+streak+" дн.",14,cardText,true);
+        TextView stats=text("🍌 Кликов сегодня: "+dailyTaps+"/150     🔥 "+(streak>=5?"Серия: "+streak+" дн.":"До серии: "+streak+"/5 дней"),14,cardText,true);
         stats.setGravity(Gravity.CENTER);
         stats.setPadding(0,dp(8),0,dp(5));
         card.addView(stats);
-        TextView message=text(last==today && dailyTaps>=150
-                ? "ДЕНЬ ЗАСЧИТАН! Серия продолжается! 🔥"
-                : "Нужно набрать 150 тапов за день. Серия начинается с 1-го засчитанного дня.",12,mutedText,true);
+        TextView message=text(streak>=5 ? "СЕРИЯ АКТИВНА! Ты прошёл первые 5 дней! 🔥" : "Набирай 150 тапов ежедневно. Серия откроется на 5-й день подряд!",12,mutedText,true);
         message.setGravity(Gravity.CENTER);
         card.addView(message);
 
@@ -303,10 +301,10 @@ public class MainActivity extends Activity {
             prefs.edit().putInt("banana_taps",count)
                     .putInt("banana_daily_taps",todayCount)
                     .putLong("banana_daily_taps_day",day).apply();
-            stats.setText("🍌 Кликов сегодня: "+todayCount+"/150     🔥 Серия: "+current+" дн.");
-            message.setText(qualified
-                    ? "ДЕНЬ ЗАСЧИТАН! Серия продолжается! 🔥"
-                    : "Осталось "+Math.max(0,150-todayCount)+" тапов до засчитанного дня!");
+            stats.setText("🍌 Кликов сегодня: "+todayCount+"/150     🔥 "+(current>=5?"Серия: "+current+" дн.":"До серии: "+current+"/5 дней"));
+            message.setText(current>=5
+                    ? (qualified ? "СЕРИЯ АКТИВНА! Продолжай в том же духе! 🔥" : "Осталось "+Math.max(0,150-todayCount)+" тапов до засчитанного дня!")
+                    : (qualified ? "День засчитан! До открытия серии осталось "+(5-current)+" дн." : "Осталось "+Math.max(0,150-todayCount)+" тапов до засчитанного дня!"));
             buddy.poke();
         });
     }
