@@ -266,6 +266,26 @@ public class MainActivity extends Activity {
         card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(218)));
     }
 
+    private class CosmoBro extends View {
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        CosmoBro(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        @Override protected void onDraw(Canvas canvas){
+            super.onDraw(canvas);
+            float w=getWidth(),h=getHeight(),cx=w/2f,cy=h/2f;
+            paint.setColor(0xFF172A52);paint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(cx,cy,h*0.39f,paint);
+            paint.setColor(0xFF8C72FF);canvas.drawCircle(cx,cy,h*0.32f,paint);
+            // cute space mascot body
+            paint.setColor(0xFFF2F5FF);canvas.drawRoundRect(cx-h*.19f,cy-h*.21f,cx+h*.19f,cy+h*.23f,h*.14f,h*.14f,paint);
+            paint.setColor(0xFF52D9FF);
+            canvas.drawRoundRect(cx-h*.23f,cy-h*.10f,cx+h*.23f,cy+h*.12f,h*.15f,h*.15f,paint);
+            paint.setColor(0xFF14213D);canvas.drawCircle(cx-h*.075f,cy-h*.015f,h*.025f,paint);canvas.drawCircle(cx+h*.075f,cy-h*.015f,h*.025f,paint);
+            paint.setColor(0xFFFFA64D);canvas.drawCircle(cx,cy+h*.07f,h*.025f,paint);
+            paint.setColor(0xFFFF7B45);Path flame=new Path();flame.moveTo(cx-h*.11f,cy+h*.22f);flame.lineTo(cx,cy+h*.36f);flame.lineTo(cx+h*.11f,cy+h*.22f);flame.close();canvas.drawPath(flame,paint);
+            paint.setColor(0xFFFFD76A);canvas.drawCircle(cx-h*.29f,cy-h*.24f,h*.025f,paint);canvas.drawCircle(cx+h*.28f,cy+h*.20f,h*.022f,paint);
+        }
+    }
+
     private void addCompactHomeButtons(LinearLayout parent){
         String[] labels={"⌕ Поиск уроков","✎ Моё расписание","📚 Шпаргалки","➗ Калькулятор"};
         Runnable[] actions={()->searchLessons(),()->showCustomScheduleOptions(),()->showCheatSheetClasses(),()->showMathCalculator()};
