@@ -281,7 +281,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int freedomEnd = toMinutes(freedomLessons[freedomLessons.length - 1][1]) * 60;
                     int nowSeconds = hour * 3600 + now.get(Calendar.MINUTE) * 60 + secondOfMinute;
                     int secondsToFreedom = freedomEnd - nowSeconds;
-                    freedomText = secondsToFreedom <= 0 ? "СВОБОДА! 🎉" : "До свободы " + String.format(java.util.Locale.getDefault(), "%02d:%02d", secondsToFreedom / 3600, (secondsToFreedom % 3600) / 60);
+                    freedomText = secondsToFreedom <= 0 ? "СВОБОДА! 🎉" : "До конца школьного дня: " + String.format(java.util.Locale.getDefault(), "%02d:%02d", secondsToFreedom / 3600, (secondsToFreedom % 3600) / 60);
                 }
             }
             views.setTextViewText(R.id.widget_freedom_label, freedomText);
