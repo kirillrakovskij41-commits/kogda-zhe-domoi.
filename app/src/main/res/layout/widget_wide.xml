@@ -25,9 +25,9 @@
   <TextView android:id="@+id/widget_pattern" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="a² + b² = c²" android:textColor="#8875A6" android:textSize="8sp" android:fontFamily="monospace" android:paddingTop="4dp" android:maxLines="2"/>
  </LinearLayout>
  <TextView android:id="@+id/widget_bananych" android:layout_width="82dp" android:layout_height="42dp" android:layout_gravity="top|end" android:gravity="center" android:text="ЕЩЁ ЧУТЬ-ЧУТЬ! 🔥" android:textColor="#FFFFF3E4" android:textStyle="bold" android:textSize="8sp" android:maxLines="3" android:background="@drawable/widget_bubble" android:padding="4dp"/>
- <FrameLayout android:layout_width="40dp" android:layout_height="76dp" android:layout_gravity="bottom|end" android:layout_marginEnd="56dp" android:layout_marginBottom="5dp" android:background="@drawable/widget_battery_outline" android:padding="4dp">
+ <FrameLayout android:layout_width="34dp" android:layout_height="68dp" android:layout_gravity="bottom|end" android:layout_marginEnd="16dp" android:layout_marginBottom="14dp" android:background="@drawable/widget_battery_outline" android:padding="4dp">
   
-  <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal" android:layout_width="58dp" android:layout_height="30dp" android:layout_gravity="center" android:rotation="-90" android:max="100" android:progress="100" android:progressTint="#42D69A" android:progressBackgroundTint="#667B8794" android:indeterminate="false"/>
+  <ProgressBar android:id="@+id/widget_battery" style="?android:attr/progressBarStyleHorizontal" android:layout_width="50dp" android:layout_height="26dp" android:layout_gravity="center" android:rotation="-90" android:max="100" android:progress="100" android:progressTint="#42D69A" android:progressBackgroundTint="#667B8794" android:indeterminate="false"/>
  </FrameLayout>
  <ImageView android:id="@+id/widget_mascot" android:layout_width="66dp" android:layout_height="82dp" android:layout_gravity="bottom|end" android:src="@drawable/mascot_cosmobro" android:contentDescription="Космобро" android:scaleType="fitCenter" android:layout_marginEnd="0dp" android:layout_marginBottom="0dp"/>
 </FrameLayout>
