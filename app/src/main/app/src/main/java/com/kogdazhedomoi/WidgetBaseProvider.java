@@ -307,7 +307,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_day, accentColor);
             views.setTextColor(R.id.widget_clock, accentColor);
             views.setTextColor(R.id.widget_freedom_label, accentColor);
-            views.setTextColor(R.id.widget_battery, darkSurface ? 0xFFE8E8F2 : 0xFF4A5360);
             views.setTextColor(R.id.widget_subject, mainText);
             views.setTextColor(R.id.widget_time, secondaryText);
             views.setTextColor(R.id.widget_countdown, accentColor);

@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
         settingsGear.setOnClickListener(v->showSettings());
         page.addView(scheduleTop,new LinearLayout.LayoutParams(-1,-2));
 
-        TextView weekQuick=text("▦  Расписание недели",13,dark?Color.WHITE:Color.BLACK,true);
+        TextView weekQuick=text("▦  Расписание недели",13,dark?Color.WHITE:0xFF132F40,true);
         weekQuick.setGravity(Gravity.CENTER);weekQuick.setSingleLine(true);
         weekQuick.setPadding(dp(12),dp(9),dp(12),dp(9));weekQuick.setBackground(new HeroDrawable());
         LinearLayout.LayoutParams weekQuickParams=new LinearLayout.LayoutParams(-1,-2);weekQuickParams.topMargin=dp(5);weekQuickParams.bottomMargin=dp(8);
@@ -191,13 +191,13 @@ public class MainActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(22),dp(22),dp(22),dp(22));
         hero.setBackground(new HeroDrawable());
-        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF17131D,true);
+        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF31566B,true);
         eyebrow.setLetterSpacing(.13f);
         hero.addView(eyebrow);
         TextView title = text("Когда же домой?",25,dark?Color.WHITE:Color.BLACK,true);
         title.setPadding(0,dp(7),0,dp(4));
         hero.addView(title);
-        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF17131D,false);
+        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF31566B,false);
         hero.addView(subtitle);
         page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
         TextView accessPrank=text("🔑  Получение Прав Доступа",14,0xFFFFE7E7,true);
@@ -1198,7 +1198,7 @@ public class MainActivity extends Activity {
                 case 3:c1=0xFF071D20;c2=0xFF0D3B38;c3=0xFF14524A;motif=0xFF42E6B4;break;
                 case 4:c1=0xFF1B0925;c2=0xFF43144D;c3=0xFF64205D;motif=0xFFFF4FD8;break;
                 case 5:c1=0xFF050817;c2=0xFF111B3D;c3=0xFF241C55;motif=0xFF8B7CFF;break;
-                default:c1=0xFF111923;c2=0xFF263746;c3=0xFF344F60;motif=0xFF9DBDCE;break;
+                default:c1=0xFFE5F4FA;c2=0xFFD4EAF4;c3=0xFFC3E0EE;motif=0xFF5797B8;break;
             }
             p.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,new int[]{c1,c2,c3},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(r,dp(24),dp(24),p);p.setShader(null);
