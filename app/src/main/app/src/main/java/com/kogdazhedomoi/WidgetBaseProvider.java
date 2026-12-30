@@ -143,6 +143,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             int lessonProgress = 0;
             int remainingProgress = 0;
             int remainingMinutes = 0;
+            int remainingSeconds = 0;
             boolean active = false;
             int dayProgress = 0;
             int bgColor = 0xFFE9E3F5;
@@ -199,13 +200,14 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int durationSeconds = Math.max(1, endSeconds - startSeconds);
                     int elapsedSeconds = nowSeconds - startSeconds;
                     int secondsLeft = endSeconds - nowSeconds;
+                    remainingSeconds = active ? Math.max(0, secondsLeft) : 0;
                     lessonProgress = active ? Math.max(0, Math.min(100, elapsedSeconds * 100 / durationSeconds)) : 0;
                     remainingMinutes = active ? Math.max(0, (secondsLeft + 59) / 60) : 0;
                     remainingProgress = active ? Math.max(0, Math.min(100, secondsLeft * 100 / durationSeconds)) : 0;
                     int firstStart = toMinutes(lessons[0][0]);
                     int lastEnd = toMinutes(lessons[lessons.length - 1][1]);
                     dayProgress = Math.max(0, Math.min(100,
-                            (minute - firstStart) * 100 / Math.max(1, lastEnd - firstStart)));
+                            (nowSeconds - firstStart * 60) * 100 / Math.max(1, (lastEnd - firstStart) * 60)));
                     int targetSeconds = (active ? end : start) * 60;
                     int leftSeconds = Math.max(0, targetSeconds - nowSeconds);
                     int[] colors = colorsFor(themeSubject, darkWidgets);
@@ -281,7 +283,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     int freedomEnd = toMinutes(freedomLessons[freedomLessons.length - 1][1]) * 60;
                     int nowSeconds = hour * 3600 + now.get(Calendar.MINUTE) * 60 + secondOfMinute;
                     int secondsToFreedom = freedomEnd - nowSeconds;
-                    freedomText = secondsToFreedom <= 0 ? "СВОБОДА! 🎉" : "До конца школьного дня: " + String.format(java.util.Locale.getDefault(), "%02d:%02d", secondsToFreedom / 3600, (secondsToFreedom % 3600) / 60);
+                    freedomText = secondsToFreedom <= 0 ? "СВОБОДА! 🎉" : "До конца школьного дня: " + String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d", secondsToFreedom / 3600, (secondsToFreedom % 3600) / 60, secondsToFreedom % 60);
                 }
             }
             views.setTextViewText(R.id.widget_freedom_label, freedomText);
@@ -317,9 +319,9 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_battery_percent, dayProgress + "%");
-            views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
-            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
+            views.setViewVisibility(R.id.widget_day_progress, android.view.View.GONE);
+            views.setViewVisibility(R.id.widget_day_progress_label, android.view.View.GONE);
+            views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingSeconds) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
         }
     }
@@ -442,7 +444,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         if (am == null) return;
         Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long triggerAt = System.currentTimeMillis() + 60_000L;
+        long triggerAt = System.currentTimeMillis() + 1_000L;
         if (android.os.Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
         } else if (android.os.Build.VERSION.SDK_INT >= 23) {

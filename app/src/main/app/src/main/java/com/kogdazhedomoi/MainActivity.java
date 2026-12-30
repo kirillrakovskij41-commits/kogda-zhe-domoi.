@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
         settingsGear.setOnClickListener(v->showSettings());
         page.addView(scheduleTop,new LinearLayout.LayoutParams(-1,-2));
 
-        TextView weekQuick=text("▦  Расписание недели",13,dark?Color.WHITE:0xFF132F40,true);
+        TextView weekQuick=text("▦  Расписание недели",13,cardText,true);
         weekQuick.setGravity(Gravity.CENTER);weekQuick.setSingleLine(true);
         weekQuick.setPadding(dp(12),dp(9),dp(12),dp(9));weekQuick.setBackground(new HeroDrawable());
         LinearLayout.LayoutParams weekQuickParams=new LinearLayout.LayoutParams(-1,-2);weekQuickParams.topMargin=dp(5);weekQuickParams.bottomMargin=dp(8);
@@ -191,13 +191,13 @@ public class MainActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(22),dp(22),dp(22),dp(22));
         hero.setBackground(new HeroDrawable());
-        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,dark?0xFFE9E0FF:0xFF31566B,true);
+        TextView eyebrow = text("ТВОЙ ШКОЛЬНЫЙ НАВИГАТОР",11,cardText,true);
         eyebrow.setLetterSpacing(.13f);
         hero.addView(eyebrow);
-        TextView title = text("Когда же домой?",25,dark?Color.WHITE:Color.BLACK,true);
+        TextView title = text("Когда же домой?",25,cardText,true);
         title.setPadding(0,dp(7),0,dp(4));
         hero.addView(title);
-        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,dark?0xFFE9E4F4:0xFF31566B,false);
+        TextView subtitle = text("Расписание, которое считает минуты до свободы.",13,mutedText,false);
         hero.addView(subtitle);
         page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
         TextView accessPrank=text("🔑  Получение Прав Доступа",14,0xFFFFE7E7,true);
