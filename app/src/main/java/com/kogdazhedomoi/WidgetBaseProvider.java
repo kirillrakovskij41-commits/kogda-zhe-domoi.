@@ -130,8 +130,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 else day = Math.max(0, day);
             }
             int secondOfMinute = now.get(Calendar.SECOND);
-            String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
-                    now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
             String endOfDayText = "До конца дня —";
             long mascotCycle = System.currentTimeMillis() / 120000L;
             long mascotPhase = System.currentTimeMillis() % 120000L;
@@ -273,7 +271,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     : visualTheme == 3 ? R.drawable.widget_bg_green
                     : R.drawable.widget_bg_purple;
             views.setInt(R.id.widget_root, "setBackgroundResource", widgetBackground);
-            views.setTextViewText(R.id.widget_clock, clockText);
             views.setTextViewText(R.id.widget_freedom_label, endOfDayText);
             views.setTextViewText(R.id.widget_bananych, mascotPhrase);
             views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
