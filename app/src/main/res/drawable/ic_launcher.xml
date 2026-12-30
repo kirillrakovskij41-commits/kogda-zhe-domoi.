@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#070B2B" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#111B59" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#3036B9" android:pathData="M0,0h108v108h-108z" android:fillAlpha="0.22"/>
+    <path android:fillColor="#6D7CFF" android:pathData="M12,17a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M88,15a1,1 0,1 0,2 0a1,1 0,1 0,-2 0 M21,52a1,1 0,1 0,2 0a1,1 0,1 0,-2 0 M93,48a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0"/>
+    <path android:fillColor="#7048FF" android:pathData="M15,28a12,12 0,1 0,24 0a12,12 0,1 0,-24 0"/>
+    <path android:fillColor="#9B8BFF" android:pathData="M16,28a11,11 0,0 1,20 -6a11,11 0,0 0,-17 13z"/>
+    <path android:fillColor="#B7A8FF" android:pathData="M12,28a16,16 0,0 1,29 -9" android:strokeColor="#A18CFF" android:strokeWidth="2.5"/>
+    <!-- Космобро -->
+    <path android:fillColor="#D9E7FF" android:pathData="M28,72 Q25,59 34,53 L40,49 L69,49 L77,56 Q82,64 77,77 L69,86 L36,86 Z"/>
+    <path android:fillColor="#789BFF" android:pathData="M36,77 Q31,65 40,59 L68,59 Q77,66 70,79 L63,85 L43,85 Z"/>
+    <path android:fillColor="#EAF5FF" android:pathData="M31,40 C31,22 44,12 59,14 C76,16 83,29 80,45 C78,59 68,66 55,66 C41,66 31,56 31,40 Z"/>
+    <path android:fillColor="#101A4B" android:pathData="M36,40 C36,27 45,19 57,19 C69,19 76,28 75,41 C74,52 67,59 56,59 C44,59 36,52 36,40 Z"/>
+    <path android:fillColor="#42E9FF" android:pathData="M43,40 Q47,31 52,40 M60,40 Q65,31 69,40" android:strokeColor="#42E9FF" android:strokeWidth="3.5" android:strokeLineCap="round"/>
+    <path android:fillColor="#42E9FF" android:pathData="M51,48 Q57,54 63,48 Q61,56 56,56 Q52,55 51,48 Z"/>
+    <path android:fillColor="#B9C8FF" android:pathData="M31,30 Q24,30 24,40 Q24,49 33,50 L35,43 L35,34 Z M77,31 Q85,31 85,41 Q85,49 77,51 L75,43 L75,35 Z"/>
+    <path android:fillColor="#D9E7FF" android:pathData="M24,72 Q16,67 15,58 Q14,52 20,51 Q26,51 29,60 L35,69 Z"/>
+    <path android:fillColor="#EAF5FF" android:pathData="M17,55 Q20,51 24,58 L29,68 L23,71 Q15,66 17,55 Z"/>
+    <path android:fillColor="#D9E7FF" android:pathData="M71,71 Q81,62 87,67 Q91,72 83,80 L75,84 Z"/>
+    <!-- Доска, выходящая из правого нижнего угла -->
+    <path android:fillColor="#A85F35" android:pathData="M53,83 L108,51 L108,108 L35,108 Z"/>
+    <path android:fillColor="#3B2142" android:pathData="M58,86 L108,57 L108,108 L43,108 Z"/>
+    <path android:fillColor="#14152F" android:pathData="M62,88 L108,62 L108,108 L48,108 Z"/>
+    <path android:fillColor="#F0E8FF" android:pathData="M69,94 L94,80" android:strokeColor="#F0E8FF" android:strokeWidth="2.2" android:strokeLineCap="round"/>
+    <path android:fillColor="#42E9FF" android:pathData="M81,100 L99,90" android:strokeColor="#42E9FF" android:strokeWidth="2" android:strokeLineCap="round"/>
+    <path android:fillColor="#FFD66B" android:pathData="M91,72 L93,67 L95,72 L100,73 L96,76 L97,81 L93,78 L89,81 L90,76 L86,73 Z"/>
+</vector>
