@@ -294,9 +294,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setFloat(R.id.widget_mascot, "setAlpha", mascotProgress);
             views.setFloat(R.id.widget_bananych, "setTranslationX", mascotOffset);
             views.setFloat(R.id.widget_bananych, "setAlpha", mascotProgress);
-            android.os.BatteryManager batteryManager = (android.os.BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
-            int batteryLevel = batteryManager == null ? -1 : batteryManager.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
-            views.setTextViewText(R.id.widget_battery, batteryLevel >= 0 ? "▰  " + batteryLevel + "%" : "▰  --%");
+            // widget_battery is a ProgressBar, never call setTextViewText on it.
             if (!wide) {
                 views.setViewVisibility(R.id.widget_next, android.view.View.GONE);
                 views.setViewVisibility(R.id.widget_pattern, android.view.View.GONE);
@@ -322,6 +320,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
+            views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
@@ -447,7 +446,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         if (am == null) return;
         Intent i = new Intent(context, SmallWidgetProvider.class).setAction(ACTION_TICK);
         PendingIntent pi = PendingIntent.getBroadcast(context, 7041, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long triggerAt = System.currentTimeMillis() + 1000L;
+        long triggerAt = System.currentTimeMillis() + 60_000L;
         if (android.os.Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
         } else if (android.os.Build.VERSION.SDK_INT >= 23) {
