@@ -168,7 +168,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 if (lessons.length > 0) {
                     int schoolEnd = toMinutes(lessons[lessons.length - 1][1]);
                     int secondsUntilEnd = schoolEnd * 60 - (minute * 60 + secondOfMinute);
-                    endOfDayText = secondsUntilEnd > 0 ? "До конца дня " + formatRemaining(secondsUntilEnd / 60) : "Учебный день завершён!";
+                    endOfDayText = secondsUntilEnd > 0 ? "До конца дня " + formatHoursMinutesSeconds(secondsUntilEnd) : "Учебный день завершён!";
                 }
                 if (lessons.length == 0) lessons = new String[][]{{"08:00", "08:01", "В этот день нет уроков", ""}};
                 int selected = -1;
@@ -431,6 +431,12 @@ public class WidgetBaseProvider extends AppWidgetProvider {
         } catch (RuntimeException ignored) {
             return -1;
         }
+    }
+
+    private static String formatHoursMinutesSeconds(int seconds) {
+        int safe = Math.max(0, seconds);
+        return String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
+                safe / 3600, (safe % 3600) / 60, safe % 60);
     }
 
     private static String formatRemaining(int seconds) {
