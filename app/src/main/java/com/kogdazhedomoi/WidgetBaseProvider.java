@@ -133,6 +133,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
                     now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
             int batteryLevel = readBatteryPercent(context);
+            String endOfDayText = "До конца дня —";
             long mascotCycle = System.currentTimeMillis() / 120000L;
             long mascotPhase = System.currentTimeMillis() % 120000L;
             boolean mascotPeek = mascotPhase < 32000L;
@@ -167,6 +168,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                 bgColor = darkWidgets ? 0xFF172B24 : 0xFFDDF3E5; accentColor = darkWidgets ? 0xFF8ED8AD : 0xFF27845B;
             } else {
                 String[][] lessons = lessonsForDay(context, day);
+                if (lessons.length > 0) {
+                    int schoolEnd = toMinutes(lessons[lessons.length - 1][1]);
+                    int secondsUntilEnd = schoolEnd * 60 - (minute * 60 + secondOfMinute);
+                    endOfDayText = secondsUntilEnd > 0 ? "До конца дня " + formatRemaining(secondsUntilEnd / 60) : "Учебный день завершён!";
+                }
                 if (lessons.length == 0) lessons = new String[][]{{"08:00", "08:01", "В этот день нет уроков", ""}};
                 int selected = -1;
                 active = false;
@@ -269,6 +275,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
                     : R.drawable.widget_bg_purple;
             views.setInt(R.id.widget_root, "setBackgroundResource", widgetBackground);
             views.setTextViewText(R.id.widget_clock, clockText);
+            views.setTextViewText(R.id.widget_freedom_label, endOfDayText);
             views.setTextViewText(R.id.widget_bananych, mascotPhrase);
             views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
             views.setViewVisibility(R.id.widget_mascot, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
