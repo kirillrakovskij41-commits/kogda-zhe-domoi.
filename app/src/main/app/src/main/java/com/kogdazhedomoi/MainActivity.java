@@ -259,39 +259,54 @@ public class MainActivity extends Activity {
 
         TextView title=text("🍌 БАНАНЫЧ — ГЛАВНЫЙ ПО ПРИКОЛАМ",17,cardText,true);
         card.addView(title);
-        TextView subtitle=text("Тапни по нему. Он обожает внимание и не любит пропуски!",12,mutedText,false);
+        TextView subtitle=text("Сделай минимум 150 тапов за день, чтобы день засчитался в серию!",12,mutedText,false);
         subtitle.setPadding(0,dp(3),0,dp(8));
         card.addView(subtitle);
 
         BananaBuddy buddy=new BananaBuddy(this);
         card.addView(buddy,new LinearLayout.LayoutParams(-1,dp(218)));
-        int taps=getPreferences(0).getInt("banana_taps",0);
-        int streak=getPreferences(0).getInt("banana_streak",0);
-        long last=getPreferences(0).getLong("banana_last_day",0L);
+        android.content.SharedPreferences prefs=getPreferences(0);
         Calendar todayCal=Calendar.getInstance();
         long today=dayStamp(todayCal);
-        if(last>0 && last<today-1){streak=0;getPreferences(0).edit().putInt("banana_streak",0).apply();}
-        TextView stats=text("🍌 Кликов: "+taps+"     🔥 Серия: "+streak+" дн.",14,cardText,true);
+        long last=prefs.getLong("banana_last_day",0L);
+        int streak=prefs.getInt("banana_streak",0);
+        int dailyTaps=prefs.getLong("banana_daily_taps_day",0L)==today
+                ? prefs.getInt("banana_daily_taps",0) : 0;
+        if(last>0 && last<today-1){
+            streak=0;
+            prefs.edit().putInt("banana_streak",0).apply();
+        }
+        TextView stats=text("🍌 Кликов сегодня: "+dailyTaps+"/150     🔥 Серия: "+streak+" дн.",14,cardText,true);
         stats.setGravity(Gravity.CENTER);
         stats.setPadding(0,dp(8),0,dp(5));
         card.addView(stats);
-        TextView message=text(streak>=5?"СЕРИЙЧИК АКТИВЕН! Бананыч тобой гордится! 🔥":streak==4?"ЕЩЁ ОДИН ДЕНЬ — И СЕРИЯ!":"Серия начнётся с 5 дней подряд. Заходи каждый день!",12,mutedText,true);
+        TextView message=text(last==today && dailyTaps>=150
+                ? "ДЕНЬ ЗАСЧИТАН! Серия продолжается! 🔥"
+                : "Нужно набрать 150 тапов за день. Серия начинается с 1-го засчитанного дня.",12,mutedText,true);
         message.setGravity(Gravity.CENTER);
         card.addView(message);
 
         buddy.setOnClickListener(v->{
-            int count=getPreferences(0).getInt("banana_taps",0)+1;
-            long previous=getPreferences(0).getLong("banana_last_day",0L);
-            Calendar now=Calendar.getInstance();
-            long day=dayStamp(now);
-            int current=getPreferences(0).getInt("banana_streak",0);
-            if(previous!=day){
-                if(previous==day-1)current++;
+            long day=dayStamp(Calendar.getInstance());
+            long storedDay=prefs.getLong("banana_daily_taps_day",0L);
+            int count=prefs.getInt("banana_taps",0)+1;
+            int todayCount=storedDay==day ? prefs.getInt("banana_daily_taps",0)+1 : 1;
+            long previous=prefs.getLong("banana_last_day",0L);
+            int current=prefs.getInt("banana_streak",0);
+            boolean qualified=previous==day;
+            if(!qualified && todayCount>=150){
+                if(previous==day-1) current++;
                 else current=1;
+                qualified=true;
+                prefs.edit().putInt("banana_streak",current).putLong("banana_last_day",day).apply();
             }
-            getPreferences(0).edit().putInt("banana_taps",count).putInt("banana_streak",current).putLong("banana_last_day",day).apply();
-            stats.setText("🍌 Кликов: "+count+"     🔥 Серия: "+current+" дн.");
-            message.setText(current>=5?"СЕРИЙЧИК АКТИВЕН! Бананыч тобой гордится! 🔥":current==4?"ЕЩЁ ОДИН ДЕНЬ — И СЕРИЯ!":"Серия начнётся с 5 дней подряд. Заходи каждый день!");
+            prefs.edit().putInt("banana_taps",count)
+                    .putInt("banana_daily_taps",todayCount)
+                    .putLong("banana_daily_taps_day",day).apply();
+            stats.setText("🍌 Кликов сегодня: "+todayCount+"/150     🔥 Серия: "+current+" дн.");
+            message.setText(qualified
+                    ? "ДЕНЬ ЗАСЧИТАН! Серия продолжается! 🔥"
+                    : "Осталось "+Math.max(0,150-todayCount)+" тапов до засчитанного дня!");
             buddy.poke();
         });
     }
