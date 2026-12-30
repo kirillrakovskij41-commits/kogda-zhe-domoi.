@@ -135,12 +135,6 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
                     now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
             long mascotCycle = System.currentTimeMillis() / 120000L;
-            long mascotPhase = System.currentTimeMillis() % 120000L;
-            boolean mascotPeek = mascotPhase < 32000L;
-            float mascotProgress = mascotPhase < 2200L ? mascotPhase / 2200f
-                    : mascotPhase > 29800L ? (32000L - mascotPhase) / 2200f : 1f;
-            mascotProgress = Math.max(0f, Math.min(1f, mascotProgress));
-            float mascotOffset = (1f - mascotProgress) * 58f * context.getResources().getDisplayMetrics().density;
             String[] mascotPhrases = {"ЕЩЁ ЧУТЬ-ЧУТЬ! 🍌", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
             String mascotPhrase = mascotPhrases[(int)(mascotCycle % mascotPhrases.length)];
             int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
@@ -292,12 +286,11 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             }
             views.setTextViewText(R.id.widget_freedom_label, freedomText);
             views.setTextViewText(R.id.widget_bananych, mascotPhrase);
-            views.setViewVisibility(R.id.widget_bananych, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
-            views.setViewVisibility(R.id.widget_mascot, mascotPeek ? android.view.View.VISIBLE : android.view.View.GONE);
-            views.setFloat(R.id.widget_mascot, "setTranslationX", mascotOffset);
-            views.setFloat(R.id.widget_mascot, "setAlpha", mascotProgress);
-            views.setFloat(R.id.widget_bananych, "setTranslationX", mascotOffset);
-            views.setFloat(R.id.widget_bananych, "setAlpha", mascotProgress);
+            // Keep Cosmobro and his speech bubble visible. RemoteViews does not
+            // support View.setAlpha() on all Android launchers; that action can
+            // make the entire widget fail to load.
+            views.setViewVisibility(R.id.widget_bananych, android.view.View.VISIBLE);
+            views.setViewVisibility(R.id.widget_mascot, android.view.View.VISIBLE);
             // widget_battery is a ProgressBar, never call setTextViewText on it.
             if (!wide) {
                 views.setViewVisibility(R.id.widget_next, android.view.View.GONE);
