@@ -135,7 +135,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             String clockText = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d",
                     now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND));
             long mascotCycle = System.currentTimeMillis() / 120000L;
-            String[] mascotPhrases = {"ЕЩЁ ЧУТЬ-ЧУТЬ! 🍌", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
+            String[] mascotPhrases = {"КОСМОБРО НА СВЯЗИ!", "ДЕРЖИМ КУРС ДОМОЙ!", "Я СЛЕЖУ ЗА ЗВОНКОМ!", "СВОБОДА БЛИЖЕ!", "БРО, ТЫ СПРАВИШЬСЯ!"};
             String mascotPhrase = mascotPhrases[(int)(mascotCycle % mascotPhrases.length)];
             int minute = previewTomorrow ? 0 : hour * 60 + now.get(Calendar.MINUTE);
             String themeSubject = "";
@@ -309,12 +309,12 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_countdown, accentColor);
             views.setTextColor(R.id.widget_room, secondaryText);
             views.setTextColor(R.id.widget_next, secondaryText);
-            views.setTextColor(R.id.widget_pattern, accentColor);
+            int patternAlpha = patternIntensity == 0 ? 0x6B : patternIntensity == 1 ? 0xAD : 0xEB;
+            views.setTextColor(R.id.widget_pattern, (patternAlpha << 24) | (accentColor & 0x00FFFFFF));
             views.setTextColor(R.id.widget_lesson_progress_label, secondaryText);
             views.setTextColor(R.id.widget_day_progress_label, secondaryText);
             views.setTextViewText(R.id.widget_pattern, pattern);
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
-            views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
