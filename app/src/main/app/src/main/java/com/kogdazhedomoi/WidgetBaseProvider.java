@@ -317,6 +317,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_pattern, pattern.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
+            views.setTextViewText(R.id.widget_battery_percent, dayProgress + "%");
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
