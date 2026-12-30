@@ -299,7 +299,7 @@ public class WidgetBaseProvider extends AppWidgetProvider {
             views.setFloat(R.id.widget_pattern, "setAlpha", patternIntensity == 0 ? 0.42f : patternIntensity == 1 ? 0.68f : 0.92f);
             views.setProgressBar(R.id.widget_lesson_progress, 100, lessonProgress, false);
             views.setProgressBar(R.id.widget_day_progress, 100, dayProgress, false);
-            views.setProgressBar(R.id.widget_battery, 100, Math.max(0, 100 - dayProgress), false);
+            views.setProgressBar(R.id.widget_battery, 100, dayProgress, false);
             views.setTextViewText(R.id.widget_day_progress_label, "Прогресс учебного дня: " + dayProgress + "%");
             views.setTextViewText(R.id.widget_lesson_progress_label, active ? "До конца урока: " + formatRemaining(remainingMinutes * 60) : "Урок: " + lessonProgress + "%");
             manager.updateAppWidget(id, views);
