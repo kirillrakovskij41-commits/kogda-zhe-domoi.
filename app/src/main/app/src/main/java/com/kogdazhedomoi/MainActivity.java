@@ -1119,7 +1119,7 @@ public class MainActivity extends Activity {
         private final String subject;private final Paint p=new Paint(3);
         LessonDrawable(String s){subject=s;}
         private void drawSubjectTexture(Canvas c,Rect b,String s,int ink){
-            p.setColor(ink);p.setAlpha(visualTheme==2?38:visualTheme==4?42:visualTheme==5?68:visualTheme==1?36:30);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.15f));float sx=dp(72),sy=dp(54);
+            p.setColor(ink);p.setAlpha(visualTheme==2?38:visualTheme==4?42:visualTheme==5?38:visualTheme==1?36:30);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.15f));float sx=dp(72),sy=dp(54);
             if(visualTheme==5){
                 p.setAlpha(100);
                 for(int row=0;row<3;row++)for(int col=0;col<5;col++){
@@ -1153,7 +1153,7 @@ public class MainActivity extends Activity {
             p.setColor(base);c.drawRoundRect(r,dp(19),dp(19),p);
             c.save();Path clip=new Path();clip.addRoundRect(r,dp(19),dp(19),Path.Direction.CW);c.clipPath(clip);
             drawSubjectTexture(c,b,subject,line);
-            p.setColor(line);p.setAlpha(visualTheme==2?235:visualTheme==3?210:visualTheme==4?225:visualTheme==5?230:visualTheme==1?190:145);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(visualTheme==2?2.8f:visualTheme==4?2.5f:visualTheme==5?2.4f:visualTheme==1?2.1f:visualTheme==3?2f:1.6f));
+            p.setColor(line);p.setAlpha(visualTheme==2?235:visualTheme==3?210:visualTheme==4?225:visualTheme==5?105:visualTheme==1?190:145);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(visualTheme==2?2.8f:visualTheme==4?2.5f:visualTheme==5?1.5f:visualTheme==1?2.1f:visualTheme==3?2f:1.6f));
             float x=b.right-dp(42),y=b.centerY();
             if(subject.contains("Алг")||subject.contains("Геом")||subject.contains("Вероят")){
                 for(int k=0;k<4;k++){c.drawLine(x-dp(35)+k*dp(15),b.top+dp(5),x-dp(35)+k*dp(15),b.bottom-dp(5),p);c.drawLine(x-dp(45),b.top+dp(8)+k*dp(15),b.right,b.top+dp(8)+k*dp(15),p);}
